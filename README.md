@@ -6,7 +6,7 @@ Each project and each worktree gets its own VS Code, and that VS Code runs in it
 - **Secure by default:** a container can only see its own worktree and can only reach a short list of hosts.
   An agent in one container cannot see the rest of your Mac or your other projects.
 - **No Docker:** the app uses Apple's free `container` tool.
-  You do not need Docker Desktop or a Docker license, and you do not start a Docker app first.
+  You do not need Docker Desktop or a Docker license, and you do not need to start a Docker app first.
 - **No new sign-in:** the app uses the GitHub CLI `gh` that you already use.
   Clone your repositories with it, and the app uses its sign-in to list, clone, fetch and push.
   You do not sign in to the app, and you do not need a separate GitHub token.
