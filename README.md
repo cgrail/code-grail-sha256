@@ -16,6 +16,9 @@ Each project and each worktree gets its own VS Code, and that VS Code runs in it
 - **Git and GitHub in one window:** see the changes and the git history of the worktree, and commit them.
   The GitHub page opens in the window and goes directly to the project, the branch or the pull request that you work on.
 
+- **One window for all projects:** you do not search with ⌘Tab through many VS Code windows, terminal windows and browser tabs with pull requests.
+  Select a worktree in the sidebar, and its editor, terminal, history and GitHub page are there.
+
 The sidebar on the left shows your projects and their worktrees. The right side shows VS Code, the terminal, the git history or the GitHub page of the selected worktree.
 
 ## Requirements
