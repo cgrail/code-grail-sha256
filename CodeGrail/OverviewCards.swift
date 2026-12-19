@@ -75,18 +75,48 @@ struct ShowAllButton: View {
     }
 }
 
-/// A small button that copies `text` to the clipboard.
-struct CopyButton: View {
-    let text: String
+/// The large icon at the start of a page header: a white symbol on a blue tile.
+struct PageIcon: View {
+    let systemImage: String
 
     var body: some View {
-        Button("Copy", systemImage: "doc.on.doc") {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
+        Image(systemName: systemImage)
+            .font(.system(size: 26, weight: .medium))
+            .foregroundStyle(.white)
+            .frame(width: 56, height: 56)
+            .background(Color.accentColor.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+/// A folder path with a button that shows the folder in the Finder.
+struct FolderLine: View {
+    let path: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "folder")
+            Text(path).lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(path)
+            Button("Show in Finder", systemImage: "arrow.up.forward.square") {
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .help("Show the folder in the Finder")
         }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
-        .help("Copy \(text)")
+        .foregroundStyle(.secondary)
+    }
+}
+
+/// A small symbol in a tinted square, at the start of a row in a card.
+struct IconBadge: View {
+    let systemImage: String
+    let color: Color
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .foregroundStyle(color)
+            .frame(width: 30, height: 30)
+            .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 

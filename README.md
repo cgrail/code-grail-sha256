@@ -59,13 +59,14 @@ workspace/
 ## Home
 
 The app starts with **Home**. Home also shows when nothing else is selected. To go back to it, select **Home** at the top of the sidebar.
+Home looks like **Overview**: a header with **Refresh**, and cards below it.
 
 **Refresh** on Home fetches all projects. Then it moves each branch forward to its upstream branch when the branch has no own commits.
 If changes that are not committed are in the way, the branch stays as it is.
 
 - **Recent Branches and Pull Requests** lists the 10 newest branches of `origin` and open pull requests of all projects, for example "2 hours ago". A branch shows the time of its last commit, because git does not keep the time when the branch was made. Click a pull request to open it in the browser.
 - **Projects on GitHub** lists the 3 projects with the newest pushes that you made, committed to or opened pull requests in, and that are not in the workspace folder. Archived projects do not show. **Clone** clones a project into the workspace folder and opens it.
-- Below, each project shows the last 3 commits of its main branch. **Open** shows the page of the project.
+- Below, a card for each project shows the last 3 commits of its main branch. **Open** shows the page of the project.
 
 The app gets the pull requests and the GitHub projects with the GitHub CLI. Without the GitHub CLI or its sign-in, the page shows only branches and commits.
 
@@ -73,7 +74,7 @@ The app gets the pull requests and the GitHub projects with the GitHub CLI. With
 
 Each project in the sidebar has its own row, above its main checkout and its worktrees.
 Select the project row to see its page: the worktrees and the last 5 commits of the main checkout.
-The page shows its parts in cards, like **Overview**. The first card shows the folder with a copy button, and the buttons that create a worktree.
+The page looks like **Overview**. The header shows the folder and the buttons that create a worktree. The arrow next to the folder shows it in the Finder. Below it, cards show the worktrees, the pull requests and the history.
 **Show More** shows the last 200 commits.
 **Pull Requests** on the page lists the 3 newest open pull requests that no worktree has yet. **Load More** shows 10 more.
 **Check Out** fetches a pull request to the branch `pr-<number>` and opens it in a new worktree.

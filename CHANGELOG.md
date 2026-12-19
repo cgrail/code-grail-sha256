@@ -3,7 +3,8 @@
 ## 0.3.0
 
 - **Overview** has a header with the branch, the folder, "1 ahead, 3 behind · origin/main", **Open in VS Code**, **Open Terminal**, **Refresh** and the buttons of the main branch. Below it, cards show **Git history** with the last 5 commits on a time line, and **Changed files** with the folder and a status such as **Modified** for each file. **Review** opens **Git**. Then **Container** shows line graphs of the CPU and memory use and the data of today, and **Network** shows the last 3 connections, the number of blocked connections and links to the forwarded ports.
-- The page of a project shows its parts in cards, like **Overview**: the folder with a copy button and the buttons that create a worktree, the worktrees, the pull requests and the last 5 commits on a time line.
+- **Home** looks like **Overview**: a header with **Refresh**, and cards for the recent branches and pull requests, the projects on GitHub and the last commits of each project.
+- The page of a project looks like **Overview**: a header with the folder and the buttons that create a worktree, and cards for the worktrees, the pull requests and the last 5 commits on a time line.
 - **Assistant in VS Code** in the settings picks Claude Code or Copilot. Claude Code, the default, turns off the chat and the AI features that VS Code has built in. The image version is 22, so the app builds the image again.
 - **GitHub** at the top of the window, after **Git**, shows the pull request of the branch, or else its branch page, in the window. **View > Show GitHub** (⇧⌘H) also opens it.
 - In the terminal, `ls` shows one entry per line, sizes like `4.0K`, and `/` after folders, like `ls -1hF`. The image version is 21, so the app builds the image again.

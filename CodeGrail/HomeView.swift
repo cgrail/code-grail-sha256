@@ -17,59 +17,25 @@ struct HomeView: View {
 
     var body: some View {
         let projects = model.snapshot?.projects ?? []
+        let gitHubProjects = model.workspaceRootPath.map {
+            GitHubProjects.newest(repositories, notIn: projects.map(\.path), rootPath: $0)
+        } ?? []
         TimelineView(.periodic(from: .now, by: 30)) { context in
-            Form {
-                Section {
-                    LabeledContent("Fetch all projects, and move each branch without own commits forward to its upstream branch.") {
-                        if isRefreshing { ProgressView().controlSize(.small) }
-                        Button("Refresh", systemImage: "arrow.clockwise") {
-                            isRefreshing = true
-                            Task {
-                                await model.fetchAll(updatesBranches: true)
-                                reloads += 1
-                                isRefreshing = false
-                            }
-                        }
-                        .disabled(isRefreshing)
-                    }
-                } header: {
-                    Text("Home").font(.title.weight(.semibold))
-                }
-                Section("Recent Branches and Pull Requests") {
-                    if changes.isEmpty {
-                        Text("No branches or pull requests yet.").foregroundStyle(.secondary)
-                    }
-                    ForEach(changes) { change in
-                        LabeledContent {
-                            Text(Age.text(of: change.date, now: context.date))
-                        } label: {
-                            changeLabel(change)
+            CardPage {
+                header
+                Grid(horizontalSpacing: 20, verticalSpacing: 20) {
+                    GridRow {
+                        recentCard(now: context.date)
+                        if !gitHubProjects.isEmpty {
+                            gitHubCard(gitHubProjects, now: context.date).frame(width: 400)
                         }
                     }
                 }
-                gitHubSection(projects: projects, now: context.date)
-                ForEach(projects) { project in
-                    Section {
-                        ForEach(commits[project.path] ?? []) { commit in
-                            LabeledContent {
-                                Text(Age.text(of: commit.date, now: context.date))
-                            } label: {
-                                Text(commit.subject).lineLimit(1)
-                                Text(commit.author)
-                            }
-                        }
-                    } header: {
-                        HStack {
-                            Text(project.name)
-                            Spacer()
-                            Button("Open") { model.selectedPath = WorkspaceSnapshot.selection(ofProject: project.path) }
-                        }
-                    }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 20)], spacing: 20) {
+                    ForEach(projects) { projectCard($0, now: context.date) }
                 }
             }
-            .formStyle(.grouped)
         }
-        .background(.background)
         .task(id: projects.map(\.path) + [String(reloads)]) {
             while !Task.isCancelled {
                 let feed = HomeFeed(runner: model.runner)
@@ -87,35 +53,105 @@ struct HomeView: View {
         }
     }
 
-    /// The 3 newest GitHub projects that the account made or worked on, and that are not cloned.
-    @ViewBuilder
-    private func gitHubSection(projects: [Project], now: Date) -> some View {
-        let shown = model.workspaceRootPath.map {
-            GitHubProjects.newest(repositories, notIn: projects.map(\.path), rootPath: $0)
-        } ?? []
-        if !shown.isEmpty {
-            Section("Projects on GitHub") {
-                ForEach(shown) { repository in
-                    LabeledContent {
-                        if let pushedAt = repository.pushedAt { Text(Age.text(of: pushedAt, now: now)) }
-                        if cloningID == repository.id {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Button("Clone") { clone(repository) }
-                                .disabled(cloningID != nil)
-                                .help("Clone the project into the workspace folder and open it")
-                        }
-                    } label: {
-                        Label(repository.nameWithOwner, systemImage: repository.isPrivate ? "lock" : "book.closed")
-                        Text(cloningID == repository.id ? model.cloneLog.lastLine : repository.description ?? "")
-                            .lineLimit(1)
-                    }
+    private var header: some View {
+        HStack(alignment: .top, spacing: 16) {
+            PageIcon(systemImage: "house")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Home").font(.largeTitle.weight(.bold))
+                Text("Refresh fetches all projects, and moves each branch without own commits forward to its upstream branch.")
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 16)
+            if isRefreshing { ProgressView().controlSize(.small).padding(.top, 8) }
+            Button("Refresh", systemImage: "arrow.clockwise") {
+                isRefreshing = true
+                Task {
+                    await model.fetchAll(updatesBranches: true)
+                    reloads += 1
+                    isRefreshing = false
                 }
-                if let cloneMessage {
-                    Text(cloneMessage).foregroundStyle(.red).textSelection(.enabled)
+            }
+            .disabled(isRefreshing)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+        }
+        .padding(.horizontal, 4)
+        .padding(.bottom, 8)
+    }
+
+    private func recentCard(now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeader("Recent branches and pull requests", systemImage: "clock") { EmptyView() }
+            if changes.isEmpty {
+                Text("No branches or pull requests yet.").foregroundStyle(.secondary)
+            }
+            ForEach(Array(changes.enumerated()), id: \.element.id) { index, change in
+                if index > 0 { Divider() }
+                HStack(spacing: 12) {
+                    changeLabel(change)
+                    Spacer()
+                    Text(Age.text(of: change.date, now: now)).foregroundStyle(.secondary)
                 }
             }
         }
+        .card()
+    }
+
+    /// The newest GitHub projects that the account made or worked on, and that are not cloned.
+    private func gitHubCard(_ shown: [GitHubRepository], now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeader("Projects on GitHub", systemImage: "icloud.and.arrow.down") { EmptyView() }
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, repository in
+                if index > 0 { Divider() }
+                HStack(spacing: 12) {
+                    IconBadge(systemImage: repository.isPrivate ? "lock" : "book.closed", color: .secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(repository.nameWithOwner).fontWeight(.medium).lineLimit(1)
+                        Text(cloningID == repository.id ? model.cloneLog.lastLine : repository.description ?? "")
+                            .foregroundStyle(.secondary).lineLimit(1)
+                        if let pushedAt = repository.pushedAt {
+                            Text(Age.text(of: pushedAt, now: now)).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    if cloningID == repository.id {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Button("Clone") { clone(repository) }
+                            .disabled(cloningID != nil)
+                            .help("Clone the project into the workspace folder and open it")
+                    }
+                }
+            }
+            if let cloneMessage {
+                Text(cloneMessage).foregroundStyle(.red).textSelection(.enabled)
+            }
+        }
+        .card()
+    }
+
+    /// The last commits of the main branch of a project.
+    private func projectCard(_ project: Project, now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeader(project.name, systemImage: "folder") {
+                Button("Open") { model.selectedPath = WorkspaceSnapshot.selection(ofProject: project.path) }
+                    .buttonStyle(.link)
+                    .help("Show the page of the project")
+            }
+            let projectCommits = commits[project.path] ?? []
+            if projectCommits.isEmpty {
+                Text("No commits yet.").foregroundStyle(.secondary)
+            }
+            ForEach(Array(projectCommits.enumerated()), id: \.element.id) { index, commit in
+                if index > 0 { Divider() }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(commit.subject).fontWeight(.medium).lineLimit(1)
+                    Text(commit.author + " · " + Age.text(of: commit.date, now: now)).foregroundStyle(.secondary)
+                }
+                .commitMenu(commit)
+            }
+        }
+        .card()
     }
 
     private func clone(_ repository: GitHubRepository) {
@@ -136,16 +172,19 @@ struct HomeView: View {
         let project = (change.projectPath as NSString).lastPathComponent
         switch change.kind {
         case .branch:
-            Label(change.title, systemImage: "arrow.triangle.branch")
-            Text(project)
-        case .pullRequest(let number, let url):
-            Button {
-                NSWorkspace.shared.open(url)
-            } label: {
-                Label("#\(number) \(change.title)", systemImage: "arrow.triangle.pull")
+            IconBadge(systemImage: "arrow.triangle.branch", color: .accentColor)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(change.title).fontWeight(.medium).lineLimit(1)
+                Text(project).foregroundStyle(.secondary)
             }
-            .buttonStyle(.link)
-            Text(project)
+        case .pullRequest(let number, let url):
+            IconBadge(systemImage: "arrow.triangle.pull", color: .green)
+            VStack(alignment: .leading, spacing: 2) {
+                Button("#\(number) \(change.title)") { NSWorkspace.shared.open(url) }
+                    .buttonStyle(.link)
+                    .lineLimit(1)
+                Text(project).foregroundStyle(.secondary)
+            }
         }
     }
 }

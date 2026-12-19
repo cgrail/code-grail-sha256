@@ -19,15 +19,13 @@ struct ProjectPage: View {
 
     var body: some View {
         CardPage {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(project.name).font(.largeTitle.weight(.bold))
-                HStack(spacing: 6) {
-                    Image(systemName: "folder")
-                    Text(project.path).lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(project.path)
-                    CopyButton(text: project.path)
+            HStack(alignment: .top, spacing: 16) {
+                PageIcon(systemImage: "folder")
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)
+                    FolderLine(path: project.path)
                 }
-                .font(.body.monospaced())
-                .foregroundStyle(.secondary)
+                Spacer(minLength: 16)
                 HStack {
                     ForEach(NewWorktreeMode.allCases) { mode in
                         Button(mode.menuTitle) {
@@ -35,9 +33,11 @@ struct ProjectPage: View {
                         }
                     }
                 }
+                .buttonBorderShape(.capsule)
                 .controlSize(.large)
             }
-            .card(padding: 24)
+            .padding(.horizontal, 4)
+            .padding(.bottom, 8)
             worktreesCard
             if !pullRequests.isEmpty {
                 pullRequestCard
@@ -55,7 +55,7 @@ struct ProjectPage: View {
             ForEach(Array(([project.mainCheckout] + project.worktrees).enumerated()), id: \.element.id) { index, target in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
-                    icon(target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: .accentColor)
+                    IconBadge(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: .accentColor)
                     Text(target.name).fontWeight(.medium).lineLimit(1)
                     Text(target.branch ?? "detached").chip(.accentColor)
                     if let sync = model.branchSyncs[target.path], !sync.label.isEmpty {
@@ -79,7 +79,7 @@ struct ProjectPage: View {
             ForEach(Array(pullRequests.enumerated()), id: \.element.id) { index, pullRequest in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
-                    icon("arrow.triangle.pull", color: .green)
+                    IconBadge(systemImage: "arrow.triangle.pull", color: .green)
                     VStack(alignment: .leading, spacing: 2) {
                         Button("#\(pullRequest.number) \(pullRequest.title)") { NSWorkspace.shared.open(pullRequest.url) }
                             .buttonStyle(.link)
@@ -102,14 +102,6 @@ struct ProjectPage: View {
             }
         }
         .card()
-    }
-
-    /// An icon in a small tinted square, like the icons of the network card.
-    private func icon(_ systemImage: String, color: Color) -> some View {
-        Image(systemName: systemImage)
-            .foregroundStyle(color)
-            .frame(width: 30, height: 30)
-            .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     /// The newest open pull requests without a worktree. At most one per worktree drops out,

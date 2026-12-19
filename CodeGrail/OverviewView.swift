@@ -60,11 +60,7 @@ struct OverviewView: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: 16) {
-            Image(systemName: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
-                .font(.system(size: 26, weight: .medium))
-                .foregroundStyle(.white)
-                .frame(width: 56, height: 56)
-                .background(Color.accentColor.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            PageIcon(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
                     Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
@@ -73,17 +69,7 @@ struct OverviewView: View {
                         .padding(.horizontal, 4)
                         .chip(.accentColor)
                 }
-                HStack(spacing: 6) {
-                    Image(systemName: "folder")
-                    Text(target.path).lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(target.path)
-                    Button("Show in Finder", systemImage: "arrow.up.forward.square") {
-                        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: target.path)])
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .help("Show the folder in the Finder")
-                }
-                .foregroundStyle(.secondary)
+                FolderLine(path: target.path)
                 if let mainStatus {
                     Label {
                         Text(mainStatus.sync.summary + " · " + mainStatus.main)
