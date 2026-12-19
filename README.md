@@ -1,9 +1,22 @@
 # Code Grail
 
-A Mac app that shows your projects and git worktrees on the left and VS Code or a terminal on the right.
-Each worktree runs in its own Linux container with Apple's `container` tool.
-A container can only see its own worktree and can only reach a short list of hosts.
-Claude Code runs inside the container.
+A Mac app for people who work on many git and GitHub projects at the same time.
+Each project and each worktree gets its own VS Code, and that VS Code runs in its own Linux container.
+
+- **Secure by default:** a container can only see its own worktree and can only reach a short list of hosts.
+  An agent in one container cannot see the rest of your Mac or your other projects.
+- **No Docker:** the app uses Apple's free `container` tool.
+  You do not need Docker Desktop or a Docker license, and you do not start a Docker app first.
+- **No new sign-in:** the app uses the GitHub CLI `gh` that you already use.
+  Clone your repositories with it, and the app uses its sign-in to list, clone, fetch and push.
+  You do not sign in to the app, and you do not need a separate GitHub token.
+  To limit what the containers can push, you can save your own token. See **Push from the containers**.
+- **Your editor and your agent:** open the project in VS Code with your favorite extensions, for example Claude Code or Codex.
+  Or open a terminal in the container: Claude Code is already installed there.
+- **Git and GitHub in one window:** see the changes and the git history of the worktree, and commit them.
+  The GitHub page opens in the window and goes directly to the project, the branch or the pull request that you work on.
+
+The sidebar on the left shows your projects and their worktrees. The right side shows VS Code, the terminal, the git history or the GitHub page of the selected worktree.
 
 ## Requirements
 
