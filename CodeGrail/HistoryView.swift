@@ -25,18 +25,22 @@ struct CommitRow: View {
             .foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)
-        // The commit id is a detail, so it shows only on hover and in the context menu.
-        .help("Commit \(commit.shortHash)")
-        .contextMenu {
-            Button("Copy Commit ID") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(commit.hash, forType: .string)
-            }
-        }
+        .commitMenu(commit)
     }
 }
 
 extension View {
+    /// The commit id is a detail, so it shows only on hover and in the context menu.
+    func commitMenu(_ commit: Commit) -> some View {
+        help("Commit \(commit.shortHash)")
+            .contextMenu {
+                Button("Copy Commit ID") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(commit.hash, forType: .string)
+                }
+            }
+    }
+
     /// Reads the last commits of the branch in `path` while the view shows.
     /// The container can commit at any time, so it reads them again every 5 seconds.
     func readsHistory(of path: String, runner: CommandRunner, into commits: Binding<[Commit]>,

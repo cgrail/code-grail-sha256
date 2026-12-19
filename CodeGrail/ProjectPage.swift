@@ -51,7 +51,7 @@ struct ProjectPage: View {
 
     private var worktreesCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Worktrees").font(.title3.weight(.semibold))
+            CardHeader("Worktrees", systemImage: "arrow.triangle.branch") { EmptyView() }
             ForEach(Array(([project.mainCheckout] + project.worktrees).enumerated()), id: \.element.id) { index, target in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
@@ -71,11 +71,9 @@ struct ProjectPage: View {
 
     private var pullRequestCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Pull Requests").font(.title3.weight(.semibold))
-                Spacer()
+            CardHeader("Pull Requests", systemImage: "arrow.triangle.pull") {
                 if hasMorePullRequests {
-                    Button("Load More") { shownPullRequests += 10 }.buttonStyle(.borderless)
+                    Button("Load More") { shownPullRequests += 10 }.buttonStyle(.link)
                 }
             }
             ForEach(Array(pullRequests.enumerated()), id: \.element.id) { index, pullRequest in

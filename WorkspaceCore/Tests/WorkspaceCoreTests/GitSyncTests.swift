@@ -10,6 +10,12 @@ final class GitSyncTests: XCTestCase {
         XCTAssertEqual(BranchSync(ahead: 0, behind: 0).label, "")
     }
 
+    func testSummaryShowsAheadThenBehind() {
+        XCTAssertEqual(BranchSync(ahead: 1, behind: 3).summary, "1 ahead, 3 behind")
+        XCTAssertEqual(BranchSync(ahead: 0, behind: 2).summary, "2 behind")
+        XCTAssertEqual(BranchSync(ahead: 0, behind: 0).summary, "Up to date")
+    }
+
     func testFastForwardOnlyWhenBehindWithoutOwnCommits() {
         XCTAssertTrue(BranchSync(ahead: 0, behind: 2).canFastForward)
         XCTAssertFalse(BranchSync(ahead: 1, behind: 2).canFastForward)

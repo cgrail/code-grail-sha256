@@ -3,20 +3,12 @@ import SwiftUI
 import WorkspaceCore
 
 extension View {
-    /// A card of the overview: a light area with round corners and a thin border.
+    /// A card: a light area with round corners and a thin border. In a grid row, it fills the height of the row.
     func card(padding: CGFloat = 20) -> some View {
         self.padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator))
-    }
-
-    /// A tile in a card, for one value. `tint` colors its fill and border.
-    func tile(_ tint: Color = .secondary) -> some View {
-        padding(16)
-            .frame(maxWidth: .infinity, minHeight: 100, alignment: .topLeading)
-            .background(tint.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(tint.opacity(0.2)))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator.opacity(0.6)))
     }
 
     /// A small label with a colored fill, for example for a branch name.
@@ -42,6 +34,47 @@ struct CardPage<Content: View>: View {
     }
 }
 
+/// The title row of a card: an icon, the title, a count if it is not 0, and a control at the right.
+struct CardHeader<Trailing: View>: View {
+    let title: String
+    let systemImage: String
+    var count = 0
+    @ViewBuilder let trailing: Trailing
+
+    init(_ title: String, systemImage: String, count: Int = 0, @ViewBuilder trailing: () -> Trailing) {
+        self.title = title
+        self.systemImage = systemImage
+        self.count = count
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: systemImage).foregroundStyle(.secondary)
+            Text(title).font(.title3.weight(.semibold))
+            if count > 0 {
+                Text("\(count)").font(.callout.weight(.medium)).foregroundStyle(.tint)
+                    .padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(.tint.opacity(0.12), in: Capsule())
+            }
+            Spacer()
+            trailing
+        }
+    }
+}
+
+/// A link button with a chevron, for example "Show All >".
+struct ShowAllButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) { Text("Show All"); Image(systemName: "chevron.right").imageScale(.small) }
+        }
+        .buttonStyle(.link)
+    }
+}
+
 /// A small button that copies `text` to the clipboard.
 struct CopyButton: View {
     let text: String
@@ -57,7 +90,7 @@ struct CopyButton: View {
     }
 }
 
-/// The last 3 commits of a branch on a time line.
+/// The last 5 commits of a branch on a time line.
 struct HistoryCard: View {
     let branch: String?
     let commits: [Commit]
@@ -68,90 +101,54 @@ struct HistoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("History of " + (branch ?? "HEAD")).font(.title3.weight(.semibold))
-                Spacer()
+            CardHeader("Git history", systemImage: "clock.arrow.circlepath") {
                 if let showAll {
-                    Button("Show All", action: showAll).buttonStyle(.borderless)
-                } else if commits.count > 3 {
-                    Button(showsMore ? "Show Less" : "Show More") { showsMore.toggle() }.buttonStyle(.borderless)
+                    ShowAllButton(action: showAll)
+                } else if commits.count > 5 {
+                    Button(showsMore ? "Show Less" : "Show More") { showsMore.toggle() }.buttonStyle(.link)
                 }
             }
             if let message {
                 Text(message).foregroundStyle(.secondary)
             }
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array((showsMore ? commits : Array(commits.prefix(3))).enumerated()), id: \.element.id) { index, commit in
-                    HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach(Array((showsMore ? commits : Array(commits.prefix(5))).enumerated()), id: \.element.id) { index, commit in
+                    HStack(alignment: .top, spacing: 14) {
                         Circle()
-                            .fill(index == 0 ? Color.accentColor : Color.secondary.opacity(0.4))
-                            .frame(width: 9, height: 9)
-                            .padding(.top, 5)
-                        CommitRow(commit: commit)
+                            .strokeBorder(index == 0 ? Color.accentColor : Color.secondary, lineWidth: 2)
+                            .background(Circle().fill(Color(nsColor: .controlBackgroundColor)))
+                            .frame(width: 12, height: 12)
+                            .padding(.top, 3)
+                        row(commit)
                     }
                 }
             }
-            // The line of the time line runs through the centers of the dots.
+            // The line of the time line runs through the centers of the circles.
             .background(alignment: .leading) {
-                Rectangle().fill(.separator).frame(width: 1).padding(.leading, 4).padding(.vertical, 6)
+                Rectangle().fill(.separator).frame(width: 1.5).padding(.leading, 5.25).padding(.vertical, 8)
             }
         }
         .card()
     }
-}
 
-/// The last 3 network connections of a container, all or only the allowed or blocked ones.
-struct NetworkCard: View {
-    let connections: [NetworkConnection]
-    let showAll: () -> Void
-    /// `nil` shows all connections, `true` only the allowed ones, `false` only the blocked ones.
-    @State private var allowed: Bool?
-
-    var body: some View {
-        let shown = connections.filter { allowed == nil || $0.isAllowed == allowed }
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Network").font(.title3.weight(.semibold))
-                Spacer()
-                Picker("Show", selection: $allowed) {
-                    Text("All").tag(Bool?.none)
-                    Text("Allowed").tag(Bool?.some(true))
-                    Text("Blocked").tag(Bool?.some(false))
+    private func row(_ commit: Commit) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(commit.subject).font(.body.weight(.medium)).lineLimit(1)
+            if !commit.refs.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(Array(commit.refs.enumerated()), id: \.offset) { index, ref in
+                        Text(ref).font(.caption.monospaced())
+                            .foregroundStyle(index == 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                            .padding(.horizontal, 8).padding(.vertical, 2)
+                            .background((index == 0 ? Color.accentColor : Color.secondary).opacity(0.12), in: Capsule())
+                    }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
             }
-            if shown.isEmpty {
-                Text(connections.isEmpty ? "No connections yet." : "No connections of this kind.").foregroundStyle(.secondary)
-            }
-            ForEach(Array(shown.prefix(3).enumerated()), id: \.element.id) { index, connection in
-                if index > 0 { Divider() }
-                row(connection)
-            }
-            HStack {
-                Spacer()
-                Button("Show All", action: showAll).buttonStyle(.borderless)
-            }
+            (Text(commit.author + " · ") + Text(commit.date, format: .relative(presentation: .named)))
+                .foregroundStyle(.secondary)
         }
-        .card()
-    }
-
-    private func row(_ connection: NetworkConnection) -> some View {
-        let color: Color = connection.isAllowed ? .green : .red
-        return HStack(spacing: 12) {
-            Image(systemName: connection.isAllowed ? "checkmark.shield" : "xmark.shield")
-                .foregroundStyle(color)
-                .frame(width: 30, height: 30)
-                .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(connection.host ?? connection.address).font(.body.monospaced()).lineLimit(1).help(connection.address)
-                Text(connection.isAllowed ? "Allowed" : "Blocked").font(.caption).foregroundStyle(color)
-            }
-            Spacer()
-            if let lastSeen = connection.lastSeen {
-                Text(lastSeen, format: .relative(presentation: .named)).font(.caption).foregroundStyle(.secondary)
-            }
-        }
+        .font(.callout)
+        .commitMenu(commit)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

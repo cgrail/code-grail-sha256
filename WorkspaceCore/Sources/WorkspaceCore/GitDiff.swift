@@ -9,6 +9,20 @@ public struct ChangedFile: Hashable, Identifiable, Sendable {
     public let oldPath: String?
 
     public var id: String { path }
+
+    /// The status as a word, for example "Modified" for `M` or "Untracked" for a new file that git does not know.
+    public var statusName: String {
+        switch status {
+        case "A": "Added"
+        case "C": "Copied"
+        case "D": "Deleted"
+        case "M": "Modified"
+        case "R": "Renamed"
+        case "U": "Conflict"
+        case "?": "Untracked"
+        default: "Changed"
+        }
+    }
 }
 
 /// One line of a diff.

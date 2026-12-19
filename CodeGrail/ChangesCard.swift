@@ -1,113 +1,92 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The files of a worktree that are not committed, and the main branch with the buttons
-/// that update, rebase, merge or reset the branch.
+/// The files of a worktree that are not committed, with their folder and their status.
 struct ChangesCard: View {
-    @Environment(AppModel.self) private var model
-    let target: EditorTarget
-    @State private var files: [ChangedFile] = []
-    @State private var mainStatus: MainStatus?
-    @State private var isSyncing = false
-    @State private var confirmsReset = false
+    let files: [ChangedFile]
+    let mainStatus: MainStatus?
+    /// Opens the changes in **Git**, with their diffs and the commit form.
+    let review: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Changes").font(.title3.weight(.semibold))
-                if !files.isEmpty { Text("\(files.count)").chip() }
-                Spacer()
-                Button("Show in Git") { model.terminals.pickedViews[target.path] = .history }.buttonStyle(.borderless)
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeader("Changed files", systemImage: "doc.on.doc", count: files.count) {
+                Button("Review", action: review).buttonStyle(.link)
             }
-            // Also for the main branch itself: its local commits can differ from those of origin.
-            if let mainStatus {
-                mainBox(mainStatus)
+            // The changes block the main branch buttons only when the branch is behind.
+            if !files.isEmpty, let mainStatus, mainStatus.sync.behind > 0 {
+                Label("Commit or reset the changes before you update the branch.", systemImage: "info.circle")
+                    .foregroundStyle(.secondary)
             }
             if files.isEmpty {
                 Text("No changes. The files are the same as in the last commit.").foregroundStyle(.secondary)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(files.prefix(8)) { file in
-                    HStack(spacing: 8) {
-                        Text(file.status).font(.caption.monospaced().weight(.semibold))
-                            .foregroundStyle(color(of: file.status))
-                            .frame(width: 18, height: 18)
-                            .background(color(of: file.status).opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
-                        Text(file.path).font(.callout.monospaced()).lineLimit(1).truncationMode(.head)
-                            .help(file.oldPath.map { "Renamed from \($0)" } ?? file.path)
-                    }
-                }
-                if files.count > 8 {
-                    Text("and \(files.count - 8) more").font(.callout).foregroundStyle(.secondary)
-                }
+            ForEach(Array(files.prefix(8).enumerated()), id: \.element.id) { index, file in
+                if index > 0 { Divider() }
+                row(file)
+            }
+            if files.count > 8 {
+                Text("and \(files.count - 8) more").foregroundStyle(.secondary)
             }
         }
         .card()
-        .confirmationDialog("Reset \(target.branch ?? "the branch") to \(mainStatus?.main ?? "the main branch")?", isPresented: $confirmsReset) {
-            if let mainStatus {
-                Button("Reset", role: .destructive) { run(.reset, main: mainStatus.main) }
-            }
-        } message: {
-            if let mainStatus { Text(resetMessage(mainStatus)) }
-        }
-        .task(id: target.path) {
-            // The container can commit or change files at any time.
-            while !Task.isCancelled {
-                if !isSyncing { await reload() }
-                try? await Task.sleep(for: .seconds(5))
-            }
-        }
     }
 
-    private func reload() async {
-        mainStatus = await model.gitSync.mainStatus(of: target)
-        files = (try? await WorkingChanges(runner: model.runner).files(in: target.path)) ?? []
-    }
-
-    private func color(of status: String) -> Color {
-        switch status {
+    private func row(_ file: ChangedFile) -> some View {
+        let url = URL(fileURLWithPath: file.path)
+        let folder = url.deletingLastPathComponent().relativePath
+        let color: Color = switch file.status {
         case "A", "?": .green
-        case "D": .red
-        default: .orange
+        case "D", "U": .red
+        default: .blue
+        }
+        return HStack(spacing: 12) {
+            Image(systemName: "doc").foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(url.lastPathComponent).fontWeight(.medium).lineLimit(1)
+                Text(folder == "." || folder.isEmpty ? "Project folder" : folder)
+                    .foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+            }
+            .help(file.oldPath.map { "Renamed from \($0)" } ?? file.path)
+            Spacer()
+            Text(file.statusName)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(color)
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .background(color.opacity(0.12), in: Capsule())
         }
     }
+}
 
-    /// The main branch, how far the branch is from it, and the buttons that bring the branch up to date.
-    private func mainBox(_ status: MainStatus) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text("Main Branch").font(.caption.weight(.medium)).textCase(.uppercase).kerning(1).foregroundStyle(.secondary)
-                Text(status.main).font(.body.monospaced())
-                if status.sync.label.isEmpty {
-                    Label("Up to date", systemImage: "checkmark").foregroundStyle(.green).chip(.green)
-                } else {
-                    Text(status.sync.label).monospacedDigit().foregroundStyle(.orange).chip(.orange)
-                }
-            }
-            HStack {
-                if status.sync.ahead == 0 {
-                    Button(MainSyncAction.update.title(main: status.main)) { run(.update, main: status.main) }
-                        .syncHelp(status.blocker(for: .update), isSyncing: isSyncing)
-                } else {
-                    combineMenu(status)
-                }
-                if status.hasChanges {
-                    Button(MainSyncAction.reset.title(main: status.main)) { confirmsReset = true }
-                        .disabled(isSyncing)
-                }
-                if isSyncing { ProgressView().controlSize(.small) }
+/// The buttons that update the branch from the main branch, rebase it, merge it or reset it.
+struct MainSyncButtons: View {
+    @Environment(AppModel.self) private var model
+    let target: EditorTarget
+    let status: MainStatus
+    @Binding var isSyncing: Bool
+    /// Reads the status again after an action.
+    let reload: () async -> Void
+    @State private var confirmsReset = false
+
+    var body: some View {
+        HStack {
+            if isSyncing { ProgressView().controlSize(.small) }
+            if status.sync.ahead == 0 {
+                Button(MainSyncAction.update.title(main: status.main)) { run(.update, main: status.main) }
+                    .syncHelp(status.blocker(for: .update), isSyncing: isSyncing)
+            } else {
+                combineMenu(status)
             }
             if status.hasChanges {
-                Text("The worktree has changes that are not committed. Commit or reset them to update the branch.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Button(MainSyncAction.reset.title(main: status.main)) { confirmsReset = true }
+                    .disabled(isSyncing)
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.separator))
+        .confirmationDialog("Reset \(target.branch ?? "the branch") to \(status.main)?", isPresented: $confirmsReset) {
+            Button("Reset", role: .destructive) { run(.reset, main: status.main) }
+        } message: {
+            Text(resetMessage(status))
+        }
     }
 
     /// Rebase or merge, whichever is the default, with both and the default setting in its menu.

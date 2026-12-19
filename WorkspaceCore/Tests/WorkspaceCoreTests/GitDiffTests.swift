@@ -2,6 +2,11 @@ import XCTest
 @testable import WorkspaceCore
 
 final class GitDiffTests: XCTestCase {
+    func testNamesTheStatusOfAChangedFile() {
+        let names = ["M", "A", "?", "D", "R", "C", "U", "T"].map { ChangedFile(status: $0, path: "a", oldPath: nil).statusName }
+        XCTAssertEqual(names, ["Modified", "Added", "Untracked", "Deleted", "Renamed", "Copied", "Conflict", "Changed"])
+    }
+
     func testReadsChangedFilesWithRenames() async throws {
         let runner = FakeRunner()
         runner.on(["git"], output: ["M", "a.swift", "R100", "old.md", "new.md", "A", "dir/b c.txt", ""].joined(separator: "\0"))
