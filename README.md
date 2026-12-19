@@ -28,8 +28,6 @@ The sidebar on the left shows your projects and their worktrees. The right side 
 
 - A Mac with Apple silicon and macOS 26 or later.
 - Apple's `container` tool, installed from <https://github.com/apple/container/releases>.
-- Xcode 16 or later, with the Metal Toolchain: `xcodebuild -downloadComponent MetalToolchain`.
-- Zig 0.17, to build the terminal library: `brew install zig`.
 - Git, with `user.name` and `user.email` set in the global git config.
   Commits in the containers use the name of your GitHub profile when the GitHub CLI is signed in, and else `user.name`.
 - Optional: the GitHub CLI `gh`, to clone projects from GitHub.
@@ -127,13 +125,11 @@ To update the branches without a click, turn on **Update branches after each fet
 After each fetch, the app then moves each branch forward that is behind and has no own commits.
 If changes are in the way, the app tries again after the next fetch.
 
-## Build and run
+## Start
 
-1. Run `scripts/build-ghostty.sh` one time. It builds libghostty, the terminal of Ghostty, to `Vendor/GhosttyKit`. The first build takes some minutes.
-2. Open `CodeGrail.xcodeproj` in Xcode.
-3. Select the scheme `CodeGrail` and run it.
-4. Select the workspace folder.
-5. Select the main checkout of a project or a worktree.
+1. Start Code Grail.
+2. Select the workspace folder.
+3. Select the main checkout of a project or a worktree.
 
 The first start takes some minutes.
 The app installs the default Linux kernel of the `container` tool, builds the container image, and the container downloads the VS Code server once.
@@ -367,6 +363,17 @@ Open **Code Grail > Settings**.
 The container settings apply when an editor starts again.
 
 ## Development
+
+You need these items only to build the app. The App Store version does not need them.
+
+- Xcode 16 or later, with the Metal Toolchain: `xcodebuild -downloadComponent MetalToolchain`.
+- Zig 0.17, to build the terminal library: `brew install zig`.
+
+To build and run the app:
+
+1. Run `scripts/build-ghostty.sh` one time. It builds libghostty, the terminal of Ghostty, to `Vendor/GhosttyKit`. The first build takes some minutes.
+2. Open `CodeGrail.xcodeproj` in Xcode.
+3. Select the scheme `CodeGrail` and run it.
 
 The logic is in the Swift package `WorkspaceCore`. The app target only connects it to the views.
 
