@@ -18,9 +18,16 @@ struct ProjectPage: View {
     private var branches: [String?] { ([project.mainCheckout] + project.worktrees).map(\.branch) }
 
     var body: some View {
-        Form {
-            Section {
-                LabeledContent("Folder") { Text(project.path).textSelection(.enabled) }
+        CardPage {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(project.name).font(.largeTitle.weight(.bold))
+                HStack(spacing: 6) {
+                    Image(systemName: "folder")
+                    Text(project.path).lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(project.path)
+                    CopyButton(text: project.path)
+                }
+                .font(.body.monospaced())
+                .foregroundStyle(.secondary)
                 HStack {
                     ForEach(NewWorktreeMode.allCases) { mode in
                         Button(mode.menuTitle) {
@@ -28,38 +35,61 @@ struct ProjectPage: View {
                         }
                     }
                 }
-            } header: {
-                Text(project.name).font(.title.weight(.semibold))
+                .controlSize(.large)
             }
-            Section("Worktrees") {
-                ForEach([project.mainCheckout] + project.worktrees) { target in
-                    LabeledContent {
-                        Button("Open") { model.selectedPath = target.path }
-                    } label: {
-                        Label(target.name, systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
-                        Text([target.branch ?? "detached", model.branchSyncs[target.path]?.label ?? ""]
-                            .filter { !$0.isEmpty }.joined(separator: "  "))
-                            .monospacedDigit()
-                    }
-                }
-            }
+            .card(padding: 24)
+            worktreesCard
             if !pullRequests.isEmpty {
-                pullRequestSection
+                pullRequestCard
             }
-            // Show All would select the main checkout and start its container, so the section grows in place.
-            CommitsSection(branch: project.mainCheckout.branch, commits: commits, message: historyMessage)
+            // Show All would select the main checkout and start its container, so the card grows in place.
+            HistoryCard(branch: project.mainCheckout.branch, commits: commits, message: historyMessage)
         }
-        .formStyle(.grouped)
-        .background(.background)
         .readsHistory(of: project.path, runner: model.runner, into: $commits, message: $historyMessage)
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }
     }
 
-    private var pullRequestSection: some View {
-        Section {
-            ForEach(pullRequests) { pullRequest in
-                LabeledContent {
-                    Text(Age.text(of: pullRequest.createdAt))
+    private var worktreesCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Worktrees").font(.title3.weight(.semibold))
+            ForEach(Array(([project.mainCheckout] + project.worktrees).enumerated()), id: \.element.id) { index, target in
+                if index > 0 { Divider() }
+                HStack(spacing: 12) {
+                    icon(target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: .accentColor)
+                    Text(target.name).fontWeight(.medium).lineLimit(1)
+                    Text(target.branch ?? "detached").chip(.accentColor)
+                    if let sync = model.branchSyncs[target.path], !sync.label.isEmpty {
+                        Text(sync.label).monospacedDigit().chip()
+                    }
+                    Spacer()
+                    Button("Open") { model.selectedPath = target.path }
+                }
+            }
+        }
+        .card()
+    }
+
+    private var pullRequestCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Pull Requests").font(.title3.weight(.semibold))
+                Spacer()
+                if hasMorePullRequests {
+                    Button("Load More") { shownPullRequests += 10 }.buttonStyle(.borderless)
+                }
+            }
+            ForEach(Array(pullRequests.enumerated()), id: \.element.id) { index, pullRequest in
+                if index > 0 { Divider() }
+                HStack(spacing: 12) {
+                    icon("arrow.triangle.pull", color: .green)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Button("#\(pullRequest.number) \(pullRequest.title)") { NSWorkspace.shared.open(pullRequest.url) }
+                            .buttonStyle(.link)
+                            .lineLimit(1)
+                        Text(pullRequest.author.login + " · " + pullRequest.headRefName).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Text(Age.text(of: pullRequest.createdAt)).font(.caption).foregroundStyle(.secondary)
                     if checkingOut == pullRequest.id {
                         ProgressView().controlSize(.small)
                     } else {
@@ -67,28 +97,21 @@ struct ProjectPage: View {
                             .disabled(checkingOut != nil)
                             .help("Fetch the pull request to the branch \(GitSync.pullRequestBranch(pullRequest.number)) and open it in a new worktree")
                     }
-                } label: {
-                    Button {
-                        NSWorkspace.shared.open(pullRequest.url)
-                    } label: {
-                        Label("#\(pullRequest.number) \(pullRequest.title)", systemImage: "arrow.triangle.pull")
-                    }
-                    .buttonStyle(.link)
-                    Text(pullRequest.author.login + " · " + pullRequest.headRefName)
                 }
             }
             if let pullRequestMessage {
                 Text(pullRequestMessage).foregroundStyle(.red).textSelection(.enabled)
             }
-        } header: {
-            HStack {
-                Text("Pull Requests")
-                Spacer()
-                if hasMorePullRequests {
-                    Button("Load More") { shownPullRequests += 10 }
-                }
-            }
         }
+        .card()
+    }
+
+    /// An icon in a small tinted square, like the icons of the network card.
+    private func icon(_ systemImage: String, color: Color) -> some View {
+        Image(systemName: systemImage)
+            .foregroundStyle(color)
+            .frame(width: 30, height: 30)
+            .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     /// The newest open pull requests without a worktree. At most one per worktree drops out,

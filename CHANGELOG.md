@@ -2,6 +2,8 @@
 
 ## 0.3.0
 
+- **Overview** shows its parts in cards. Git and the open buttons come first, and the container and the network come below. The first card shows the branch, the folder with a copy button, **Open in VS Code** and **Open Terminal**. The history shows on a time line next to **Changes**, which lists the files that are not committed and has **Main Branch** with its buttons. The container card shows tiles for CPU, memory, the network data of today and the blocked connections. **Inspect** on the **Firewall** tile opens **Network**. **All**, **Allowed** and **Blocked** filter the connections in the **Network** card. **Refresh** is in the toolbar while **Overview** shows.
+- The page of a project shows its parts in cards, like **Overview**: the folder with a copy button and the buttons that create a worktree, the worktrees, the pull requests and the history on a time line.
 - **Assistant in VS Code** in the settings picks Claude Code or Copilot. Claude Code, the default, turns off the chat and the AI features that VS Code has built in. The image version is 22, so the app builds the image again.
 - **GitHub** at the top of the window, after **Git**, shows the pull request of the branch, or else its branch page, in the window. **View > Show GitHub** (⇧⌘H) also opens it.
 - In the terminal, `ls` shows one entry per line, sizes like `4.0K`, and `/` after folders, like `ls -1hF`. The image version is 21, so the app builds the image again.

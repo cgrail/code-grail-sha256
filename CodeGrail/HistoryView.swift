@@ -2,35 +2,6 @@ import AppKit
 import SwiftUI
 import WorkspaceCore
 
-/// The last 3 commits of a branch, as a section of a grouped form.
-struct CommitsSection: View {
-    let branch: String?
-    let commits: [Commit]
-    let message: String?
-    /// Opens all commits in another view. Without it, the section shows more commits in place.
-    var showAll: (() -> Void)?
-    @State private var showsMore = false
-
-    var body: some View {
-        Section {
-            if let message {
-                Text(message).foregroundStyle(.secondary)
-            }
-            ForEach(showsMore ? commits : Array(commits.prefix(3))) { CommitRow(commit: $0) }
-        } header: {
-            HStack {
-                Text("History of " + (branch ?? "HEAD"))
-                Spacer()
-                if let showAll {
-                    Button("Show All", action: showAll)
-                } else if commits.count > 3 {
-                    Button(showsMore ? "Show Less" : "Show More") { showsMore.toggle() }
-                }
-            }
-        }
-    }
-}
-
 /// One commit with its branches and tags.
 struct CommitRow: View {
     let commit: Commit

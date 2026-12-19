@@ -73,6 +73,7 @@ The app gets the pull requests and the GitHub projects with the GitHub CLI. With
 
 Each project in the sidebar has its own row, above its main checkout and its worktrees.
 Select the project row to see its page: the worktrees and the last 3 commits of the main checkout.
+The page shows its parts in cards, like **Overview**. The first card shows the folder with a copy button, and the buttons that create a worktree.
 **Show More** shows the last 200 commits.
 **Pull Requests** on the page lists the 3 newest open pull requests that no worktree has yet. **Load More** shows 10 more.
 **Check Out** fetches a pull request to the branch `pr-<number>` and opens it in a new worktree.
@@ -178,17 +179,20 @@ If another program on the Mac uses the port, the app selects a free port. The **
 ## See the overview of a worktree
 
 Switch to **Overview** at the top of the window.
-The overview shows the branch, the commits behind and ahead of the upstream branch, the folder, the status of the container and the forwarded ports.
-**Open in VS Code** and **Open Terminal** switch to that view. **Restart** starts the container again.
-A colored icon shows the status of the container, for example a green play icon when it runs.
-Below the status, small graphs show the CPU use and the memory use of the last minutes.
-Next to them, the overview shows the data that the container received and sent today.
-The app keeps this number in `~/Library/Application Support/CodeGrail/usage.json`, so it stays when the app or the container starts again.
-With the firewall on, it also shows how many connections the firewall blocked.
+The overview shows its parts in cards. Git and the open buttons are at the top. The container and the network are below.
 
-The overview also shows the last 3 network connections of the container. **Show All** switches to **Network**.
+- The first card shows the name, the branch, the commits behind and ahead of the upstream branch, and the folder. The copy button next to the folder copies its path. **Open in VS Code** and **Open Terminal** switch to that view.
+- Below it, the history shows the last 3 commits on a time line. **Show All** switches to **Git**.
+- Next to the history, **Changes** lists the files that are not committed, with their git status, for example `M` for a changed file and `?` for a new file. It shows the first 8 files. **Show in Git** switches to **Git**, where you can see the diffs and commit.
+- The container card shows the status of the container and its name. **Restart** starts the container again. Tiles show the CPU use with bars of the last samples, and the memory use of the container in its limit.
+- The **Network Today** tile shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/CodeGrail/usage.json`, so it stays when the app or the container starts again.
+- With the firewall on, the **Firewall** tile shows how many connections the firewall blocked. **Inspect** switches to **Network**.
+- If the container forwards ports, a card shows a button for each port.
+- The **Network** card shows the last 3 network connections of the container. **All**, **Allowed** and **Blocked** select which connections show. **Show All** switches to **Network**.
 
-**Main Branch** in the overview compares the branch with the default branch of `origin`, for example `origin/main`.
+**Refresh** in the toolbar shows while the overview shows.
+
+**Main Branch** in **Changes** compares the branch with the default branch of `origin`, for example `origin/main`.
 The app fetches first. Then:
 
 - If the branch has no own commits, **Update to origin/main** moves it forward.
@@ -200,8 +204,8 @@ If a rebase or a merge stops on a conflict, the app undoes it and shows the erro
 
 ## See the git history
 
-The history is in **Overview**, above the network connections.
-It shows the last 3 commits of the branch, with their branches and tags.
+The history is in **Overview**, next to **Changes**.
+It shows the last 3 commits of the branch on a time line, with their branches and tags.
 Git runs on the Mac, so the history shows also while the editor starts.
 
 Click **Git** at the top of the window, **Show All** above the history, or **View > Show Git** (⇧⌘G), to see the last 200 commits.
