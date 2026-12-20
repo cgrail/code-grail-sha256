@@ -12,8 +12,18 @@ public enum TerminalCommand {
               "--env", "TERM=xterm-256color", "--env", "COLORTERM=truecolor",
               ContainerSpec.containerName(for: target),
               // The editor token stays with the editor.
-              "env", "-u", "WW_TOKEN", "fish", "--login"])
+              "env", "-u", "WW_TOKEN", "fish", "--login", "--init-command", fishPromptMarksBefore4])
     }
+
+    /// `fishPromptMarks` for fish before version 4, like fish 3.6 in the container. Fish 4 sends the marks itself.
+    public static let fishPromptMarksBefore4 = "if test (string split . -- $version)[1] -lt 4; \(fishPromptMarks); end"
+
+    /// Marks the prompt and the command output of fish with OSC 133, like the shell integration of Ghostty.
+    /// With the marks, Ghostty clears the prompt on a resize and fish draws it again. Without them,
+    /// each resize leaves a copy of the prompt.
+    public static let fishPromptMarks = "function __grail_prompt_start --on-event fish_prompt; printf '\\e]133;A\\a'; end; "
+        + "function __grail_output_start --on-event fish_preexec; printf '\\e]133;C\\a'; end; "
+        + "function __grail_output_end --on-event fish_postexec; printf '\\e]133;D;%s\\a' $status; end"
 
     /// The shell of `profile`, in the folder of `target`.
     public static func shell(_ profile: TerminalProfile, for target: EditorTarget) -> String {
@@ -28,7 +38,8 @@ public enum TerminalCommand {
     public static func macShell(_ shell: String) -> String {
         line(["/usr/bin/env"] + HostGit.environment
              // The Mac has no terminfo for Ghostty.
-             + ["TERM=xterm-256color", "COLORTERM=truecolor", shell, "-l"])
+             + ["TERM=xterm-256color", "COLORTERM=truecolor", shell, "-l"]
+             + (shell.hasSuffix("/fish") ? ["--init-command", fishPromptMarksBefore4] : []))
     }
 
     /// Shows a log file from its start and follows the new lines.

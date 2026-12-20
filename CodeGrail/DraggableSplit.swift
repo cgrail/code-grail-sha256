@@ -4,6 +4,8 @@ import WorkspaceCore
 
 /// Shows panes side by side or one above the other, with dividers that the user can drag.
 /// The panes start with equal sizes, and again when a pane comes or goes.
+/// During a drag only the divider moves. The panes get the new size when the drag ends: a terminal that
+/// gets many sizes in a short time leaves copies of the prompt.
 struct DraggableSplit<Content: View>: View {
     let axis: Axis
     /// One ID for each pane. A change of the IDs makes the sizes equal again.
@@ -11,7 +13,8 @@ struct DraggableSplit<Content: View>: View {
     @ViewBuilder let content: (Int) -> Content
 
     @State private var saved: (ids: [String], sizes: [Double]) = ([], [])
-    @State private var sizesAtDragStart: [Double]?
+    /// The divider that the user drags, and the sizes that the panes get when the drag ends.
+    @State private var drag: (divider: Int, sizes: [Double])?
 
     private static var dividerWidth: CGFloat { 1 }
     private static var minimumLength: CGFloat { 80 }
@@ -50,16 +53,24 @@ struct DraggableSplit<Content: View>: View {
                         }
                     }
                     .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                        .onChanged { drag in
-                            let start = sizesAtDragStart ?? sizes
-                            sizesAtDragStart = start
-                            let moved = axis == .horizontal ? drag.translation.width : drag.translation.height
-                            saved = (ids, SplitSizes.moving(start, divider: index, by: moved / usable,
-                                                            minimum: min(Self.minimumLength / usable, 0.5)))
+                        .onChanged { value in
+                            let moved = axis == .horizontal ? value.translation.width : value.translation.height
+                            drag = (index, SplitSizes.moving(sizes, divider: index, by: moved / usable,
+                                                             minimum: min(Self.minimumLength / usable, 0.5)))
                         }
-                        .onEnded { _ in sizesAtDragStart = nil })
+                        .onEnded { _ in
+                            if let drag { saved = (ids, drag.sizes) }
+                            drag = nil
+                        })
             }
+            .offset(dragOffset(of: index, sizes: sizes, usable: usable))
             .zIndex(1)
     }
-}
 
+    /// How far the dragged divider moved from its place.
+    private func dragOffset(of index: Int, sizes: [Double], usable: CGFloat) -> CGSize {
+        guard let drag, drag.divider == index else { return .zero }
+        let moved = usable * (drag.sizes[index] - sizes[index])
+        return axis == .horizontal ? CGSize(width: moved, height: 0) : CGSize(width: 0, height: moved)
+    }
+}

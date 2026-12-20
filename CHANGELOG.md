@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- Drag the divider between the shells of a split tab to change their sizes. When you add or close a shell, the sizes are equal again.
+- Drag the divider between the shells of a split tab to change their sizes. The shells get the new size when you release the divider, so the prompt does not repeat. When you add or close a shell, the sizes are equal again. Fish in the container marks its prompt for the terminal, so a resize no longer leaves copies of the prompt.
 - ⌘W in a terminal closes the shell with the keyboard, and its tab with the last shell. Outside the terminal, ⌘W still closes the window. The shells of a split tab have the same size.
 - The terminal has two buttons for a new tab: a box with a plus for the container, and a laptop with a plus for the Mac. The `…` menu next to them holds the other shells, **Split Right**, **Split Down** and **Default Terminal**. With Shift held down, the split button splits down. In a split tab, each shell has a bar with its name and a close button.
 - ⌘T (**File > New Container Terminal**) opens a terminal tab in the container, and ⇧⌘T (**File > New Mac Terminal**) a terminal tab on the Mac. ⌘D (**File > Split Terminal Right**) opens one more shell to the right of the current one, and ⇧⌘D (**File > Split Terminal Down**) below it. In VS Code, these shortcuts stay with VS Code.
