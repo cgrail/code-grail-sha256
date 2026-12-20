@@ -100,6 +100,8 @@ Click the `…` button in the row of a project, or right-click the row:
 
 The same buttons are on the page of the project.
 
+To remove a worktree, right-click it and select **Remove Worktree…**. Git removes the folder and the branch stays. If the worktree has changed files, the dialog shows their number, and **Remove Worktree and Changes** deletes them too.
+
 ## Clone projects from GitHub
 
 The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the sign-in of the GitHub CLI.

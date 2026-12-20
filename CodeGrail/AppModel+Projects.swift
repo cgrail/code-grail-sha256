@@ -38,10 +38,11 @@ extension AppModel {
         (try? await gitSync.branches(projectPath: project.path)) ?? []
     }
 
-    func removeWorktree(_ target: EditorTarget) async {
+    /// `force` also deletes the changes that are not committed.
+    func removeWorktree(_ target: EditorTarget, force: Bool = false) async {
         await stopEditor(for: target)
         do {
-            try await runner.runChecked("git", WorktreePlanner.removeArguments(for: target))
+            try await runner.runChecked("git", WorktreePlanner.removeArguments(for: target, force: force))
         } catch {
             errorMessage = error.localizedDescription
         }

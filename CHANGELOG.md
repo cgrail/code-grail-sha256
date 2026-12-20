@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Remove Worktree…** shows the number of changed files of the worktree. **Remove Worktree and Changes** then removes the worktree and deletes the changes. Before, git refused with an error.
 - The number of changed files in the sidebar and on **Git** stops at 99+, so that it stays narrow.
 - **Use Containers** on the page of a project turns off the containers of all its folders, also of new worktrees.
 - **Clean Up…** in **Disk Space** deletes the data of the containers that do not run and runs `git gc` in the project. The row of the folders that are gone keeps **Delete Container Data…**.

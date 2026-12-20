@@ -44,13 +44,24 @@ struct SidebarView: View {
         .confirmationDialog("Remove the worktree \(worktreeToRemove?.name ?? "")?",
                             isPresented: Binding(get: { worktreeToRemove != nil },
                                                  set: { if !$0 { worktreeToRemove = nil } })) {
-            Button("Remove Worktree", role: .destructive) {
-                if let target = worktreeToRemove {
-                    Task { await model.removeWorktree(target) }
+            if changedFiles(of: worktreeToRemove) > 0 {
+                Button("Remove Worktree and Changes", role: .destructive) {
+                    if let target = worktreeToRemove {
+                        Task { await model.removeWorktree(target, force: true) }
+                    }
+                }
+            } else {
+                Button("Remove Worktree", role: .destructive) {
+                    if let target = worktreeToRemove {
+                        Task { await model.removeWorktree(target) }
+                    }
                 }
             }
         } message: {
-            Text("Git removes the folder. Git refuses when the worktree has changes that are not committed. The branch stays.")
+            let count = changedFiles(of: worktreeToRemove)
+            Text(count > 0
+                 ? "Git removes the folder and deletes \(count) changed files that are not committed. The branch stays."
+                 : "Git removes the folder. Git refuses when the worktree has changes that are not committed. The branch stays.")
         }
         .confirmationDialog("Delete the project \(projectToDelete?.name ?? "")?",
                             isPresented: Binding(get: { projectToDelete != nil },
@@ -63,6 +74,10 @@ struct SidebarView: View {
         } message: {
             Text("The app stops the editors of the project and moves the project folder and its \(projectToDelete?.worktrees.count ?? 0) worktrees to the Trash. Commits that are not pushed and changes that are not committed stay only in the Trash.")
         }
+    }
+
+    private func changedFiles(of target: EditorTarget?) -> Int {
+        target.flatMap { model.changedFileCounts[$0.path] } ?? 0
     }
 
     private enum SidebarItem {

@@ -57,5 +57,7 @@ final class WorktreePlannerTests: XCTestCase {
         let target = Sample.worktree("project1-main", project: "project1")
         XCTAssertEqual(WorktreePlanner.removeArguments(for: target),
                        ["-C", Sample.root + "/project1"] + HostGit.safeOptions + ["worktree", "remove", target.path])
+        XCTAssertEqual(WorktreePlanner.removeArguments(for: target, force: true).suffix(4),
+                       ["worktree", "remove", "--force", target.path])
     }
 }

@@ -62,9 +62,10 @@ public enum WorktreePlanner {
         return WorktreePlan(folderName: name, path: path, gitArguments: HostGit.arguments(in: project.path, arguments))
     }
 
-    /// Arguments for `git worktree remove`. Git refuses when the worktree has changes.
-    public static func removeArguments(for target: EditorTarget) -> [String] {
-        HostGit.arguments(in: target.projectPath, ["worktree", "remove", target.path])
+    /// Arguments for `git worktree remove`. Without `force`, git refuses when the worktree has changes.
+    /// With `force`, git deletes the changes too.
+    public static func removeArguments(for target: EditorTarget, force: Bool = false) -> [String] {
+        HostGit.arguments(in: target.projectPath, ["worktree", "remove"] + (force ? ["--force"] : []) + [target.path])
     }
 
     /// A short subset of the rules of `git check-ref-format`.
