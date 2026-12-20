@@ -24,7 +24,7 @@ struct CodeGrailApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("New Container Terminal") { model.openTerminal(.container) }
                     .keyboardShortcut("t", modifiers: .command)
-                    .disabled(model.selectedTarget == nil)
+                    .disabled(!(model.selectedTarget.map(model.settings.usesContainer) ?? false))
                 Button("New Mac Terminal") { model.openTerminal(model.macTerminal) }
                     .keyboardShortcut("t", modifiers: [.command, .shift])
                     .disabled(model.selectedTarget == nil || model.macTerminal == nil)

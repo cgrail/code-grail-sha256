@@ -199,7 +199,7 @@ An editor that runs or is selected starts again the other way.
   The app keeps its data in `~/Library/Application Support/CodeGrail/local-editor`. Its extensions and settings are not the ones of the containers.
 - VS Code asks if you trust the folder, because no sandbox protects the Mac.
 - When the app quits, or the last folder without a container stops, the app ends VS Code on the Mac with all its processes. When the app starts, it also ends the processes that a crash left.
-- The terminal opens shells on the Mac in place of **fish · Container**.
+- The terminal opens shells on the Mac in place of **fish · Container**. The terminal has no button and no menu item for a container terminal, and **New Container Terminal** (⌘T) is off.
 - The firewall, the network log, the forwarded ports and the usage graphs need a container. Without one, they do not apply.
 
 > **Warning:** Without a container, VS Code, its extensions, Claude Code and the scripts of the project run as your user on the Mac. They can read and change all your files and reach any host.

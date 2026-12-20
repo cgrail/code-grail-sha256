@@ -26,9 +26,10 @@ public enum QuickAction: Hashable, Sendable {
     }
 
     /// The actions that the selection can do. `views` are the views at the top of the window.
-    public static func available(views: [WorkView], hasProjects: Bool, hasTarget: Bool, hasMacTerminal: Bool) -> [QuickAction] {
+    /// `containerTerminal` and `macTerminal` are `true` when the selection can open that terminal.
+    public static func available(views: [WorkView], hasProjects: Bool, containerTerminal: Bool, macTerminal: Bool) -> [QuickAction] {
         views.map(QuickAction.show)
-            + (hasTarget ? [.newContainerTerminal] : []) + (hasTarget && hasMacTerminal ? [.newMacTerminal] : [])
+            + (containerTerminal ? [.newContainerTerminal] : []) + (macTerminal ? [.newMacTerminal] : [])
             + [.refresh, .cloneProject]
             + (hasProjects ? [.newBranch, .checkOutBranch, .checkOutPullRequest] : [])
             + [.askClaude, .checkRequirements]

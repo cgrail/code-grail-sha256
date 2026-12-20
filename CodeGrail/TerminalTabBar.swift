@@ -11,16 +11,21 @@ struct TerminalTabBar: View {
     var body: some View {
         let terminals = model.terminals
         let profiles = TerminalProfile.all(macShells: terminals.macShells)
+        let usesContainer = model.settings.usesContainer(target)
+        // A folder without a container opens only shells on the Mac.
+        let shells = TerminalProfile.all(macShells: terminals.macShells, usesContainer: usesContainer)
         let mac = model.macTerminal
         HStack(spacing: 2) {
             ForEach(tabs.tabs) { tab in
                 tabLabel(tab, isSelected: tab.id == tabs.selectedID)
             }
             Spacer()
-            Button { terminals.open(.container, for: target) } label: {
-                NewTerminalIcon(profile: .container)
+            if usesContainer {
+                Button { terminals.open(.container, for: target) } label: {
+                    NewTerminalIcon(profile: .container)
+                }
+                .help("Open a new terminal in the container (⌘T).")
             }
-            .help("Open a new terminal in the container (⌘T).")
             if let mac {
                 Button { terminals.open(mac, for: target) } label: {
                     NewTerminalIcon(profile: mac)
@@ -29,17 +34,17 @@ struct TerminalTabBar: View {
             }
             SplitButton(target: target)
             Menu {
-                ForEach(profiles, id: \.self) { profile in
+                ForEach(shells, id: \.self) { profile in
                     Button("New \(profile.title)") { terminals.open(profile, for: target) }
                 }
                 Divider()
                 Menu("Split Right") {
-                    ForEach(profiles, id: \.self) { profile in
+                    ForEach(shells, id: \.self) { profile in
                         Button(profile.title) { terminals.split(profile, down: false, for: target, default: profile) }
                     }
                 }
                 Menu("Split Down") {
-                    ForEach(profiles, id: \.self) { profile in
+                    ForEach(shells, id: \.self) { profile in
                         Button(profile.title) { terminals.split(profile, down: true, for: target, default: profile) }
                     }
                 }

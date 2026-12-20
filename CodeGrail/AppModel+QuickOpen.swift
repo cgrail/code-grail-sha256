@@ -41,7 +41,8 @@ extension AppModel {
     var quickActions: [QuickAction] {
         QuickAction.available(views: WorkView.tabs(isProject: selectedTarget == nil).filter(canShow),
                               hasProjects: !(snapshot?.projects.isEmpty ?? true),
-                              hasTarget: selectedTarget != nil, hasMacTerminal: macTerminal != nil)
+                              containerTerminal: selectedTarget.map(settings.usesContainer) ?? false,
+                              macTerminal: selectedTarget != nil && macTerminal != nil)
     }
 
     /// Runs the action that **Open Quickly** picked. Its sheet is closed, so the action can open a sheet.

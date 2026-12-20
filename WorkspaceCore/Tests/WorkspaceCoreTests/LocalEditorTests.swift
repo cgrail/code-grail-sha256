@@ -32,6 +32,7 @@ final class LocalEditorTests: XCTestCase {
     func testAFolderWithoutContainerOpensAShellOnTheMac() {
         XCTAssertEqual(TerminalProfile.container.withoutContainer(macShells: ["/bin/fish", "/bin/zsh"]), .mac(shell: "/bin/fish"))
         XCTAssertEqual(TerminalProfile.container.withoutContainer(macShells: []), .mac(shell: "/bin/zsh"))
+        XCTAssertEqual(TerminalProfile.all(macShells: ["/bin/zsh"], usesContainer: false), [.mac(shell: "/bin/zsh")])
         XCTAssertEqual(TerminalProfile.mac(shell: "/bin/zsh").withoutContainer(macShells: ["/bin/fish"]), .mac(shell: "/bin/zsh"))
     }
 }
