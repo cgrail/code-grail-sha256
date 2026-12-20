@@ -8,6 +8,13 @@ extension AppModel {
         selectedPath.flatMap { snapshot?.project(forSelection: $0) }
     }
 
+    /// The view of the selected target, or **Overview** or **Git** of the selected project. `nil` on **Home**.
+    var shownView: WorkView? {
+        if let target = selectedTarget { return terminals.shownView(for: target.path, default: settings.defaultView) }
+        guard let selectedPath, selectedProject != nil else { return nil }
+        return terminals.pickedViews[selectedPath] ?? .overview
+    }
+
     func createWorktree(project: Project, branch: String, createBranch: Bool, baseRef: String?) async throws {
         guard let snapshot else { return }
         let plan = try WorktreePlanner.plan(project: project, rootPath: snapshot.rootPath, branch: branch,

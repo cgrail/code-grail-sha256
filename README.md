@@ -76,7 +76,7 @@ Each project in the sidebar has its own row, above its main checkout and its wor
 Type in **Filter** at the top of the sidebar to show only the projects, folders and branches whose name has the text. Press Escape to show all again. Press ⌘F to move the keyboard focus to **Filter**.
 Select the project row to see its page: the worktrees and the last 5 commits of the main checkout.
 The page looks like **Overview**. The header shows the folder and the buttons that create a worktree. The arrow next to the folder shows it in the Finder. Below it, cards show the worktrees, the pull requests and the history.
-**Show More** shows the last 200 commits.
+**Show All** in the history card, a click on a commit, **Git** at the top of the window or ⇧⌘G show **Git** of the main checkout. **Git** is the same view as for a worktree. Click **Overview** at the top of the window to return to the page.
 **Pull Requests** on the page lists the 3 newest open pull requests that no worktree has yet. **Load More** shows 10 more.
 **Check Out** fetches a pull request to the branch `pr-<number>` and opens it in a new worktree.
 A pull request has a worktree when a worktree is on its `pr-<number>` branch or on its own branch.

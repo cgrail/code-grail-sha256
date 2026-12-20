@@ -43,8 +43,12 @@ struct ProjectPage: View {
             if !pullRequests.isEmpty {
                 pullRequestCard
             }
-            // Show All would select the main checkout and start its container, so the card grows in place.
-            HistoryCard(branch: project.mainCheckout.branch, commits: commits, message: historyMessage)
+            // Git of the project page, not of the main checkout: a selection of the main checkout starts its container.
+            HistoryCard(branch: project.mainCheckout.branch, commits: commits, message: historyMessage, open: { hash in
+                model.terminals.showProjectGit(path: project.path, commit: hash)
+            }, showAll: {
+                model.terminals.showProjectGit(path: project.path, commit: nil)
+            })
         }
         .readsHistory(of: project.path, runner: model.runner, into: $commits, message: $historyMessage)
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }

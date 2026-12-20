@@ -38,8 +38,7 @@ struct CodeGrailApp: App {
             // Replaces the text find commands, so that ⌘F reaches the filter fields.
             CommandGroup(replacing: .textEditing) {
                 Button("Find") {
-                    let shown = model.selectedTarget.map { model.terminals.shownView(for: $0.path, default: model.settings.defaultView) }
-                    model.findRequests[FindTarget.of(sidebarFocused: model.sidebarFocused, shownView: shown), default: 0] += 1
+                    model.findRequests[FindTarget.of(sidebarFocused: model.sidebarFocused, shownView: model.shownView), default: 0] += 1
                 }
                 .keyboardShortcut("f", modifiers: .command)
             }
@@ -50,10 +49,14 @@ struct CodeGrailApp: App {
                 .keyboardShortcut("n", modifiers: [.command, .shift])
                 .disabled(model.selectedTarget == nil)
                 Button("Show Git") {
-                    if let path = model.selectedTarget?.path { model.terminals.pickedViews[path] = .history }
+                    if let path = model.selectedTarget?.path {
+                        model.terminals.pickedViews[path] = .history
+                    } else if let project = model.selectedProject {
+                        model.terminals.showProjectGit(path: project.path, commit: nil)
+                    }
                 }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
-                .disabled(model.selectedTarget == nil)
+                .disabled(model.selectedTarget == nil && model.selectedProject == nil)
                 Button("Show GitHub") {
                     if let path = model.selectedTarget?.path { model.terminals.pickedViews[path] = .github }
                 }

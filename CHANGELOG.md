@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The page of a project has **Overview** and **Git** at the top of the window. **Show All** in **Git history**, a click on a commit, or ⇧⌘G opens **Git** of the main checkout. The project page still starts no container.
 - ⌘F (**Edit > Find**) moves the keyboard focus to **Filter messages** while **Git** shows. When the sidebar has the keyboard focus, or **Git** does not show, ⌘F moves it to **Filter** in the sidebar. In VS Code and in the terminal, ⌘F stays with them.
 - Drag the divider between the shells of a split tab to change their sizes. When you add or close a shell, the sizes are equal again. Fish in the container marks its prompt for the terminal, so a resize no longer leaves copies of the prompt.
 - ⌘W in a terminal closes the shell with the keyboard, and its tab with the last shell. Outside the terminal, ⌘W still closes the window. The shells of a split tab have the same size.

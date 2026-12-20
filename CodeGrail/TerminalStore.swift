@@ -35,6 +35,12 @@ final class TerminalStore {
         pickedViews[path] = .history
     }
 
+    /// Shows **Git** of the main folder in place of the page of the project in `path`. It starts no container.
+    func showProjectGit(path: String, commit: String?) {
+        gitSelection[path] = commit.map { ($0, nil) }
+        pickedViews[WorkspaceSnapshot.selection(ofProject: path)] = .history
+    }
+
     func showNetwork(path: String, default defaultView: WorkView?) {
         let current = shownView(for: path, default: defaultView)
         if current != .network { viewsBeforeNetwork[path] = current }

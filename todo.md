@@ -1,7 +1,7 @@
 Todo
 
 - [x] cmd+f should go to filter in git log view or if left tree is selected
-- [ ] from repo overview you should be able to go to the git view which shall reuse the view from the branch git view.
+- [x] from repo overview you should be able to go to the git view which shall reuse the view from the branch git view.
 - [ ] clone from github should not offer you the repos which are already cloned and available locally
 - [ ] project overview should display how much space the repo and the container takes. offer option to cleanup.
 - [ ] home view should display space required of repos and container in repos. offer option for cleanup/destroy container

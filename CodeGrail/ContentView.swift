@@ -32,6 +32,14 @@ struct ContentView: View {
             ToolbarItem(placement: .principal) {
                 if let path = model.selectedTarget?.path {
                     WorkViewPicker(path: path)
+                } else if let selection = model.selectedPath, model.selectedProject != nil {
+                    Picker("View", selection: Binding(get: { model.shownView ?? .overview },
+                                                      set: { model.terminals.pickedViews[selection] = $0 })) {
+                        ForEach([WorkView.overview, .history], id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .help("Show the page of the project, or the git history of its main folder.")
                 }
             }
             ToolbarItemGroup {
@@ -142,7 +150,11 @@ struct EditorArea: View {
                 Button("Select Workspace Folder…") { model.chooseWorkspaceRoot() }
             }
         } else if let project = model.selectedProject {
-            ProjectPage(project: project).id(project.path)
+            if model.shownView == .history {
+                GitHistoryView(path: project.path).id(project.path)
+            } else {
+                ProjectPage(project: project).id(project.path)
+            }
         } else if let target = model.selectedTarget,
                   model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .overview {
             OverviewView(target: target).id(target.path)
