@@ -221,7 +221,7 @@ If another program on the Mac uses the port, the app selects a free port. The **
 
 Press ⌘G, or select **View > Open Quickly…**, to find a project, a folder or a file of all projects.
 Type parts of the name. Each word must match, in the name or in the folders of the file. ↑ and ↓ select, ↩ or a click opens, and Esc closes.
-A project shows its page, and a folder shows its last view. A file opens in VS Code of its folder: VS Code loads again with the file.
+A project shows its page, and a folder shows its last view. A file opens in VS Code of its folder. If VS Code already runs in the container of the folder, the file opens in it like `code file` in its terminal. Else VS Code loads with the file, also for a folder without a container.
 The list shows the projects and folders at once. When you start to type, git reads the files of all folders: the files of git and the new files that git does not ignore, up to 20,000 for each folder. Each key starts a new search and stops the one before.
 ⌘G stays with the app, also in VS Code and in the terminal.
 

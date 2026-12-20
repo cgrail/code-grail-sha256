@@ -14,10 +14,23 @@ extension AppModel {
     }
 
     /// Selects the project or folder of `item`. A file opens in VS Code of its folder.
+    /// A running VS Code in a container gets the file without a new load. Else VS Code loads with the file.
     func quickOpen(_ item: QuickOpenItem) {
-        selectedPath = item.selection
+        let path = item.selection
+        selectedPath = path
         guard let file = item.file else { return }
-        terminals.pickedViews[item.selection] = .editor
-        webViews.open(file: file, path: item.selection)
+        terminals.pickedViews[path] = .editor
+        guard let session = sessions[path], case .running(let url) = session.state,
+              session.containerName != LocalEditor.routeName, webViews.hasView(path: path) else {
+            webViews.open(file: file, path: path)
+            return
+        }
+        Task {
+            do {
+                try await QuickOpen.openInContainer(file, editorURL: url, container: session.containerName, runner: runner)
+            } catch {
+                webViews.open(file: file, path: path)
+            }
+        }
     }
 }

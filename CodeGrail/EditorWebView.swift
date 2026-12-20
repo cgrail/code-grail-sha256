@@ -18,6 +18,8 @@ final class WebViewStore {
         return view
     }
 
+    func hasView(path: String) -> Bool { views[path] != nil }
+
     /// Opens `file` of the folder `path` in its VS Code. VS Code loads again, because it reads the file from the address.
     func open(file: String, path: String) {
         if let view = views[path] {

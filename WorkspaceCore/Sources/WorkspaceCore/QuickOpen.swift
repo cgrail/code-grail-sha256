@@ -86,18 +86,25 @@ public enum QuickOpen {
         return true
     }
 
-    /// The address of the VS Code page `editorURL` that also opens `file` of its folder.
-    /// VS Code reads `payload` when the page loads. The proxy keeps the host, so the file has the same remote address as the page.
-    public static func editorURL(_ editorURL: URL, opening file: String) -> URL {
-        guard var components = URLComponents(url: editorURL, resolvingAgainstBaseURL: false),
+    /// The address of `file` of the folder of the VS Code page `editorURL`, like `vscode-remote://127.0.0.1:8123/ws/p/a.swift`.
+    /// The proxy keeps the host, so the file has the same remote address as the page.
+    static func fileURI(_ editorURL: URL, file: String) -> String? {
+        guard let components = URLComponents(url: editorURL, resolvingAgainstBaseURL: false),
               let folder = components.queryItems?.first(where: { $0.name == "folder" })?.value,
-              let host = components.host else { return editorURL }
+              let host = components.host else { return nil }
         var fileURI = URLComponents()
         fileURI.scheme = "vscode-remote"
         fileURI.host = host
         fileURI.port = components.port
         fileURI.path = folder + "/" + file
-        guard let uri = fileURI.string,
+        return fileURI.string
+    }
+
+    /// The address of the VS Code page `editorURL` that also opens `file` of its folder.
+    /// VS Code reads `payload` when the page loads, so the page loads again.
+    public static func editorURL(_ editorURL: URL, opening file: String) -> URL {
+        guard var components = URLComponents(url: editorURL, resolvingAgainstBaseURL: false),
+              let uri = fileURI(editorURL, file: file),
               let json = try? JSONSerialization.data(withJSONObject: [["openFile", uri]]),
               let payload = String(data: json, encoding: .utf8)?
                 .addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(.init(charactersIn: "-._~")))
@@ -105,4 +112,17 @@ public enum QuickOpen {
         components.percentEncodedQuery = (components.percentEncodedQuery ?? "") + "&payload=" + payload
         return components.url ?? editorURL
     }
+
+    /// Opens `file` in the VS Code page `editorURL` that runs in `container`, without a new load of the page.
+    /// The command line interface of VS Code in the container sends the file to the window, like `code file` in its terminal.
+    /// The newest socket belongs to the window that loaded last: the web view of the app.
+    public static func openInContainer(_ file: String, editorURL: URL, container: String, runner: CommandRunner) async throws {
+        guard let uri = fileURI(editorURL, file: file) else { throw CocoaError(.fileNoSuchFile) }
+        let request: [String: Any] = ["type": "open", "fileURIs": [uri], "forceReuseWindow": true]
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: request), as: UTF8.self)
+        _ = try await runner.runChecked(ContainerManager.tool, ["exec", "--user", "dev", container, "sh", "-c", openScript, "sh", json])
+    }
+
+    static let openScript = #"sock=$(ls -t /tmp/vscode-ipc-*.sock 2>/dev/null | head -n 1); [ -n "$sock" ] || exit 3; "#
+        + #"exec curl -sf --max-time 5 --unix-socket "$sock" -H 'content-type: application/json' --data "$1" http://localhost/"#
 }
