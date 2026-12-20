@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- When the new files include common files like `.DS_Store`, `node_modules/`, `target/` or `dist/`, **Changed files** shows a button for each that adds it to `.gitignore`.
 - Right-click a file in **Changed files** of **Uncommitted changes** to discard its changes. For a new file, the menu also adds the file, or all files with its name, to `.gitignore`.
 - The commit form in **Git** has a button that shows the message in a large window, for long messages.
 - **Git** shows the whole message of the selected commit above its changed files, not only the first line. 3 lines show, the rest scrolls, and a button shows the whole message in a window.

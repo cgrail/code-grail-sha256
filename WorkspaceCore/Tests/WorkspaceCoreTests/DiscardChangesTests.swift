@@ -52,3 +52,17 @@ final class DiscardChangesTests: XCTestCase {
         XCTAssertEqual(try String(contentsOfFile: folder + "/outside", encoding: .utf8), "keep\n")
     }
 }
+
+final class SuggestedIgnoresTests: XCTestCase {
+    func testSuggestsCommonFilesAndFoldersAmongNewFiles() {
+        let files = [
+            ChangedFile(status: "?", path: "web/node_modules/react/index.js", oldPath: nil),
+            ChangedFile(status: "?", path: "docs/.DS_Store", oldPath: nil),
+            ChangedFile(status: "?", path: "notes/build", oldPath: nil),
+            ChangedFile(status: "M", path: "dist/app.js", oldPath: nil),
+            ChangedFile(status: "?", path: "src/main.swift", oldPath: nil),
+        ]
+        XCTAssertEqual(WorkingChanges.suggestedIgnores(in: files), [".DS_Store", "node_modules/", "build"])
+        XCTAssertEqual(WorkingChanges.suggestedIgnores(in: []), [])
+    }
+}

@@ -151,6 +151,7 @@ struct GitHistoryView: View {
             }
             .gitPaneHeader()
             Divider()
+            if showsChanges { IgnoreBar(files: workingFiles, path: path) { await readChanges() } }
             GitList(items: shownFiles, selection: selectedFile) { file in
                 ChangedFileRow(file: file, inGit: true)
                     .padding(.horizontal, 14)

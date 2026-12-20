@@ -49,3 +49,24 @@ extension WorkingChanges {
         try data.write(to: URL(fileURLWithPath: file))
     }
 }
+
+extension WorkingChanges {
+    /// Files and folders that most projects do not commit: system files, dependencies and build output.
+    static let commonIgnores = [".DS_Store", "Thumbs.db", "node_modules", "target", "dist", "build", ".build",
+                                "DerivedData", "__pycache__", ".venv"]
+
+    /// The `.gitignore` lines for the common files and folders among the new files, in the order of `commonIgnores`.
+    /// A folder gets a `/` at the end, so that the line does not match a file with the same name.
+    public static func suggestedIgnores(in files: [ChangedFile]) -> [String] {
+        var folders = Set<String>()
+        var names = Set<String>()
+        for file in files where file.status == "?" {
+            let parts = file.path.split(separator: "/").map(String.init)
+            folders.formUnion(parts.dropLast())
+            if let last = parts.last { names.insert(last) }
+        }
+        return commonIgnores.compactMap { name in
+            folders.contains(name) ? name + "/" : names.contains(name) ? name : nil
+        }
+    }
+}
