@@ -10,6 +10,8 @@ struct HomeView: View {
     @State private var commits: [String: [Commit]] = [:]
     @State private var changes: [RecentChange] = []
     @State private var repositories: [GitHubRepository] = []
+    /// `false` until the first answer of GitHub, so the card shows "Loading…".
+    @State private var repositoriesLoaded = false
     @State private var cloningID: GitHubRepository.ID?
     @State private var cloneMessage: String?
     @State private var isRefreshing = false
@@ -27,7 +29,8 @@ struct HomeView: View {
                 Grid(horizontalSpacing: 20, verticalSpacing: 20) {
                     GridRow {
                         recentCard(now: context.date)
-                        if !gitHubProjects.isEmpty {
+                        // The card shows before GitHub answers, so the page does not jump when the list comes.
+                        if model.workspaceRootPath != nil {
                             gitHubCard(gitHubProjects, now: context.date).frame(width: 400)
                         }
                     }
@@ -51,6 +54,7 @@ struct HomeView: View {
                 changes = HomeFeed.newest(all)
                 // Without the GitHub CLI or its sign-in, the page has no GitHub projects.
                 repositories = (try? await model.gitHub.recentRepositories()) ?? []
+                repositoriesLoaded = true
                 // Each project asks GitHub for its pull requests, so read less often than the history.
                 try? await Task.sleep(for: .seconds(120))
             }
@@ -105,6 +109,10 @@ struct HomeView: View {
     private func gitHubCard(_ shown: [GitHubRepository], now: Date) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Projects on GitHub", systemImage: "icloud.and.arrow.down") { EmptyView() }
+            if shown.isEmpty {
+                Text(repositoriesLoaded ? "No projects to clone. The app reads them with the GitHub CLI." : "Loading…")
+                    .foregroundStyle(.secondary)
+            }
             ForEach(Array(shown.enumerated()), id: \.element.id) { index, repository in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
