@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Home** has **Disk Space**: the space of the folders and of the container data of each project. **Delete Container Data…** deletes the data of the containers that do not run, also of folders that are gone, like removed worktrees.
 - The page of a project has **Disk Space**: the space of its folders and of the data of its containers. **Delete Container Data…** deletes the data of the containers that do not run.
 - **Clone from GitHub…** does not list the repositories that are already projects in the workspace folder.
 - The page of a project has **Overview** and **Git** at the top of the window. **Show All** in **Git history**, a click on a commit, or ⇧⌘G opens **Git** of the main checkout. The project page still starts no container.

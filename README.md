@@ -67,6 +67,7 @@ If changes that are not committed are in the way, the branch stays as it is.
 - **Recent Branches and Pull Requests** lists the 10 newest branches of `origin` and open pull requests of all projects, for example "2 hours ago". A branch shows the time of its last commit, because git does not keep the time when the branch was made. Click a pull request to open it in the browser.
 - **Projects on GitHub** lists the 3 projects with the newest pushes that you made, committed to or opened pull requests in, and that are not in the workspace folder. Archived projects do not show. **Clone** clones a project into the workspace folder and opens it.
 - Below, a card for each project shows the last 3 commits of its main branch. **Open** shows the page of the project.
+- **Disk Space** at the bottom shows, for each project, the space of its folders and of the data of its containers. **Delete Container Data…** deletes the data of the containers that do not run. The row **Folders that are gone** shows the container data of folders that are not in the workspace anymore, for example of removed worktrees.
 
 The app gets the pull requests and the GitHub projects with the GitHub CLI. Without the GitHub CLI or its sign-in, the page shows only branches and commits.
 
@@ -80,7 +81,7 @@ The page looks like **Overview**. The header shows the folder and the buttons th
 **Pull Requests** on the page lists the 3 newest open pull requests that no worktree has yet. **Load More** shows 10 more.
 **Check Out** fetches a pull request to the branch `pr-<number>` and opens it in a new worktree.
 A pull request has a worktree when a worktree is on its `pr-<number>` branch or on its own branch.
-**Disk Space** on the page shows the space of the folders of the project and of the data of their containers.
+**Disk Space** on the page shows the space of the folders of the project and of the data of their containers, like on **Home**.
 **Delete Container Data…** deletes the container data of the folders whose container does not run. VS Code then loses the open files, the layout and the terminal history of these folders. The files of the project stay.
 The project page starts no container.
 Select the main checkout or a worktree to start VS Code and the terminal in its container.

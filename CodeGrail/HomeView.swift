@@ -35,6 +35,9 @@ struct HomeView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 20)], spacing: 20) {
                     ForEach(projects) { projectCard($0, now: context.date) }
                 }
+                if !projects.isEmpty {
+                    DiskSpaceCard(projects: projects, showsUnused: true)
+                }
             }
         }
         .task(id: projects.map(\.path) + [String(reloads)]) {

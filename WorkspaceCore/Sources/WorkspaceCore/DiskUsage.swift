@@ -14,9 +14,24 @@ public struct ProjectDiskUsage: Equatable, Sendable {
 
     public var volumesTotal: Int64 { volumes.values.reduce(0, +) }
 
-    /// The targets of `project` with a data volume and no container that runs. Only their volumes can go.
-    public func deletableTargets(of project: Project, running: Set<String>) -> [EditorTarget] {
-        ([project.mainCheckout] + project.worktrees).filter { volumes[$0.path] != nil && !running.contains($0.path) }
+    /// The data volumes of the targets of `project` whose container does not run. Only these volumes can go.
+    public func deletableVolumes(of project: Project, running: Set<String>) -> [String] {
+        ([project.mainCheckout] + project.worktrees)
+            .filter { volumes[$0.path] != nil && !running.contains($0.path) }
+            .map(ContainerSpec.dataVolumeName)
+    }
+}
+
+/// The disk space of the projects, and of the data volumes of folders that are gone.
+public struct WorkspaceDiskUsage: Equatable, Sendable {
+    /// By project path.
+    public var projects: [String: ProjectDiskUsage]
+    /// Bytes of the data volumes of no folder of the projects, by volume name. For example, the folder of a removed worktree.
+    public var unusedVolumes: [String: Int64]
+
+    public init(projects: [String: ProjectDiskUsage], unusedVolumes: [String: Int64]) {
+        self.projects = projects
+        self.unusedVolumes = unusedVolumes
     }
 }
 
@@ -28,23 +43,32 @@ public struct DiskUsage: Sendable {
         self.runner = runner
     }
 
-    public func usage(of project: Project) async -> ProjectDiskUsage {
-        let targets = [project.mainCheckout] + project.worktrees
+    public func usage(of projects: [Project]) async -> WorkspaceDiskUsage {
         let sources = await volumeSources()
+        let targets = projects.flatMap { [$0.mainCheckout] + $0.worktrees }
+        let used = Set(targets.map(ContainerSpec.dataVolumeName))
+        let unused = sources.filter {
+            $0.key.hasPrefix(ContainerSpec.namePrefix) && $0.key.hasSuffix("-data") && !used.contains($0.key)
+        }
         let volumePaths = targets.compactMap { target in
             sources[ContainerSpec.dataVolumeName(for: target)].map { (target.path, $0) }
         }
-        let sizes = await bytes(of: targets.map(\.path) + volumePaths.map(\.1))
-        let folders = targets.reduce(Int64(0)) { $0 + (sizes[$1.path] ?? 0) }
+        let sizes = await bytes(of: targets.map(\.path) + volumePaths.map(\.1) + unused.values.sorted())
         let volumes = Dictionary(volumePaths.map { ($0.0, sizes[$0.1] ?? 0) }, uniquingKeysWith: +)
-        return ProjectDiskUsage(folders: folders, volumes: volumes)
+        return WorkspaceDiskUsage(
+            projects: Dictionary(projects.map { project in
+                let paths = ([project.mainCheckout] + project.worktrees).map(\.path)
+                return (project.path, ProjectDiskUsage(folders: paths.reduce(0) { $0 + (sizes[$1] ?? 0) },
+                                                      volumes: volumes.filter { paths.contains($0.key) }))
+            }, uniquingKeysWith: { first, _ in first }),
+            unusedVolumes: unused.mapValues { sizes[$0] ?? 0 })
     }
 
-    /// Deletes the data volumes of `targets`. The container of a target must not run.
+    /// Deletes the data volumes with these names. The container of a volume must not run.
     /// The next start of a target makes a new, empty volume.
-    public func deleteVolumes(of targets: [EditorTarget]) async throws {
-        guard !targets.isEmpty else { return }
-        try await runner.runChecked(ContainerManager.tool, ["volume", "delete"] + targets.map(ContainerSpec.dataVolumeName))
+    public func deleteVolumes(named names: [String]) async throws {
+        guard !names.isEmpty else { return }
+        try await runner.runChecked(ContainerManager.tool, ["volume", "delete"] + names)
     }
 
     /// The image file of each volume on the Mac, by volume name.
