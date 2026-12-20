@@ -13,15 +13,13 @@ struct QuickOpenView: View {
     @State private var files: Task<[QuickOpenItem], Never>?
     @State private var searching = false
     @State private var selected = 0
-    /// `true` after **Claude in VS Code…**: the list shows the folders, and a folder opens its Claude tab.
-    @State private var picksClaudeFolder = false
     @FocusState private var focused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(picksClaudeFolder ? "Folder for Claude" : "Project, folder or file. Type > for actions.", text: $query)
+                TextField("Project, folder or file. Type > for actions.", text: $query)
                     .textFieldStyle(.plain)
                     .font(.title3)
                     .focused($focused)
@@ -61,12 +59,6 @@ struct QuickOpenView: View {
     }
 
     private func search(_ query: String) async {
-        if picksClaudeFolder {
-            let folders = (model.snapshot.map(QuickOpen.items(of:)) ?? []).filter { $0.kind == .folder }
-            results = QuickOpen.matches(folders, query: query)
-            selected = 0
-            return
-        }
         if let actionQuery = QuickOpen.actionQuery(query) {
             results = QuickOpen.matches(QuickOpen.items(of: model.quickActions), query: actionQuery)
             selected = 0
@@ -130,17 +122,6 @@ struct QuickOpenView: View {
     }
 
     private func open(_ item: QuickOpenItem) {
-        if item.action == .claudeInEditor {
-            picksClaudeFolder = true
-            // The new query starts the search of the folders.
-            query = ""
-            return
-        }
-        if picksClaudeFolder {
-            dismiss()
-            model.openClaude(path: item.selection)
-            return
-        }
         // The sheet runs the action when it closes.
         model.pendingQuickAction = item.action
         dismiss()

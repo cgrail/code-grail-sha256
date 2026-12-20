@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 25
+    public static let version = 26
     public static let imageTag = "code-grail:\(version)"
 
     public static let all: [String: String] = [
@@ -17,9 +17,7 @@ public enum ImageFiles {
         "fish_prompt.fish": fishPrompt,
         "ls.fish": fishLs,
         "port-relay.js": portRelay,
-        "machine-settings.js": machineSettings,
-        "install-keys.js": installKeys,
-        "code-grail-keys.json": keysExtension
+        "machine-settings.js": machineSettings
     ]
 
     static let containerfile = #"""
@@ -29,7 +27,7 @@ public enum ImageFiles {
 
     RUN apt-get update \
      && apt-get install -y --no-install-recommends \
-        git git-lfs fish ca-certificates curl iptables ipset dnsutils dnsmasq-base iproute2 jq procps less ripgrep util-linux vim wget zip \
+        git git-lfs fish ca-certificates curl iptables ipset dnsutils dnsmasq-base iproute2 jq procps less ripgrep util-linux vim wget \
      && rm -rf /var/lib/apt/lists/*
 
     # The node image has a user "node" with uid 1000. Replace it with "dev" that has the host uid.
@@ -50,11 +48,8 @@ public enum ImageFiles {
     RUN git config --system safe.directory '*' \
      && git lfs install --system
 
-    COPY entrypoint.sh init-firewall.sh git-credential-token.sh disable-trust.js allowed-hosts.txt port-relay.js install-keys.js machine-settings.js /usr/local/share/code-grail/
+    COPY entrypoint.sh init-firewall.sh git-credential-token.sh disable-trust.js allowed-hosts.txt port-relay.js machine-settings.js /usr/local/share/code-grail/
     RUN chmod 755 /usr/local/share/code-grail/*.sh
-    # The keys of the app for VS Code, as an extension that install-keys.js installs.
-    COPY code-grail-keys.json /tmp/keys/extension/package.json
-    RUN cd /tmp/keys && zip -q -r -X /usr/local/share/code-grail/code-grail-keys.vsix extension && rm -rf /tmp/keys
 
     # A short prompt: the container shows only one worktree, so the full path tells nothing.
     # ls shows one entry per line, with readable sizes and a mark for folders.
@@ -152,7 +147,7 @@ public enum ImageFiles {
           VSCODE_CLI_DATA_DIR=/data/cli \
           CLAUDE_CONFIG_DIR=/data/claude \
           DISABLE_AUTOUPDATER=1 \
-          "NODE_OPTIONS=--require /usr/local/share/code-grail/disable-trust.js --require /usr/local/share/code-grail/install-keys.js" \
+          "NODE_OPTIONS=--require /usr/local/share/code-grail/disable-trust.js" \
       code serve-web \
         --host 0.0.0.0 \
         --port 8000 \
@@ -160,6 +155,13 @@ public enum ImageFiles {
         --accept-server-license-terms \
         --server-base-path "${WW_BASE_PATH:-/}" \
         --server-data-dir /data/server
+    """#
+
+    /// The container is the sandbox, so the editor trusts every folder: no restricted mode.
+    /// `code serve-web` cannot give `--disable-workspace-trust` to the server it starts, so this
+    /// Node preload adds it. Other Node processes get `NODE_OPTIONS` too, and the preload does nothing there.
+    static let disableTrust = #"""
+    if (/\/out\/server-main\.js$/.test(process.argv[1] || "")) process.argv.push("--disable-workspace-trust");
     """#
 
     /// Default deny for outgoing traffic. Based on the reference devcontainer of Claude Code.

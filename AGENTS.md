@@ -30,7 +30,6 @@ The developer runs the app and judges how it looks and feels. End each change wi
 - **Git on the Mac:** the containers can write the `.git` folder. Run git through `HostGit.arguments`, so the hooks of the project do not run on the Mac. Diffs use the options in `GitDiff.swift` without external programs.
 - **Claude on the Mac:** text from a worktree can hold instructions. Give Claude no tools for it, like `WorkingChanges.claudeScript`.
 - **Folders without a container:** `LocalEditor` runs one `code serve-web` of the VS Code app on the Mac for all of them, behind the proxy at `/local`. Keep the folder trust of VS Code on there, and keep the token in a file with mode 0600, not in the arguments. A SIGINT to the CLI leaves its VS Code server running, so a stop ends all processes with the `local-editor` folder in their command line (`LocalEditor.stopAll`).
-- **Keys for VS Code:** the app cannot run a VS Code command. It sends a key that the extension `code-grail.keys` (`ImageFiles.keysExtension`) binds to the command. The preload `install-keys.js` installs the extension when the server starts, in the container and on the Mac. A new key changes the image, so increase `ImageFiles.version` and the version of the extension: the server does not install a version that it has.
 - **Privacy:** a call to a public service sends only the data it needs, like the address for `rdap.org`.
 
 ## Words
