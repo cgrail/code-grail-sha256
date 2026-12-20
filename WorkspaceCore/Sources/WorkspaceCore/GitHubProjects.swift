@@ -103,12 +103,17 @@ public struct GitHubProjects: Sendable {
     /// GitHub does not sort the repositories by their last push, so this sorts them.
     public static func newest(_ repositories: [GitHubRepository], notIn projectPaths: [String], rootPath: String,
                               limit: Int = 3) -> [GitHubRepository] {
-        let cloned = Set(projectPaths)
-        return repositories
-            .filter { !$0.isArchived && $0.name != WorkspaceLayout.worktreesFolderName
-                && !cloned.contains(clonePath(for: $0, rootPath: rootPath)) }
+        notCloned(repositories, projectPaths: projectPaths, rootPath: rootPath)
+            .filter { !$0.isArchived && $0.name != WorkspaceLayout.worktreesFolderName }
             .sorted { ($0.pushedAt ?? .distantPast) > ($1.pushedAt ?? .distantPast) }
             .prefix(limit).map { $0 }
+    }
+
+    /// The repositories whose clone folder in `rootPath` is not one of the projects in `projectPaths`.
+    public static func notCloned(_ repositories: [GitHubRepository], projectPaths: [String],
+                                 rootPath: String) -> [GitHubRepository] {
+        let cloned = Set(projectPaths)
+        return repositories.filter { !cloned.contains(clonePath(for: $0, rootPath: rootPath)) }
     }
 
     /// Repositories whose name or description contains `query`, case-insensitive. An empty query keeps all.

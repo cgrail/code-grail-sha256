@@ -59,6 +59,13 @@ final class GitHubProjectsTests: XCTestCase {
         XCTAssertEqual(newest.map(\.name), ["b", "c", "d"])
     }
 
+    func testNotClonedLeavesOutTheRepositoriesOfTheProjects() {
+        let other = GitHubRepository(name: "other", nameWithOwner: "me/other")
+        let all = [repository, other]
+
+        XCTAssertEqual(GitHubProjects.notCloned(all, projectPaths: ["/ws/code-grail", "/ws/app"], rootPath: "/ws"), [other])
+    }
+
     func testFilterMatchesNameOrDescriptionWithoutCase() {
         let other = GitHubRepository(name: "notes", nameWithOwner: "cgrail/notes")
         let all = [repository, other]

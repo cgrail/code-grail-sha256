@@ -21,7 +21,12 @@ struct CloneProjectSheet: View {
     @State private var gitLFSClonePath: String?
     @State private var showsGitLFSInstall = false
 
-    private var shown: [GitHubRepository] { GitHubProjects.filter(repositories, matching: query) }
+    private var shown: [GitHubRepository] {
+        let notCloned = model.workspaceRootPath.map {
+            GitHubProjects.notCloned(repositories, projectPaths: model.snapshot?.projects.map(\.path) ?? [], rootPath: $0)
+        } ?? repositories
+        return GitHubProjects.filter(notCloned, matching: query)
+    }
     private var selected: GitHubRepository? { repositories.first { $0.id == selection } }
 
     var body: some View {
@@ -40,7 +45,7 @@ struct CloneProjectSheet: View {
             .overlay {
                 if isLoading {
                     ProgressView()
-                } else if repositories.isEmpty && message == nil {
+                } else if shown.isEmpty && message == nil {
                     Text("No repositories").foregroundStyle(.secondary)
                 }
             }
