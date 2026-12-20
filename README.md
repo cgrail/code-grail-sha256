@@ -217,6 +217,14 @@ The server can listen only on `localhost`: a relay in the container forwards to 
 If another program on the Mac uses the port, the app selects a free port. The **Ports** menu shows it.
 `forwardPorts` entries of other containers, such as `db:5432`, stay out.
 
+## Open Quickly
+
+Press ⌘G, or select **View > Open Quickly…**, to find a project, a folder or a file of all projects.
+Type parts of the name. Each word must match, in the name or in the folders of the file. ↑ and ↓ select, ↩ or a click opens, and Esc closes.
+A project shows its page, and a folder shows its last view. A file opens in VS Code of its folder: VS Code loads again with the file.
+The list has the files of git and the new files that git does not ignore, up to 20,000 for each folder.
+⌘G stays with the app, also in VS Code and in the terminal.
+
 ## See the overview of a worktree
 
 Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code** and ⌘3 the **Terminal**. Hold down ⌘ to see these shortcuts next to the names at the top of the window. On the page of a project, ⌘1 shows **Overview**.

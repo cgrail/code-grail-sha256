@@ -7,12 +7,24 @@ import WorkspaceCore
 @MainActor
 final class WebViewStore {
     private var views: [String: EditorWebView] = [:]
+    /// Files to open, by target path, for editors that have no web view yet.
+    private var pendingFiles: [String: String] = [:]
 
     func webView(path: String, url: URL) -> EditorWebView {
         if let view = views[path], view.editorURL == url { return view }
-        let view = EditorWebView(editorURL: url)
+        let file = pendingFiles.removeValue(forKey: path)
+        let view = EditorWebView(editorURL: url, loading: file.map { QuickOpen.editorURL(url, opening: $0) } ?? url)
         views[path] = view
         return view
+    }
+
+    /// Opens `file` of the folder `path` in its VS Code. VS Code loads again, because it reads the file from the address.
+    func open(file: String, path: String) {
+        if let view = views[path] {
+            view.load(URLRequest(url: QuickOpen.editorURL(view.editorURL, opening: file)))
+        } else {
+            pendingFiles[path] = file
+        }
     }
 
     /// Loads the editor again, for example to use a new VS Code server and updated extensions.
@@ -30,10 +42,11 @@ final class WebViewStore {
 final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     let editorURL: URL
 
-    /// Shortcuts that stay with the app: quit, hide, minimize, settings and the Edit menu.
-    private static let appKeys: Set<String> = ["q", "h", "m", ",", "c", "v", "x", "a", "z"]
+    /// Shortcuts that stay with the app: quit, hide, minimize, settings, the Edit menu, ⌘1 to ⌘3 and **Open Quickly**.
+    private static let appKeys: Set<String> = ["q", "h", "m", ",", "c", "v", "x", "a", "z", "1", "2", "3", "g"]
 
-    init(editorURL: URL) {
+    /// - Parameter url: the first address to load: `editorURL`, or an address that also opens a file.
+    init(editorURL: URL, loading url: URL) {
         self.editorURL = editorURL
         let configuration = WKWebViewConfiguration()
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
@@ -41,7 +54,7 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
         uiDelegate = self
         navigationDelegate = self
         if #available(macOS 13.3, *) { isInspectable = true }
-        load(URLRequest(url: editorURL))
+        load(URLRequest(url: url))
     }
 
     @available(*, unavailable)

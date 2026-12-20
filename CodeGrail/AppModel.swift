@@ -26,6 +26,8 @@ final class AppModel {
         }
     }
     var errorMessage: String?
+    /// `true` while **Open Quickly** (⌘G) shows.
+    var showsQuickOpen = false
     /// The output of the last clone from GitHub, and the same output in a file for the log terminal.
     private(set) var cloneLog = StartLog()
     private(set) var cloneLogPath: String?

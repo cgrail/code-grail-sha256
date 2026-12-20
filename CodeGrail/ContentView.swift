@@ -68,6 +68,7 @@ struct ContentView: View {
         .sheet(isPresented: $showsCloneProject) {
             CloneProjectSheet()
         }
+        .sheet(isPresented: $model.showsQuickOpen) { QuickOpenView() }
         .sheet(isPresented: $model.showsPrerequisites) {
             PrerequisitesSheet()
         }

@@ -49,6 +49,9 @@ struct CodeGrailApp: App {
                         .keyboardShortcut(KeyEquivalent(Character(String(view.shortcutNumber ?? 0))), modifiers: .command)
                         .disabled(!model.canShow(view))
                 }
+                Button("Open Quickly…") { model.showsQuickOpen = true }
+                    .keyboardShortcut("g", modifiers: .command)
+                    .disabled(model.snapshot == nil)
                 Divider()
                 Button("Show Network") {
                     if let path = model.selectedTarget?.path { model.terminals.showNetwork(path: path, default: model.settings.defaultView) }

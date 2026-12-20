@@ -6,4 +6,4 @@ Todo
 - [x] Offer magic buttons to add common files like .DS_Store, node_modules, target, dist to .gitignore
 - [x] in overview if not running in container - do not show network details. does not make sense. show a warning that all actions do not run in container and have access to the computer.
 - [x] cmd+1 should go to overivew, cmd+2 vs code, cmd+3 terminal (add ⌘1,⌘2 to toolbar when you press ⌘)
-- [ ] implement ⌘g to open someting similar to command palette in vs code which allows to open project, open file etc. should work cross projects
+- [x] implement ⌘g to open something similar to command palette in vs code which allows to open project, open file etc. should work cross projects
