@@ -17,16 +17,10 @@ struct TerminalLayer: View {
                     ZStack {
                         ForEach(tabs.tabs) { tab in
                             let isFront = isShown && tab.id == tabs.selectedID
-                            // Equal sizes, like a 50/50 split for two shells.
-                            HStack(spacing: 0) {
-                                ForEach(tab.columns, id: \.[0].id) { column in
-                                    if column[0].id != tab.columns.first?.first?.id { Divider() }
-                                    VStack(spacing: 0) {
-                                        ForEach(column) { pane in
-                                            if pane.id != column.first?.id { Divider() }
-                                            paneView(pane, in: tab, isFront: isFront)
-                                        }
-                                    }
+                            DraggableSplit(axis: .horizontal, ids: tab.columns.map { $0[0].id }) { columnIndex in
+                                let column = tab.columns[columnIndex]
+                                DraggableSplit(axis: .vertical, ids: column.map(\.id)) { row in
+                                    paneView(column[row], in: tab, isFront: isFront)
                                 }
                             }
                             .opacity(isFront ? 1 : 0)
@@ -58,7 +52,6 @@ struct TerminalLayer: View {
             }
             KeptAliveView(view: pane.view, takesFocus: isFront && pane.id == tab.panes.last?.id)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
