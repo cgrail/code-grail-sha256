@@ -4,6 +4,7 @@ import WorkspaceCore
 
 /// The state of one worktree at a glance. The header has the branch, the open buttons and the main branch buttons.
 /// Below it, cards show the git history and the changed files, and then the container and the network.
+/// A folder without a container has no network card.
 struct OverviewView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -32,11 +33,16 @@ struct OverviewView: View {
                     .frame(width: 400)
                 }
                 GridRow {
-                    ContainerCard(target: target)
-                    NetworkCard(connections: model.settings.firewallEnabled ? connections : nil, ports: session?.ports ?? []) {
-                        model.terminals.showNetwork(path: target.path, default: model.settings.defaultView)
+                    // On the Mac, the app sees no network of the folder: the firewall is in the container.
+                    if model.settings.usesContainer(target) {
+                        ContainerCard(target: target)
+                        NetworkCard(connections: model.settings.firewallEnabled ? connections : nil, ports: session?.ports ?? []) {
+                            model.terminals.showNetwork(path: target.path, default: model.settings.defaultView)
+                        }
+                        .frame(width: 400)
+                    } else {
+                        ContainerCard(target: target).gridCellColumns(2)
                     }
-                    .frame(width: 400)
                 }
             }
         }

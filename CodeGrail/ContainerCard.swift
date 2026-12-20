@@ -40,6 +40,13 @@ struct ContainerCard: View {
                 Divider()
                 usage(name)
             }
+            if !usesContainer {
+                Divider()
+                Label("VS Code, the terminal and all programs in them run on the Mac without a container. They can read and change all your files, and use the network without the firewall.",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(theme.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .card()
     }
