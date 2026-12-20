@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The terminal of one running target. It stays alive while it is hidden.
+/// The terminal tabs of one running target. They stay alive while they are hidden.
 struct TerminalLayer: View {
     @Environment(AppModel.self) private var model
     let path: String
@@ -9,20 +9,79 @@ struct TerminalLayer: View {
 
     var body: some View {
         let terminals = model.terminals
-        if terminals.endedPaths.contains(path) {
-            if isShown {
-                ContentUnavailableView {
-                    Label("The Shell Ended", systemImage: "terminal")
-                } actions: {
-                    Button("Start a New Shell") { terminals.startAgain(path: path) }
+        if let target = model.snapshot?.target(withPath: path) {
+            if let tabs = terminals.tabs[path] {
+                VStack(spacing: 0) {
+                    TerminalTabBar(target: target, tabs: tabs)
+                    Divider()
+                    ZStack {
+                        ForEach(tabs) { tab in
+                            let isFront = isShown && tab.id == terminals.selectedTabs[path]
+                            KeptAliveView(view: tab.view, takesFocus: isFront)
+                                .opacity(isFront ? 1 : 0)
+                                .allowsHitTesting(isFront)
+                        }
+                        if tabs.isEmpty {
+                            ContentUnavailableView {
+                                Label("No Terminal", systemImage: "terminal")
+                            } actions: {
+                                Button("New Container Terminal") { terminals.open(.container, for: target) }
+                                Button("New Mac Terminal") { terminals.open(.mac, for: target) }
+                            }
+                        }
+                    }
                 }
                 .background(.background)
-            }
-        } else if isShown || terminals.hasTerminal(for: path), let target = model.snapshot?.target(withPath: path) {
-            KeptAliveView(view: terminals.terminal(for: target), takesFocus: isShown)
                 .opacity(isShown ? 1 : 0)
                 .allowsHitTesting(isShown)
+            } else if isShown {
+                // The first view of the terminal opens a container tab.
+                Color.clear.onAppear { terminals.open(.container, for: target) }
+            }
         }
+    }
+}
+
+/// The tabs of the terminal view, and **+** to open a new tab in the container or on the Mac.
+struct TerminalTabBar: View {
+    @Environment(AppModel.self) private var model
+    let target: EditorTarget
+    let tabs: [TerminalTab]
+
+    var body: some View {
+        let terminals = model.terminals
+        HStack(spacing: 2) {
+            ForEach(tabs) { tab in
+                let isSelected = tab.id == terminals.selectedTabs[target.path]
+                HStack(spacing: 6) {
+                    Label(tab.place.title, systemImage: tab.place == .container ? "shippingbox" : "laptopcomputer")
+                    Button { terminals.close(tabID: tab.id, path: target.path) } label: {
+                        Image(systemName: "xmark").font(.caption2)
+                    }
+                    .buttonStyle(.plain)
+                    .help("End the shell and close the tab.")
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(isSelected ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 6))
+                .contentShape(Rectangle())
+                .onTapGesture { terminals.selectedTabs[target.path] = tab.id }
+            }
+            Menu {
+                Button("New Container Terminal") { terminals.open(.container, for: target) }
+                Button("New Mac Terminal") { terminals.open(.mac, for: target) }
+            } label: {
+                Image(systemName: "plus")
+            } primaryAction: {
+                terminals.open(.container, for: target)
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help("Open a new terminal in the container. Open the menu for a terminal on the Mac.")
+            Spacer()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
     }
 }
 

@@ -159,10 +159,16 @@ VS Code and the terminal run in the container of the selected project or worktre
 
 - The terminal is a Ghostty terminal. It uses your Ghostty settings from `~/.config/ghostty/config`, for example the font and the theme.
 - The terminal runs `fish` as the user `dev` in the folder of the worktree. `claude`, `git-lfs`, `vim`, `vi` and `wget` are installed.
-- The prompt shows only the name of the current folder, for example `project1-main> `.
+- The prompt shows the name of the current folder and `@container`, for example `project1-main@container> `.
 - `ls` runs as `ls -1hF`: one entry per line, sizes like `4.0K`, and `/` after folders. `command ls` runs the plain `ls`.
 - The terminal stays open when you switch to VS Code or to another worktree.
-- If the shell ends, click **Start a New Shell**.
+- The terminal has tabs. Click **+** to open one more terminal in the container.
+  Open the menu next to **+** and select **New Mac Terminal** to open your login shell on the Mac, in the folder of the worktree.
+  The tab shows **Container** or **Mac**.
+- In a Mac terminal, git ignores the hooks and the file monitor of the project, like the other git commands of the app.
+  The container can write the `.git` folder, so its hooks must not run on the Mac.
+- If a shell ends, its tab closes. If no tab is open, click **New Container Terminal** or **New Mac Terminal**.
+- If the container stops, the Mac terminals of the worktree also close.
 - The first time you select a project, the app asks if it opens projects in VS Code or in the terminal. You can change this in the settings.
 
 ## Open servers of the container on the Mac

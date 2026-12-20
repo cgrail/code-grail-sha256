@@ -1,5 +1,12 @@
 import Foundation
 
+/// Where the shell of a terminal tab runs.
+public enum TerminalPlace: Sendable {
+    case container, mac
+
+    public var title: String { self == .container ? "Container" : "Mac" }
+}
+
 /// The commands that the terminal of the app runs, as one line for `/bin/sh -c`.
 public enum TerminalCommand {
     /// The shell of the container user `dev`, in the folder of `target`.
@@ -13,6 +20,14 @@ public enum TerminalCommand {
               ContainerSpec.containerName(for: target),
               // The editor token stays with the editor.
               "env", "-u", "WW_TOKEN", "fish", "--login"])
+    }
+
+    /// The login shell `shell` of the user on the Mac. The app starts it in the folder of the worktree.
+    /// The git options of `HostGit` apply to each git command in it, also to the git calls of a prompt.
+    public static func macShell(_ shell: String) -> String {
+        line(["/usr/bin/env"] + HostGit.environment
+             // The Mac has no terminfo for Ghostty.
+             + ["TERM=xterm-256color", "COLORTERM=truecolor", shell, "-l"])
     }
 
     /// Shows a log file from its start and follows the new lines.

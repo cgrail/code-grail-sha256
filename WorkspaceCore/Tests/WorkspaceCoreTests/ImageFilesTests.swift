@@ -24,10 +24,11 @@ final class ImageFilesTests: XCTestCase {
         XCTAssertTrue(ImageFiles.containerfile.contains("git lfs install --system"))
     }
 
-    func testFishPromptShowsOnlyTheFolderName() {
+    func testFishPromptShowsTheFolderNameAndContainer() {
         XCTAssertEqual(ImageFiles.all["fish_prompt.fish"], ImageFiles.fishPrompt)
         XCTAssertTrue(ImageFiles.containerfile.contains("COPY fish_prompt.fish ls.fish /etc/fish/functions/"))
         XCTAssertTrue(ImageFiles.fishPrompt.contains("path basename $PWD"))
+        XCTAssertTrue(ImageFiles.fishPrompt.contains(#"echo -n "@container> ""#))
     }
 
     func testEntrypointSetsTheAIFeaturesInTheMachineSettings() {

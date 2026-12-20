@@ -15,6 +15,16 @@ final class TerminalCommandTests: XCTestCase {
                        [ContainerSpec.containerName(for: target), "env", "-u", "WW_TOKEN", "fish", "--login"])
     }
 
+    func testMacShellIsALoginShellWithTheSafeGitOptions() throws {
+        let words = try shellWords(TerminalCommand.macShell("/opt/homebrew/bin/fish"))
+
+        XCTAssertEqual(words.first, "/usr/bin/env")
+        XCTAssertTrue(words.contains("GIT_CONFIG_VALUE_0=/dev/null"))
+        XCTAssertTrue(words.contains("TERM=xterm-256color"))
+        XCTAssertEqual(Array(words.suffix(2)), ["/opt/homebrew/bin/fish", "-l"])
+        XCTAssertEqual(TerminalPlace.mac.title, "Mac")
+    }
+
     func testQuotesSpacesAndQuotesForTheShell() throws {
         let words = ["/Users/me/My Projects/it's", "plain-word", "", "$HOME;rm"]
 

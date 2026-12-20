@@ -19,4 +19,13 @@ final class ListSelectionTests: XCTestCase {
         XCTAssertEqual(ListSelection.move(from: "changes", by: 1, in: ids, above: "changes"), "a")
         XCTAssertEqual(ListSelection.move(from: "gone", by: 1, in: ids, above: "changes"), "a")
     }
+
+    func testAfterRemovingSelectsTheNextRowThenTheRowBefore() {
+        let ids = ["a", "b", "c"]
+
+        XCTAssertEqual(ListSelection.afterRemoving("b", from: ids, selected: "b"), "c")
+        XCTAssertEqual(ListSelection.afterRemoving("c", from: ids, selected: "c"), "b")
+        XCTAssertEqual(ListSelection.afterRemoving("a", from: ids, selected: "c"), "c")
+        XCTAssertNil(ListSelection.afterRemoving("a", from: ["a"], selected: "a"))
+    }
 }

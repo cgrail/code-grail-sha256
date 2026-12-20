@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The terminal has tabs. **+** opens one more terminal in the container, and its menu has **New Mac Terminal** for your login shell on the Mac. Git in a Mac terminal ignores the hooks of the project. The prompt in the container ends with `@container`, for example `project1-main@container> `. The image version is 23, so the app builds the image again.
 - → in **Changed files** of **Git** moves into the diff. The arrow keys then scroll the diff up, down and to the side. Esc moves back to **Changed files**.
 - The sidebar has **Filter** at the top, next to **Add**. **Add** holds **Clone from GitHub…**, which was at the bottom of the sidebar. **History** in **Git** has **Filter messages**. The selected commit stays at the top or bottom of **History** when you scroll it out of view. → and ← move between **History** and **Changed files**, like the columns of the Finder, and the list without the keyboard focus shows its selection in gray. The author of a commit shows without initials.
 - **Git** shows **History** on a time line. **Uncommitted changes** stays at the top of the time line with the number of files, the added and removed lines, the message field and **Commit**. It stays gray when you select a commit, and gets its colors back under the pointer. A selected commit and a selected file have the same dark color with white text. **Changed files** is narrower and shows each file on one line, with its folder in gray before the name.

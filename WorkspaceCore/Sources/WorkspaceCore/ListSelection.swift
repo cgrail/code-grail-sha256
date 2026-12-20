@@ -9,4 +9,11 @@ public enum ListSelection {
         guard let index = all.firstIndex(where: { $0 == selected }) else { return ids[0] }
         return all[min(max(index + step, 0), all.count - 1)]
     }
+
+    /// The ID to select after `removed` leaves `ids`: `selected` if it stays, else the next row, else the row before.
+    public static func afterRemoving(_ removed: String, from ids: [String], selected: String?) -> String? {
+        guard selected == removed, let index = ids.firstIndex(of: removed) else { return selected }
+        let rest = ids.filter { $0 != removed }
+        return rest.isEmpty ? nil : rest[min(index, rest.count - 1)]
+    }
 }

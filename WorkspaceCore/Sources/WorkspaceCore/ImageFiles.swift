@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 22
+    public static let version = 23
     public static let imageTag = "code-grail:\(version)"
 
     public static let all: [String: String] = [
