@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The names at the top of the window always show their shortcuts ⌘1 to ⌘5. The bar no longer changes size when you hold down ⌘.
 - **Changed files** of **Uncommitted changes** has a button that discards all changes. It asks first.
 - The VS Code server in the container starts again without an extra extension. The image version is 26, so the app builds the image again.
 - A folder without a container has no button, menu item or action for a new container terminal. **New Container Terminal** (⌘T) is off for it.

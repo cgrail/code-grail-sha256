@@ -228,7 +228,7 @@ Type `>` first to find an action, like **Show Git**, **Refresh Projects**, **Clo
 
 ## See the overview of a worktree
 
-Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code**, ⌘3 the **Terminal**, ⌘4 **Git** and ⌘5 **GitHub**. Hold down ⌘ to see these shortcuts next to the names at the top of the window. On the page of a project, ⌘1 shows **Overview** and ⌘4 **Git**.
+Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code**, ⌘3 the **Terminal**, ⌘4 **Git** and ⌘5 **GitHub**. The names at the top of the window show these shortcuts. On the page of a project, ⌘1 shows **Overview** and ⌘4 **Git**.
 The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network.
 
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder. A line shows how many commits the branch is ahead of and behind the main branch, for example "1 ahead, 3 behind · origin/main".

@@ -83,15 +83,13 @@ struct PaneHeader: View {
 struct WorkViewPicker: View {
     @Environment(AppModel.self) private var model
     let path: String
-    /// Shows ⌘1 to ⌘5 next to the titles, while the Command key is down.
-    var showsShortcuts = false
 
     var body: some View {
         Picker("View", selection: Binding(
             get: { model.terminals.shownView(for: path, default: model.settings.defaultView) },
             set: { model.terminals.pickedViews[path] = $0 })) {
             ForEach(WorkView.tabs(isProject: false), id: \.self) {
-                Text($0.title(changedFiles: model.changedFileCounts[path] ?? 0, showsShortcut: showsShortcuts)).tag($0)
+                Text($0.tabTitle(changedFiles: model.changedFileCounts[path] ?? 0)).tag($0)
             }
         }
         .pickerStyle(.segmented)

@@ -22,10 +22,10 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         Self.tabs(isProject: false).firstIndex(of: self).map { $0 + 1 }
     }
 
-    /// The title at the top of the window while the Command key is down, like "VS Code ⌘2".
-    public func title(changedFiles: Int, showsShortcut: Bool) -> String {
+    /// The title at the top of the window, with its shortcut, like "VS Code ⌘2".
+    public func tabTitle(changedFiles: Int) -> String {
         let title = title(changedFiles: changedFiles)
-        guard showsShortcut, let number = shortcutNumber else { return title }
+        guard let number = shortcutNumber else { return title }
         return "\(title) ⌘\(number)"
     }
 
