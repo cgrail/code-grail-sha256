@@ -281,6 +281,7 @@ If the worktree has changes that are not committed, click anywhere on **Uncommit
 The form stays when you select a commit, so you keep the message that you typed.
 Select a file to see its diff.
 Type a message and click **Commit 13 Files** (⌘↩). The app stages all changes and new files, and commits them.
+For a long message, click the arrows next to **Write with Claude**. A large window shows the same message. **Done** (⌘↩) closes it.
 The commit has the same name and email as the commits in the container.
 Git runs on the Mac without the git hooks of the project.
 

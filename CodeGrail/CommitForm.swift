@@ -20,6 +20,7 @@ struct CommitForm: View {
     @State private var error: String?
     @FocusState private var typing: Bool
     @State private var hovering = false
+    @State private var expanded = false
 
     /// The selection color, or gray while **Changed files** has the keyboard focus.
     private var emphasized: Bool { selected && (active || typing) }
@@ -83,6 +84,10 @@ struct CommitForm: View {
             HStack {
                 Button("Write with Claude", systemImage: "sparkles") { work(suggest) }
                     .help("Claude Code on the Mac writes a message from the diff")
+                Button { expanded = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                    .buttonStyle(.borderless)
+                    .help("Write the message in a large window")
+                    .accessibilityLabel("Write the message in a large window")
                 Spacer()
                 if isWorking { ProgressView().controlSize(.small) }
                 Button(count == 1 ? "Commit 1 File" : "Commit \(count) Files") { work(commit) }
@@ -96,6 +101,7 @@ struct CommitForm: View {
                 Text(error).foregroundStyle(theme.danger).textSelection(.enabled)
             }
         }
+        .sheet(isPresented: $expanded) { CommitMessageSheet(message: $message) }
     }
 
     private func work(_ action: @escaping () async throws -> Void) {
@@ -115,5 +121,29 @@ struct CommitForm: View {
         try await WorkingChanges(runner: model.runner).commit(message: message, identity: await model.gitIdentity(), in: path)
         message = ""
         await onCommit()
+    }
+}
+
+/// The commit message in a large window. It edits the same message as the field.
+private struct CommitMessageSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var message: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Commit message").font(.headline)
+            TextEditor(text: $message)
+                .font(.body)
+                .scrollContentBackground(.hidden)
+                .padding(6)
+                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
+                .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(Color(nsColor: .separatorColor)) }
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.return, modifiers: .command)
+            }
+        }
+        .padding(20)
+        .frame(minWidth: 560, idealWidth: 720, minHeight: 380, idealHeight: 520)
     }
 }
