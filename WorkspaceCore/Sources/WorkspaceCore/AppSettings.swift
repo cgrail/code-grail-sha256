@@ -17,9 +17,9 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         isProject ? [.overview, .history] : [.overview] + openable + [.history, .github]
     }
 
-    /// The number of the shortcut ⌘1 to ⌘3 that shows the view. The other views have none.
+    /// The number of the shortcut ⌘1 to ⌘5 that shows the view. **Network** has none.
     public var shortcutNumber: Int? {
-        Self.tabs(isProject: false).prefix(3).firstIndex(of: self).map { $0 + 1 }
+        Self.tabs(isProject: false).firstIndex(of: self).map { $0 + 1 }
     }
 
     /// The title at the top of the window while the Command key is down, like "VS Code ⌘2".

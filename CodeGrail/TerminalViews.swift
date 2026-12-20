@@ -83,7 +83,7 @@ struct PaneHeader: View {
 struct WorkViewPicker: View {
     @Environment(AppModel.self) private var model
     let path: String
-    /// Shows ⌘1 to ⌘3 next to the titles, while the Command key is down.
+    /// Shows ⌘1 to ⌘5 next to the titles, while the Command key is down.
     var showsShortcuts = false
 
     var body: some View {

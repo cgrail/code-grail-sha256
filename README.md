@@ -79,7 +79,7 @@ A number on the right of a folder shows its changed files that are not committed
 Type in **Filter** at the top of the sidebar to show only the projects, folders and branches whose name has the text. Press Escape to show all again. Press ⌘F to move the keyboard focus to **Filter**.
 Select the project row to see its page: the worktrees and the last 5 commits of the main checkout.
 The page looks like **Overview**. The header shows the folder and the buttons that create a worktree. The arrow next to the folder shows it in the Finder. Below it, cards show the worktrees, the pull requests and the history.
-**Show All** in the history card, a click on a commit, **Git** at the top of the window or ⇧⌘G show **Git** of the main checkout. **Git** is the same view as for a worktree. Click **Overview** at the top of the window to return to the page.
+**Show All** in the history card, a click on a commit, **Git** at the top of the window or ⌘4 show **Git** of the main checkout. **Git** is the same view as for a worktree. Click **Overview** at the top of the window to return to the page.
 **Pull Requests** on the page lists the 3 newest open pull requests that no worktree has yet. **Load More** shows 10 more.
 **Check Out** fetches a pull request to the branch `pr-<number>` and opens it in a new worktree.
 A pull request has a worktree when a worktree is on its `pr-<number>` branch or on its own branch.
@@ -228,7 +228,7 @@ Type `>` first to find an action, like **Show Git**, **Refresh Projects**, **Clo
 
 ## See the overview of a worktree
 
-Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code** and ⌘3 the **Terminal**. Hold down ⌘ to see these shortcuts next to the names at the top of the window. On the page of a project, ⌘1 shows **Overview**.
+Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code**, ⌘3 the **Terminal**, ⌘4 **Git** and ⌘5 **GitHub**. Hold down ⌘ to see these shortcuts next to the names at the top of the window. On the page of a project, ⌘1 shows **Overview** and ⌘4 **Git**.
 The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network.
 
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder. A line shows how many commits the branch is ahead of and behind the main branch, for example "1 ahead, 3 behind · origin/main".
@@ -254,7 +254,7 @@ The history is in **Overview**, next to **Changed files**.
 It shows the last 5 commits of the branch on a time line, with their branches and tags.
 Git runs on the Mac, so the history shows also while the editor starts.
 
-Click **Git** at the top of the window, **Show All** above the history, or **View > Show Git** (⇧⌘G), to see the last 200 commits.
+Click **Git** at the top of the window, **Show All** above the history, or **View > Show Git** (⌘4), to see the last 200 commits.
 When files have changes that are not committed, **Git** shows their number, for example **Git (3)**.
 **History** shows the commits on a time line. Type in **Filter messages** to show only the commits whose message has the text, or whose commit ID starts with it. While **Git** shows, ⌘F moves the keyboard focus to **Filter messages**. If the sidebar has the keyboard focus, ⌘F goes to **Filter** in the sidebar. Select a commit. When you scroll it out of view, a copy of it stays at the top or bottom of the list. Click the copy to scroll back to it.
 Use the keyboard like in a Finder column view. Click a commit or a file first, then ↑ and ↓ select the commit or file above or below, → moves from **History** to **Changed files**, and ← moves back. → in **Changed files** moves into the diff: the arrow keys then scroll the diff up, down and to the side, and Esc moves back to **Changed files**. ↑ on the newest commit selects **Uncommitted changes**. The list with the keyboard focus shows its selection in color, the other list in gray. Click the short commit ID above the diff to copy the full ID.
@@ -274,7 +274,7 @@ The app keeps your choices.
 
 ## See the GitHub page
 
-Click **GitHub** at the top of the window, after **Git**, or select **View > Show GitHub** (⇧⌘H).
+Click **GitHub** at the top of the window, after **Git**, or select **View > Show GitHub** (⌘5).
 The app shows the GitHub page of the worktree in the window:
 
 - the pull request of the branch, also when it is merged or closed,

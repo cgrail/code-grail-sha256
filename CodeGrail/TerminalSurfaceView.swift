@@ -156,8 +156,8 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
             return ghostty_surface_key_is_binding(surface, key, &flags)
         }
         // The app keeps quit, hide, minimize, settings and window shortcuts, the New and Split Terminal commands,
-        // ⌘1 to ⌘3 and Open Quickly.
-        guard isBinding, !["q", "h", "m", ",", "w", "t", "T", "d", "D", "1", "2", "3", "g"].contains(event.charactersIgnoringModifiers ?? "") else { return false }
+        // ⌘1 to ⌘5 and Open Quickly.
+        guard isBinding, !["q", "h", "m", ",", "w", "t", "T", "d", "D", "1", "2", "3", "4", "5", "g"].contains(event.charactersIgnoringModifiers ?? "") else { return false }
         keyDown(with: event)
         return true
     }

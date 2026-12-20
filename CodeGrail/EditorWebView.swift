@@ -46,9 +46,9 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
 
     /// Shortcuts that stay with the app: quit, hide, minimize, settings and the Edit menu.
     private static let appKeys: Set<String> = ["q", "h", "m", ",", "c", "v", "x", "a", "z"]
-    /// Shortcuts of the app menu that the page must not see: ⌘1 to ⌘3 and **Open Quickly**.
+    /// Shortcuts of the app menu that the page must not see: ⌘1 to ⌘5 and **Open Quickly**.
     /// WebKit gives the page every key first, and VS Code uses these keys itself.
-    private static let menuKeys: Set<String> = ["1", "2", "3", "g"]
+    private static let menuKeys: Set<String> = ["1", "2", "3", "4", "5", "g"]
 
     /// - Parameter url: the first address to load: `editorURL`, or an address that also opens a file.
     init(editorURL: URL, loading url: URL) {

@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 extension View {
-    /// Sets `isDown` while the Command key is held down in the app, to show the shortcuts ⌘1 to ⌘3.
+    /// Sets `isDown` while the Command key is held down in the app, to show the shortcuts ⌘1 to ⌘5.
     func watchesCommandKey(_ isDown: Binding<Bool>) -> some View {
         modifier(CommandKeyWatcher(isDown: isDown))
     }

@@ -43,7 +43,7 @@ struct CodeGrailApp: App {
                 .keyboardShortcut("f", modifiers: .command)
             }
             CommandGroup(after: .toolbar) {
-                // ⌘1 to ⌘3: the first views at the top of the window. A project page has only Overview.
+                // ⌘1 to ⌘5: the views at the top of the window. A project page has only Overview and Git.
                 ForEach(WorkView.tabs(isProject: false).filter { $0.shortcutNumber != nil }, id: \.self) { view in
                     Button("Show \(view.title)") { model.show(view) }
                         .keyboardShortcut(KeyEquivalent(Character(String(view.shortcutNumber ?? 0))), modifiers: .command)
@@ -57,20 +57,6 @@ struct CodeGrailApp: App {
                     if let path = model.selectedTarget?.path { model.terminals.showNetwork(path: path, default: model.settings.defaultView) }
                 }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
-                .disabled(model.selectedTarget == nil)
-                Button("Show Git") {
-                    if let path = model.selectedTarget?.path {
-                        model.terminals.pickedViews[path] = .history
-                    } else if let project = model.selectedProject {
-                        model.terminals.showProjectGit(path: project.path, commit: nil)
-                    }
-                }
-                .keyboardShortcut("g", modifiers: [.command, .shift])
-                .disabled(model.selectedTarget == nil && model.selectedProject == nil)
-                Button("Show GitHub") {
-                    if let path = model.selectedTarget?.path { model.terminals.pickedViews[path] = .github }
-                }
-                .keyboardShortcut("h", modifiers: [.command, .shift])
                 .disabled(model.selectedTarget == nil)
             }
             CommandGroup(before: .help) {
