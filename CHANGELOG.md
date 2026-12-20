@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- ⌘W in a terminal closes the shell with the keyboard, and its tab with the last shell. Outside the terminal, ⌘W still closes the window. The shells of a split tab have the same width.
 - The terminal has two buttons for a new tab: a box with a plus for the container, and a laptop with a plus for the Mac. The `…` menu next to them holds the other shells, **Split Terminal** and **Default Terminal**. In a split tab, each shell has a bar with its name and a close button.
 - ⌘T (**File > New Terminal**) opens a terminal tab with the default terminal. ⌘D (**File > Split Terminal**) opens one more shell next to the current one. In VS Code, ⌘T and ⌘D stay with VS Code.
 - The menu of **+** in the terminal lists each shell on the Mac, like **fish · Mac** and **zsh · Mac**, with fish first. **Default Terminal** in this menu and **Terminal** in the settings select the shell of a new tab. The split button opens one more shell next to the current one. Shells on the Mac stay open when the container stops.

@@ -167,7 +167,9 @@ VS Code and the terminal run in the container of the selected project or worktre
 - ⌘T (**File > New Terminal**) opens a new tab with the default terminal. Select it in **Default Terminal** in the `…` menu, or in **Terminal** in the settings. The default is **fish · Container**.
 - The `…` menu also opens the other shells on the Mac, like **zsh · Mac**.
 - Click the split button or press ⌘D (**File > Split Terminal**) to open one more shell of the same kind next to the current one.
-  **Split Terminal** in the `…` menu splits with an other shell. In a split tab, each shell has a bar with its name and a close button.
+  **Split Terminal** in the `…` menu splits with an other shell. The shells of a split tab have the same width.
+  In a split tab, each shell has a bar with its name and a close button.
+- ⌘W in a terminal closes it: in a split tab only the shell with the keyboard, else the tab. Outside the terminal, ⌘W closes the window.
 - In a Mac terminal, git ignores the hooks and the file monitor of the project, like the other git commands of the app.
   The container can write the `.git` folder, so its hooks must not run on the Mac.
 - If a shell ends, it closes. A tab closes with its last shell. If no tab is open, click **New Terminal**.

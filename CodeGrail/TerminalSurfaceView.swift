@@ -6,6 +6,8 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
     private(set) var surface: ghostty_surface_t?
     /// libghostty closed the surface: the command ended and the user pressed a key.
     var onClose: (() -> Void)?
+    /// ⌘W in this terminal. If it is `nil`, ⌘W goes to the app menu and closes the window.
+    var onCloseRequest: (() -> Void)?
 
     /// Text that the input method gave during the current `keyDown`.
     private var keyText: [String]?
@@ -135,6 +137,12 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard event.type == .keyDown, window?.firstResponder === self, let surface,
               event.modifierFlags.contains(.command) else { return false }
+        if let onCloseRequest, event.charactersIgnoringModifiers == "w",
+           event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
+            // After this event, because the close removes this view.
+            DispatchQueue.main.async(execute: onCloseRequest)
+            return true
+        }
         var key = Self.keyEvent(GHOSTTY_ACTION_PRESS, event: event)
         var flags = ghostty_binding_flags_e(0)
         let isBinding = (event.charactersIgnoringModifiers ?? "").withCString { text in

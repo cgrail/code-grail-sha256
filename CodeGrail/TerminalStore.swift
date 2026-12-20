@@ -66,11 +66,19 @@ final class TerminalStore {
     /// Ends the shells of a tab and removes the tab.
     func close(tabID: String, path: String) {
         tabs[path]?.removeTab(tabID).forEach { $0.view.close() }
+        focusSelectedTab(path: path)
     }
 
     /// Ends one shell of a split tab. The tab closes with its last shell.
     func close(paneID: String, path: String) {
         tabs[path]?.removePanes { $0.id == paneID }.forEach { $0.view.close() }
+        focusSelectedTab(path: path)
+    }
+
+    /// Gives the keyboard to the last shell of the selected tab, so that the next ⌘W closes it.
+    private func focusSelectedTab(path: String) {
+        guard let tabs = tabs[path], let view = tabs.tabs.first(where: { $0.id == tabs.selectedID })?.panes.last?.view else { return }
+        DispatchQueue.main.async { view.window?.makeFirstResponder(view) }
     }
 
     /// Ends the container shells of `path`, because its container stops. The shells on the Mac stay open.
@@ -87,6 +95,7 @@ final class TerminalStore {
         pane.view.onClose = { [weak self] in
             _ = self?.tabs[target.path]?.removePanes { $0.id == id }
         }
+        pane.view.onCloseRequest = { [weak self] in self?.close(paneID: id, path: target.path) }
         return pane
     }
 }
