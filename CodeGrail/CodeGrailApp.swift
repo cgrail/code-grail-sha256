@@ -21,7 +21,14 @@ struct CodeGrailApp: App {
                 .onAppear { appDelegate.model = model }
         }
         .commands {
-            CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .newItem) {
+                Button("New Terminal") { model.openTerminal(split: false) }
+                    .keyboardShortcut("t", modifiers: .command)
+                    .disabled(model.selectedTarget == nil)
+                Button("Split Terminal") { model.openTerminal(split: true) }
+                    .keyboardShortcut("d", modifiers: .command)
+                    .disabled(model.selectedTarget == nil)
+            }
             CommandGroup(after: .toolbar) {
                 Button("Show Network") {
                     if let path = model.selectedTarget?.path { model.terminals.showNetwork(path: path, default: model.settings.defaultView) }

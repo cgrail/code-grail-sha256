@@ -50,6 +50,14 @@ final class TerminalStore {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target))
     }
 
+    /// Opens a shell next to the shells of the selected tab, of the same kind as the last one.
+    /// Without a tab, a shell of `defaultProfile`.
+    func split(for target: EditorTarget, default defaultProfile: TerminalProfile) {
+        let current = tabs[target.path]
+        let profile = current?.tabs.first { $0.id == current?.selectedID }?.panes.last?.profile ?? defaultProfile
+        split(profile, for: target)
+    }
+
     /// Opens a shell of `profile` next to the shells of the selected tab.
     func split(_ profile: TerminalProfile, for target: EditorTarget) {
         tabs[target.path, default: TerminalTabs()].split(adding: pane(profile, for: target))
@@ -85,5 +93,16 @@ extension AppModel {
     /// The shell that a new terminal tab runs, from the settings.
     var defaultTerminal: TerminalProfile {
         TerminalProfile.saved(settings.defaultTerminal, macShells: terminals.macShells)
+    }
+
+    /// **New Terminal** and **Split Terminal** in the menu: show the terminal of the selected target and open a shell.
+    func openTerminal(split: Bool) {
+        guard let target = selectedTarget else { return }
+        terminals.pickedViews[target.path] = .terminal
+        if split {
+            terminals.split(for: target, default: defaultTerminal)
+        } else {
+            terminals.open(defaultTerminal, for: target)
+        }
     }
 }

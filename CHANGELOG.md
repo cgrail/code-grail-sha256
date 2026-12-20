@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- ⌘T (**File > New Terminal**) opens a terminal tab with the default terminal. ⌘D (**File > Split Terminal**) opens one more shell next to the current one. In VS Code, ⌘T and ⌘D stay with VS Code.
 - The menu of **+** in the terminal lists each shell on the Mac, like **fish · Mac** and **zsh · Mac**, with fish first. **Default Terminal** in this menu and **Terminal** in the settings select the shell of a new tab. The split button opens one more shell next to the current one. Shells on the Mac stay open when the container stops.
 - The terminal has tabs. **+** opens one more terminal in the container, and its menu has **New Mac Terminal** for your login shell on the Mac. Git in a Mac terminal ignores the hooks of the project. The prompt in the container ends with `@container`, for example `project1-main@container> `. The image version is 23, so the app builds the image again.
 - → in **Changed files** of **Git** moves into the diff. The arrow keys then scroll the diff up, down and to the side. Esc moves back to **Changed files**.

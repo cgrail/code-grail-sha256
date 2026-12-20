@@ -16,11 +16,11 @@ struct TerminalTabBar: View {
                 tabLabel(tab, isSelected: tab.id == tabs.selectedID)
             }
             Spacer()
-            Button { terminals.split(splitProfile, for: target) } label: {
+            Button { terminals.split(for: target, default: model.defaultTerminal) } label: {
                 Image(systemName: "square.split.2x1")
             }
             .buttonStyle(.borderless)
-            .help("Split the terminal: open one more shell of the same kind next to it.")
+            .help("Split the terminal: open one more shell of the same kind next to it (⌘D).")
             Menu {
                 ForEach(profiles, id: \.self) { profile in
                     Button(profile.title) { terminals.open(profile, for: target) }
@@ -43,15 +43,10 @@ struct TerminalTabBar: View {
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
-            .help("Open a new terminal with the default terminal. Open the menu for other shells and the default terminal.")
+            .help("Open a new terminal with the default terminal (⌘T). Open the menu for other shells and the default terminal.")
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-    }
-
-    /// The shell of the last pane of the selected tab, else the default terminal.
-    private var splitProfile: TerminalProfile {
-        tabs.tabs.first { $0.id == tabs.selectedID }?.panes.last?.profile ?? model.defaultTerminal
     }
 
     private func tabLabel(_ tab: TerminalTabs<TerminalPane>.Tab, isSelected: Bool) -> some View {

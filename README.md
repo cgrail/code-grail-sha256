@@ -162,11 +162,11 @@ VS Code and the terminal run in the container of the selected project or worktre
 - The prompt shows the name of the current folder and `@container`, for example `project1-main@container> `.
 - `ls` runs as `ls -1hF`: one entry per line, sizes like `4.0K`, and `/` after folders. `command ls` runs the plain `ls`.
 - The terminal stays open when you switch to VS Code or to another worktree.
-- The terminal has tabs. Click **+** to open a new tab with the default terminal.
+- The terminal has tabs. Click **+** or press ⌘T (**File > New Terminal**) to open a new tab with the default terminal.
   The menu next to **+** opens **fish · Container** or a shell on the Mac, like **fish · Mac** or **zsh · Mac**, in the folder of the worktree.
   If fish is on the Mac, it comes first.
 - **Default Terminal** in the menu of **+**, or **Terminal** in the settings, selects the shell of a new tab. The default is **fish · Container**.
-- Click the split button next to **+** to open one more shell of the same kind next to the current one.
+- Click the split button next to **+** or press ⌘D (**File > Split Terminal**) to open one more shell of the same kind next to the current one.
   **Split Terminal** in the menu of **+** splits with an other shell. A tab with more shells shows `+1`.
 - In a Mac terminal, git ignores the hooks and the file monitor of the project, like the other git commands of the app.
   The container can write the `.git` folder, so its hooks must not run on the Mac.
