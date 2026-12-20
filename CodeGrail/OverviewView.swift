@@ -93,6 +93,14 @@ struct OverviewView: View {
                         .help("Read the projects and worktrees again, and fetch all projects")
                 }
                 .buttonBorderShape(.capsule)
+                if target.branch != nil {
+                    Toggle("Update Automatically", isOn: Binding(
+                        get: { model.settings.autoUpdatePaths.contains(target.path) },
+                        set: { model.settings.setUpdatesAutomatically($0, path: target.path) }))
+                        .toggleStyle(.checkbox)
+                        .controlSize(.regular)
+                        .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
+                }
                 if let mainStatus {
                     MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
                 }

@@ -77,6 +77,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var theme = AppTheme.ocean
     /// The `TerminalProfile.id` that a new terminal tab runs.
     public var defaultTerminal = TerminalProfile.container.id
+    /// The targets whose branch moves forward after each fetch when no file is changed, by path.
+    public var autoUpdatePaths: [String] = []
     /// The targets that run VS Code and the terminal on the Mac, without a container, by path.
     public var pathsWithoutContainer: [String] = []
     /// The paths of the last used targets, the newest first.
@@ -85,8 +87,22 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public func usesContainer(_ path: String) -> Bool { !pathsWithoutContainer.contains(path) }
 
     public mutating func setUsesContainer(_ uses: Bool, path: String) {
-        pathsWithoutContainer.removeAll { $0 == path }
-        if !uses { pathsWithoutContainer.append(path) }
+        Self.set(!uses, path: path, in: &pathsWithoutContainer)
+    }
+
+    public mutating func setUpdatesAutomatically(_ updates: Bool, path: String) {
+        Self.set(updates, path: path, in: &autoUpdatePaths)
+    }
+
+    /// Tells if a fetch moves the branch of `path` forward: with the setting for all branches,
+    /// or with the switch of the folder when `changedFiles` is 0.
+    public func updatesAfterFetch(_ path: String, changedFiles: Int?) -> Bool {
+        autoUpdateBranches || (autoUpdatePaths.contains(path) && changedFiles == 0)
+    }
+
+    private static func set(_ isIn: Bool, path: String, in paths: inout [String]) {
+        paths.removeAll { $0 == path }
+        if isIn { paths.append(path) }
     }
 
     /// The most paths that `recentTargetPaths` keeps.
@@ -145,6 +161,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case theme
         case defaultTerminal
         case pathsWithoutContainer
+        case autoUpdatePaths
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -173,6 +190,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         theme = (try? container.decodeIfPresent(AppTheme.self, forKey: .theme)) ?? fallback.theme
         defaultTerminal = try container.decodeIfPresent(String.self, forKey: .defaultTerminal) ?? fallback.defaultTerminal
         pathsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .pathsWithoutContainer) ?? []
+        autoUpdatePaths = try container.decodeIfPresent([String].self, forKey: .autoUpdatePaths) ?? []
     }
 }
 

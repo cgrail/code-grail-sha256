@@ -133,6 +133,9 @@ To update the branches without a click, turn on **Update branches after each fet
 After each fetch, the app then moves each branch forward that is behind and has no own commits.
 If changes are in the way, the app tries again after the next fetch.
 
+To update only one branch without a click, select **Update Automatically** in the **Overview** of its folder.
+After each fetch, the app then moves the branch forward when no file of the folder is changed and the branch has no own commits.
+
 ## Start
 
 1. Start Code Grail.

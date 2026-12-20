@@ -14,8 +14,11 @@ extension AppModel {
             try? await gitSync.fetch(projectPath: project.path)
             for target in [project.mainCheckout] + project.worktrees {
                 var sync = await gitSync.status(of: target)
+                let changedFiles = settings.autoUpdatePaths.contains(target.path)
+                    ? (try? await WorkingChanges(runner: runner).files(in: target.path))?.count : nil
                 // Git refuses when changes are in the way. The next fetch tries again, with no message.
-                if settings.autoUpdateBranches || updatesBranches, sync?.canFastForward == true,
+                if updatesBranches || settings.updatesAfterFetch(target.path, changedFiles: changedFiles),
+                   sync?.canFastForward == true,
                    (try? await gitSync.update(target)) != nil {
                     sync = await gitSync.status(of: target)
                 }

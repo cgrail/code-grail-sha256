@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Update Automatically** in **Overview** moves the branch of the folder forward to its upstream branch after each fetch, when no file is changed and the branch has no own commits.
 - The sidebar shows the number of changed files of each folder in place of the green dot of a running editor.
 - **Git** at the top of the window shows the number of changed files that are not committed, for example **Git (3)**.
 - **Use a Container** in the **Container** card of **Overview** turns off the container of a folder. VS Code then runs on the Mac with `code serve-web` of the VS Code app, in the window like before, and the terminal opens shells on the Mac.

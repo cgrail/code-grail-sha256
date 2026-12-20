@@ -10,4 +10,4 @@ Todo
 - [ ] decide if a project needs a switch for all its folders, so that new worktrees start without a container too. Now each folder has its own switch in **Overview**.
 - [x] show files of changed files in git view in label like git (3 files) or something like that
 - [x] show number of changed files in left view of branch view instead of whatever the green dot is.
-- [ ] add auto update checkbox in workspace/worktree overview. if checked it will automatically update the branch to the latest version if no files are changed
+- [x] add auto update checkbox in workspace/worktree overview. if checked it will automatically update the branch to the latest version if no files are changed

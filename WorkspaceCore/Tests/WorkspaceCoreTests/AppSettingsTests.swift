@@ -90,7 +90,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(Set(keys), ["firewallEnabled", "readOnlyRoot", "cpus", "memoryGB", "extraAllowedHosts",
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
-                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer"])
+                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {
@@ -102,6 +102,18 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertFalse(settings.usesContainer("/ws/a"))
         settings.setUsesContainer(true, path: "/ws/a")
         XCTAssertTrue(settings.usesContainer("/ws/a"))
+    }
+
+    func testAFolderUpdatesAfterAFetchOnlyWithoutChangedFiles() throws {
+        var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        XCTAssertFalse(settings.updatesAfterFetch("/ws/a", changedFiles: 0))
+        settings.setUpdatesAutomatically(true, path: "/ws/a")
+        XCTAssertTrue(settings.updatesAfterFetch("/ws/a", changedFiles: 0))
+        XCTAssertFalse(settings.updatesAfterFetch("/ws/a", changedFiles: 2))
+        XCTAssertFalse(settings.updatesAfterFetch("/ws/a", changedFiles: nil), "git could not count the files")
+        XCTAssertFalse(settings.updatesAfterFetch("/ws/b", changedFiles: 0))
+        settings.autoUpdateBranches = true
+        XCTAssertTrue(settings.updatesAfterFetch("/ws/b", changedFiles: 2))
     }
 
     func testGitShowsTheNumberOfChangedFiles() {
