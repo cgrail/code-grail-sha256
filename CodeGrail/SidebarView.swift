@@ -137,6 +137,12 @@ struct SidebarView: View {
                 }
             }
             Spacer()
+            if let count = model.changedFileCounts[target.path], count > 0 {
+                Text("\(count)").font(.caption.weight(.medium)).monospacedDigit()
+                    .padding(.horizontal, 6).padding(.vertical, 1)
+                    .background(.secondary.opacity(0.15), in: Capsule())
+                    .help("\(count) changed files are not committed")
+            }
             statusDot(for: target)
         }
         .tag(target.path as String?)
@@ -162,13 +168,11 @@ struct SidebarView: View {
     @ViewBuilder
     private func statusDot(for target: EditorTarget) -> some View {
         switch model.sessions[target.path]?.state {
-        case .running:
-            Circle().fill(theme.success).frame(width: 7, height: 7).help("Editor is running")
         case .starting:
             ProgressView().controlSize(.mini).help("Editor is starting")
         case .failed, .missingContainerTool:
             Circle().fill(theme.danger).frame(width: 7, height: 7).help("Editor did not start")
-        case .none:
+        case .running, .none:
             EmptyView()
         }
     }

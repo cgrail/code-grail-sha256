@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The sidebar shows the number of changed files of each folder in place of the green dot of a running editor.
 - **Git** at the top of the window shows the number of changed files that are not committed, for example **Git (3)**.
 - **Use a Container** in the **Container** card of **Overview** turns off the container of a folder. VS Code then runs on the Mac with `code serve-web` of the VS Code app, in the window like before, and the terminal opens shells on the Mac.
 - **Home** has **Disk Space**: the space of the folders and of the container data of each project. **Delete Container Data…** deletes the data of the containers that do not run, also of folders that are gone, like removed worktrees.
