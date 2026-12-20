@@ -30,6 +30,13 @@ final class FiltersTests: XCTestCase {
         XCTAssertFalse(commit.matches("Ada"))
     }
 
+    func testTheSidebarShowsTheNumberOfChangedFiles() {
+        XCTAssertNil(WorkingChanges.badge(count: nil))
+        XCTAssertNil(WorkingChanges.badge(count: 0))
+        XCTAssertEqual(WorkingChanges.badge(count: 7), "7")
+        XCTAssertEqual(WorkingChanges.badge(count: 100), "99+")
+    }
+
     func testFindGoesToHistoryWhileGitShowsAndTheSidebarHasNoFocus() {
         XCTAssertEqual(FindTarget.of(sidebarFocused: false, shownView: .history), .history)
         XCTAssertEqual(FindTarget.of(sidebarFocused: true, shownView: .history), .sidebar)

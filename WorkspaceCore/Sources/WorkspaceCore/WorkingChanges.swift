@@ -13,6 +13,12 @@ public struct WorkingChanges: Sendable {
 
     let runner: CommandRunner
 
+    /// The number of changed files for the sidebar and **Git**: `nil` without changes, "99+" above 99, so that it stays narrow.
+    public static func badge(count: Int?) -> String? {
+        guard let count, count > 0 else { return nil }
+        return count > 99 ? "99+" : String(count)
+    }
+
     public init(runner: CommandRunner) {
         self.runner = runner
     }

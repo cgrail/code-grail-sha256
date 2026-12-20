@@ -137,8 +137,8 @@ struct SidebarView: View {
                 }
             }
             Spacer()
-            if let count = model.changedFileCounts[target.path], count > 0 {
-                Text("\(count)").font(.caption.weight(.medium)).monospacedDigit()
+            if let count = model.changedFileCounts[target.path], let badge = WorkingChanges.badge(count: count) {
+                Text(badge).font(.caption.weight(.medium)).monospacedDigit()
                     .padding(.horizontal, 6).padding(.vertical, 1)
                     .background(.secondary.opacity(0.15), in: Capsule())
                     .help("\(count) changed files are not committed")

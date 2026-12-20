@@ -134,6 +134,16 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(WorkView.history.title(changedFiles: 3), "Git (3)")
         XCTAssertEqual(WorkView.history.title(changedFiles: 0), "Git")
         XCTAssertEqual(WorkView.editor.title(changedFiles: 3), "VS Code")
+        XCTAssertEqual(WorkView.history.title(changedFiles: 250), "Git (99+)")
+    }
+
+    func testAProjectShowsOnlyOverviewOrGit() {
+        XCTAssertEqual(WorkView.shown(picked: .history, default: .editor, isProject: true), .history)
+        XCTAssertEqual(WorkView.shown(picked: nil, default: .editor, isProject: true), .overview)
+        XCTAssertEqual(WorkView.shown(picked: .terminal, default: nil, isProject: true), .overview)
+        XCTAssertEqual(WorkView.shown(picked: .terminal, default: .editor, isProject: false), .terminal)
+        XCTAssertEqual(WorkView.shown(picked: nil, default: .overview, isProject: false), .overview)
+        XCTAssertEqual(WorkView.shown(picked: nil, default: nil, isProject: false), .editor)
     }
 
     func testStandardStoreIsInApplicationSupport() {

@@ -26,7 +26,7 @@ final class TerminalStore {
     var usesContainer: (EditorTarget) -> Bool = { _ in true }
 
     func shownView(for path: String, default defaultView: WorkView?) -> WorkView {
-        pickedViews[path] ?? defaultView ?? .editor
+        WorkView.shown(picked: pickedViews[path], default: defaultView, isProject: false)
     }
 
     /// Consumed once by Git when a row in Overview opens it.

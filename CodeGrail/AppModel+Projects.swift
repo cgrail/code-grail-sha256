@@ -12,7 +12,7 @@ extension AppModel {
     var shownView: WorkView? {
         if let target = selectedTarget { return terminals.shownView(for: target.path, default: settings.defaultView) }
         guard let selectedPath, selectedProject != nil else { return nil }
-        return terminals.pickedViews[selectedPath] ?? .overview
+        return WorkView.shown(picked: terminals.pickedViews[selectedPath], default: nil, isProject: true)
     }
 
     func createWorktree(project: Project, branch: String, createBranch: Bool, baseRef: String?) async throws {

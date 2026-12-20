@@ -25,7 +25,14 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
 
     /// The title at the top of the window. **Git** shows the number of changed files that are not committed, like "Git (3)".
     public func title(changedFiles: Int) -> String {
-        self == .history && changedFiles > 0 ? "\(title) (\(changedFiles))" : title
+        guard self == .history, let badge = WorkingChanges.badge(count: changedFiles) else { return title }
+        return "\(title) (\(badge))"
+    }
+
+    /// The view of a selection. A project page has only **Overview** and **Git**, of its main checkout.
+    /// A target shows the view that the user picked, else the default view, else VS Code.
+    public static func shown(picked: WorkView?, default defaultView: WorkView?, isProject: Bool) -> WorkView {
+        isProject ? (picked == .history ? .history : .overview) : picked ?? defaultView ?? .editor
     }
 }
 

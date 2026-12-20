@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The number of changed files in the sidebar and on **Git** stops at 99+, so that it stays narrow.
 - **Use Containers** on the page of a project turns off the containers of all its folders, also of new worktrees.
 - **Clean Up…** in **Disk Space** deletes the data of the containers that do not run and runs `git gc` in the project. The row of the folders that are gone keeps **Delete Container Data…**.
 - When the app quits, it ends VS Code on the Mac with all its processes, also the VS Code server. When the app starts, it ends the processes that a crash left.
