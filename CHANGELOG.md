@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Clean Up…** in **Disk Space** deletes the data of the containers that do not run and runs `git gc` in the project. The row of the folders that are gone keeps **Delete Container Data…**.
 - When the app quits, it ends VS Code on the Mac with all its processes, also the VS Code server. When the app starts, it ends the processes that a crash left.
 - **Update Automatically** in **Overview** moves the branch of the folder forward to its upstream branch after each fetch, when no file is changed and the branch has no own commits.
 - The sidebar shows the number of changed files of each folder in place of the green dot of a running editor.

@@ -1,7 +1,8 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The disk space of projects: their folders and the data of their containers, with buttons that delete that data.
+/// The disk space of projects: their folders and the data of their containers.
+/// **Clean Up…** deletes the data of the containers that do not run, and runs `git gc` in the project.
 /// With `showsUnused`, a last row shows the data of folders that are gone, for example of removed worktrees.
 struct DiskSpaceCard: View {
     @Environment(AppModel.self) private var model
@@ -9,8 +10,17 @@ struct DiskSpaceCard: View {
     var showsUnused = false
     @State private var usage: WorkspaceDiskUsage?
     @State private var reloads = 0
-    /// The volumes that the confirmation dialog asks to delete.
-    @State private var toDelete: [String] = []
+    /// The clean up that the confirmation dialog asks for.
+    @State private var request: CleanUp?
+    /// The rows whose clean up runs, by name.
+    @State private var running: Set<String> = []
+
+    /// `project` is `nil` for the folders that are gone: then only their container data goes.
+    private struct CleanUp {
+        let name: String
+        let project: Project?
+        let volumes: [String]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -25,12 +35,13 @@ struct DiskSpaceCard: View {
                     .foregroundStyle(.secondary)
                     ForEach(projects) { project in
                         let projectUsage = usage.projects[project.path]
-                        let deletable = projectUsage?.deletableVolumes(of: project, running: Set(model.sessions.keys)) ?? []
-                        row(project.name, folders: projectUsage?.folders, data: projectUsage?.volumesTotal ?? 0, deletable: deletable)
+                        let volumes = projectUsage?.deletableVolumes(of: project, running: Set(model.sessions.keys)) ?? []
+                        row(CleanUp(name: project.name, project: project, volumes: volumes),
+                            folders: projectUsage?.folders, data: projectUsage?.volumesTotal ?? 0)
                     }
                     if showsUnused && !usage.unusedVolumes.isEmpty {
-                        row("Folders that are gone", folders: nil, data: usage.unusedVolumes.values.reduce(0, +),
-                            deletable: usage.unusedVolumes.keys.sorted())
+                        row(CleanUp(name: "Folders that are gone", project: nil, volumes: usage.unusedVolumes.keys.sorted()),
+                            folders: nil, data: usage.unusedVolumes.values.reduce(0, +))
                     }
                 }
                 .monospacedDigit()
@@ -42,31 +53,54 @@ struct DiskSpaceCard: View {
         .task(id: projects.map { "\($0.path) \($0.worktrees.count)" } + [String(reloads)]) {
             usage = await DiskUsage(runner: model.runner).usage(of: projects)
         }
-        .confirmationDialog("Delete the container data of \(toDelete.count) folders?",
-                            isPresented: Binding(get: { !toDelete.isEmpty }, set: { if !$0 { toDelete = [] } })) {
-            Button("Delete Container Data", role: .destructive) { [toDelete] in
-                Task {
-                    do {
-                        try await DiskUsage(runner: model.runner).deleteVolumes(named: toDelete)
-                    } catch {
-                        model.errorMessage = error.localizedDescription
-                    }
-                    reloads += 1
-                }
+        .confirmationDialog(request.map(title) ?? "", isPresented: Binding(get: { request != nil }, set: { if !$0 { request = nil } })) {
+            if let request {
+                Button(request.project == nil ? "Delete Container Data" : "Clean Up", role: .destructive) { cleanUp(request) }
             }
         } message: {
-            Text("VS Code loses the open files, the layout and the terminal history of these folders. The files of the projects stay. The data of running containers stays.")
+            if let request { Text(message(request)) }
         }
     }
 
-    private func row(_ name: String, folders: Int64?, data: Int64, deletable: [String]) -> some View {
+    private func row(_ cleanUp: CleanUp, folders: Int64?, data: Int64) -> some View {
         GridRow {
-            Text(name).fontWeight(.medium).lineLimit(1)
+            Text(cleanUp.name).fontWeight(.medium).lineLimit(1)
             Text(folders.map(Self.text) ?? "")
             Text(Self.text(data))
-            Button("Delete Container Data…") { toDelete = deletable }
-                .disabled(deletable.isEmpty)
-                .help("Delete the data of the containers that do not run. The editor makes new data at the next start.")
+            if running.contains(cleanUp.name) {
+                ProgressView().controlSize(.small)
+            } else {
+                Button(cleanUp.project == nil ? "Delete Container Data…" : "Clean Up…") { request = cleanUp }
+                    .disabled(cleanUp.project == nil && cleanUp.volumes.isEmpty)
+                    .help(cleanUp.project == nil
+                          ? "Delete the container data of the folders that are not in the workspace anymore."
+                          : "Delete the data of the containers that do not run, and pack the git objects of the project.")
+            }
+        }
+    }
+
+    private func title(_ cleanUp: CleanUp) -> String {
+        cleanUp.project == nil ? "Delete the container data of \(cleanUp.volumes.count) folders?" : "Clean up \(cleanUp.name)?"
+    }
+
+    private func message(_ cleanUp: CleanUp) -> String {
+        let data = "VS Code loses the open files, the layout and the terminal history of \(cleanUp.volumes.count) folders. The data of running containers stays."
+        guard cleanUp.project != nil else { return data }
+        return "git gc packs the git objects and removes the objects that no branch uses. " + (cleanUp.volumes.isEmpty ? "" : data)
+    }
+
+    private func cleanUp(_ cleanUp: CleanUp) {
+        running.insert(cleanUp.name)
+        Task {
+            let disk = DiskUsage(runner: model.runner)
+            do {
+                try await disk.deleteVolumes(named: cleanUp.volumes)
+                if let project = cleanUp.project { try await disk.collectGarbage(in: project) }
+            } catch {
+                model.errorMessage = error.localizedDescription
+            }
+            running.remove(cleanUp.name)
+            reloads += 1
         }
     }
 

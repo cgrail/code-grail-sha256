@@ -42,6 +42,14 @@ final class DiskUsageTests: XCTestCase {
         XCTAssertEqual(ProjectDiskUsage(folders: 0, volumes: [:]).deletableVolumes(of: project, running: []), [])
     }
 
+    func testCollectsTheGarbageOfTheProjectWithoutItsHooks() async throws {
+        let runner = FakeRunner()
+
+        try await DiskUsage(runner: runner).collectGarbage(in: project)
+
+        XCTAssertEqual(runner.calls, [["git"] + HostGit.arguments(in: project.path, ["gc", "--quiet"])])
+    }
+
     func testDeletesTheVolumes() async throws {
         let runner = FakeRunner()
         let usage = DiskUsage(runner: runner)

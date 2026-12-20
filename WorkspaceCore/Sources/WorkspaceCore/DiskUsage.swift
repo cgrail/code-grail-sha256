@@ -71,6 +71,12 @@ public struct DiskUsage: Sendable {
         try await runner.runChecked(ContainerManager.tool, ["volume", "delete"] + names)
     }
 
+    /// Packs the git objects of `project` and removes the objects that no branch uses any more.
+    /// The worktrees keep their objects in the project, so one run cleans them too.
+    public func collectGarbage(in project: Project) async throws {
+        try await runner.runChecked("git", HostGit.arguments(in: project.path, ["gc", "--quiet"]))
+    }
+
     /// The image file of each volume on the Mac, by volume name.
     private func volumeSources() async -> [String: String] {
         struct Volume: Decodable {
