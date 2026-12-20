@@ -1,4 +1,4 @@
 Todo
 
-- show commit details in git history. currenty only the first line in shown. show 3 lines and the rest is scrollable. offer expand view
-- for git message text box - add expand/full screen option to have more space to enter commit message
+- [x] show commit details in git history. currenty only the first line in shown. show 3 lines and the rest is scrollable. offer expand view
+- [ ] for git message text box - add expand/full screen option to have more space to enter commit message

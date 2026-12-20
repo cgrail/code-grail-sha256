@@ -37,16 +37,14 @@ struct GitHistoryView: View {
                     timeline.frame(width: historyWidth)
                     Divider()
                     VStack(spacing: 0) {
-                        Group {
-                            if showsChanges {
-                                GitChangesSummary(count: workingFiles.count, lines: workingLines)
-                            } else if let commit = commits.first(where: { $0.id == selectedHash }) {
-                                GitCommitSummary(commit: commit)
-                            } else {
-                                Color.clear
-                            }
+                        if showsChanges {
+                            GitChangesSummary(count: workingFiles.count, lines: workingLines).frame(height: 76)
+                        } else if let commit = commits.first(where: { $0.id == selectedHash }) {
+                            // Grows with the lines of the body, up to 3.
+                            GitCommitSummary(commit: commit)
+                        } else {
+                            Color.clear.frame(height: 76)
                         }
-                        .frame(height: 76)
                         Divider()
                         HStack(spacing: 0) {
                             changedFiles.frame(width: wide ? filesWidth : nil)

@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Git** shows the whole message of the selected commit above its changed files, not only the first line. 3 lines show, the rest scrolls, and a button shows the whole message in a window.
 - **Remove Worktree…** shows the number of changed files of the worktree. **Remove Worktree and Changes** then removes the worktree and deletes the changes. Before, git refused with an error.
 - The number of changed files in the sidebar and on **Git** stops at 99+, so that it stays narrow.
 - **Use Containers** on the page of a project turns off the containers of all its folders, also of new worktrees.
