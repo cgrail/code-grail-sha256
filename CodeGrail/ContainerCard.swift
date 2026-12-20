@@ -35,6 +35,19 @@ struct ContainerCard: View {
                 Button(session == nil ? "Start" : "Restart", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
                     .controlSize(.large)
             }
+            if usesContainer {
+                HStack {
+                    Picker("Environment", selection: Binding(
+                        get: { model.settings.environment(projectPath: target.projectPath)?.id },
+                        set: { model.settings.setEnvironment($0, projectPath: target.projectPath) })) {
+                        Text("Default").tag(UUID?.none)
+                        ForEach(model.settings.environments) { Text($0.name).tag(Optional($0.id)) }
+                    }
+                    .fixedSize()
+                    .help("The hosts that the containers of all folders of the project can reach. It applies when the container starts again.")
+                    SettingsLink { Text("Edit Environments…") }
+                }
+            }
             // The graphs show as soon as the container has a session; the first stats come some seconds later.
             if let name = session?.containerName, usesContainer {
                 Divider()

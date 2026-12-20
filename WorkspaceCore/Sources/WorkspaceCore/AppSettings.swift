@@ -107,6 +107,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var pathsWithoutContainer: [String] = []
     /// The projects whose folders all run without a container, also the worktrees that come later, by project path.
     public var projectsWithoutContainer: [String] = []
+    /// The environments that the projects can pick, in the order of the settings.
+    public var environments: [ContainerEnvironment] = []
+    /// The `ContainerEnvironment.id` of each project, by project path. A project without one uses **Default**.
+    public var environmentIDs: [String: UUID] = [:]
     /// The paths of the last used targets, the newest first.
     public private(set) var recentTargetPaths: [String] = []
 
@@ -198,6 +202,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case pathsWithoutContainer
         case autoUpdatePaths
         case projectsWithoutContainer
+        case environments
+        case environmentIDs
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -228,6 +234,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         pathsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .pathsWithoutContainer) ?? []
         autoUpdatePaths = try container.decodeIfPresent([String].self, forKey: .autoUpdatePaths) ?? []
         projectsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .projectsWithoutContainer) ?? []
+        environments = try container.decodeIfPresent([ContainerEnvironment].self, forKey: .environments) ?? []
+        environmentIDs = try container.decodeIfPresent([String: UUID].self, forKey: .environmentIDs) ?? [:]
     }
 }
 

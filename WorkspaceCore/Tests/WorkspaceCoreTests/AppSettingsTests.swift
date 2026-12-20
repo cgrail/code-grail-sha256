@@ -21,6 +21,8 @@ final class AppSettingsTests: XCTestCase {
         settings.cpus = 2
         settings.defaultView = .terminal
         settings.markRecent("/Users/me/ws/project1")
+        settings.environments = [ContainerEnvironment(name: "Python", hosts: ["pypi.org"])]
+        settings.setEnvironment(settings.environments[0].id, projectPath: "/Users/me/ws/project1")
         try store.save(settings)
         XCTAssertEqual(store.load(), settings)
     }
@@ -90,7 +92,8 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(Set(keys), ["firewallEnabled", "readOnlyRoot", "cpus", "memoryGB", "extraAllowedHosts",
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
-                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer"])
+                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
+                                   "environments", "environmentIDs"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {

@@ -372,7 +372,7 @@ Install the Claude Code extension one time from the Extensions view of any edito
 | --- | --- |
 | Files | The worktree, and the `.git` folder of its project. A main checkout mounts only its own folder. |
 | Claude Code setup | Read-only: `~/.claude/skills` and `~/.claude/plugins`. A copy of `~/.claude/settings.json`, with its `env` values. |
-| Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from the settings and the git host when the container has a git token. |
+| Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from the settings and the environment, and the git host when the container has a git token. |
 | User | The editor and Claude Code run as the user `dev`, with no Linux capabilities. |
 | Root file system | Read-only when this setting is on. |
 | Resources | CPUs and memory from the settings. |
@@ -414,6 +414,7 @@ Open **Code Grail > Settings**.
 - **Firewall**: turn it off only if the container runtime cannot run `iptables`. The editor does not start when the firewall setup fails.
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
 - **More allowed hosts**: for example `registry.npmjs.org`.
+- **Environments**: named network rules for the containers of a project. **Allowed hosts** adds its hosts to **More allowed hosts**. **Full** turns the firewall off. Pick the environment of a project with **Environment** in the **Container** card of **Overview**. **Default** uses the settings as they are.
 - **Forwarded ports**: ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
 - **Theme**: the colors of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**.
 - **Open projects in**: VS Code or the terminal.

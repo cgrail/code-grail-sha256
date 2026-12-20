@@ -18,7 +18,7 @@ extension AppModel {
                                             read: { try? String(contentsOfFile: $0, encoding: .utf8) }),
                 isFree: EditorSupport.isFree, freePort: EditorSupport.freePort)
             sessions[target.path]?.ports = ports
-            let spec = ContainerSpec(target: target, settings: settings, hostPort: port, token: editorToken,
+            let spec = ContainerSpec(target: target, settings: settings.containerSettings(projectPath: target.projectPath), hostPort: port, token: editorToken,
                                      gitIdentity: identity, gitToken: await gitToken(),
                                      hostClaude: try EditorSupport.hostClaude(), proxyPort: Int(EditorProxy.standardPort), ports: ports)
             proxy.setRoute(spec.containerName, port: port)

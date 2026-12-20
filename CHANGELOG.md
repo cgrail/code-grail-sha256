@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- Make environments in the settings: a name and the hosts that a container can reach, or the full network. Pick the environment of a project in the **Container** card. It applies when the container starts again.
 - Type `>home` in **Open Quickly** (⌘G) to go to **Home**.
 - The names at the top of the window always show their shortcuts ⌘1 to ⌘5. The bar no longer changes size when you hold down ⌘.
 - **Changed files** of **Uncommitted changes** has a button that discards all changes. It asks first.

@@ -22,12 +22,8 @@ struct SettingsView: View {
                 Stepper("Memory: \(model.settings.memoryGB) GB", value: $model.settings.memoryGB, in: 1...64)
                 TextField("More allowed hosts", text: Binding(
                     get: { model.settings.extraAllowedHosts.joined(separator: ", ") },
-                    set: { text in
-                        model.settings.extraAllowedHosts = text
-                            .split(separator: ",")
-                            .map { $0.trimmingCharacters(in: .whitespaces) }
-                            .filter { !$0.isEmpty }
-                    }), prompt: Text("registry.npmjs.org, pypi.org"))
+                    set: { model.settings.extraAllowedHosts = ContainerEnvironment.hosts(in: $0) }),
+                          prompt: Text("registry.npmjs.org, pypi.org"))
                 TextField("Forwarded ports", text: Binding(
                     get: { model.settings.forwardedPorts.map(String.init).joined(separator: ", ") },
                     set: { model.settings.forwardedPorts = $0.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) } }
@@ -36,6 +32,37 @@ struct SettingsView: View {
                 Text("Containers")
             } footer: {
                 Text("Changes apply when an editor starts again. Claude Code and the VS Code server hosts are always allowed. The forwarded ports add to forwardPorts in .devcontainer/devcontainer.json.")
+            }
+
+            Section {
+                ForEach($model.settings.environments) { $environment in
+                    VStack(alignment: .leading) {
+                        HStack {
+                            TextField("Name", text: $environment.name, prompt: Text("Python"))
+                            Button("Remove", systemImage: "minus.circle") {
+                                model.settings.environments.removeAll { $0.id == environment.id }
+                            }
+                            .labelStyle(.iconOnly)
+                            .help("Remove the environment. Its projects use Default.")
+                        }
+                        Picker("Network", selection: $environment.network) {
+                            ForEach(ContainerEnvironment.Network.allCases, id: \.self) { Text($0.title).tag($0) }
+                        }
+                        if environment.network == .allowedHosts {
+                            TextField("Allowed hosts", text: Binding(
+                                get: { environment.hosts.joined(separator: ", ") },
+                                set: { environment.hosts = ContainerEnvironment.hosts(in: $0) }),
+                                      prompt: Text("pypi.org, files.pythonhosted.org"))
+                        }
+                    }
+                }
+                Button("Add Environment") {
+                    model.settings.environments.append(ContainerEnvironment(name: "Environment \(model.settings.environments.count + 1)"))
+                }
+            } header: {
+                Text("Environments")
+            } footer: {
+                Text("Pick an environment for a project in the Container card of its folders. Allowed hosts add to the hosts above. Full turns the firewall off. Default uses the settings above.")
             }
 
             Section("Appearance") {
