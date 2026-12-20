@@ -28,8 +28,11 @@ struct CodeGrailApp: App {
                 Button("New Mac Terminal") { model.openTerminal(model.macTerminal) }
                     .keyboardShortcut("t", modifiers: [.command, .shift])
                     .disabled(model.selectedTarget == nil || model.macTerminal == nil)
-                Button("Split Terminal") { model.openTerminal(nil) }
+                Button("Split Terminal Right") { model.splitTerminal(down: false) }
                     .keyboardShortcut("d", modifiers: .command)
+                    .disabled(model.selectedTarget == nil)
+                Button("Split Terminal Down") { model.splitTerminal(down: true) }
+                    .keyboardShortcut("d", modifiers: [.command, .shift])
                     .disabled(model.selectedTarget == nil)
             }
             CommandGroup(after: .toolbar) {

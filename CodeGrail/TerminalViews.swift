@@ -17,17 +17,16 @@ struct TerminalLayer: View {
                     ZStack {
                         ForEach(tabs.tabs) { tab in
                             let isFront = isShown && tab.id == tabs.selectedID
-                            // Equal widths, like a 50/50 split for two shells.
+                            // Equal sizes, like a 50/50 split for two shells.
                             HStack(spacing: 0) {
-                                ForEach(tab.panes) { pane in
-                                    if pane.id != tab.panes.first?.id { Divider() }
+                                ForEach(tab.columns, id: \.[0].id) { column in
+                                    if column[0].id != tab.columns.first?.first?.id { Divider() }
                                     VStack(spacing: 0) {
-                                        if tab.panes.count > 1 {
-                                            PaneHeader(pane: pane) { terminals.close(paneID: pane.id, path: path) }
+                                        ForEach(column) { pane in
+                                            if pane.id != column.first?.id { Divider() }
+                                            paneView(pane, in: tab, isFront: isFront)
                                         }
-                                        KeptAliveView(view: pane.view, takesFocus: isFront && pane.id == tab.panes.last?.id)
                                     }
-                                    .frame(maxWidth: .infinity)
                                 }
                             }
                             .opacity(isFront ? 1 : 0)
@@ -50,6 +49,16 @@ struct TerminalLayer: View {
                 Color.clear.onAppear { terminals.open(model.defaultTerminal, for: target) }
             }
         }
+    }
+
+    private func paneView(_ pane: TerminalPane, in tab: TerminalTabs<TerminalPane>.Tab, isFront: Bool) -> some View {
+        VStack(spacing: 0) {
+            if tab.panes.count > 1 {
+                PaneHeader(pane: pane) { model.terminals.close(paneID: pane.id, path: path) }
+            }
+            KeptAliveView(view: pane.view, takesFocus: isFront && pane.id == tab.panes.last?.id)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

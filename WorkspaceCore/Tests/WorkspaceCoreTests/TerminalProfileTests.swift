@@ -51,6 +51,29 @@ final class TerminalTabsTests: XCTestCase {
         XCTAssertEqual(tabs.tabs.map(\.panes), [["one"], ["two", "three"]])
     }
 
+    func testSplitGoesNextToTheFocusedPaneToTheRightOrDown() {
+        var tabs = TerminalTabs<String>()
+        tabs.add("a")
+        tabs.split(adding: "b")
+
+        tabs.split(adding: "below a", down: true) { $0 == "a" }
+        tabs.split(adding: "right of a", nextTo: { $0 == "a" })
+        tabs.split(adding: "below b", down: true)
+
+        XCTAssertEqual(tabs.selectedTab?.columns, [["a", "below a"], ["right of a"], ["b", "below b"]])
+    }
+
+    func testRemovingTheLastPaneOfAColumnRemovesTheColumn() {
+        var tabs = TerminalTabs<String>()
+        tabs.add("a")
+        tabs.split(adding: "b")
+        tabs.split(adding: "c", down: true)
+
+        _ = tabs.removePanes { $0 == "a" }
+
+        XCTAssertEqual(tabs.selectedTab?.columns, [["b", "c"]])
+    }
+
     func testSplitWithoutATabAddsOne() {
         var tabs = TerminalTabs<String>()
 

@@ -6,6 +6,8 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
     private(set) var surface: ghostty_surface_t?
     /// libghostty closed the surface: the command ended and the user pressed a key.
     var onClose: (() -> Void)?
+    /// `true` gives this terminal the keyboard when it appears in a window, for example after a split.
+    var focusWhenAttached = false
     /// ⌘W in this terminal. If it is `nil`, ⌘W goes to the app menu and closes the window.
     var onCloseRequest: (() -> Void)?
 
@@ -86,6 +88,10 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        if focusWhenAttached, let window {
+            focusWhenAttached = false
+            DispatchQueue.main.async { window.makeFirstResponder(self) }
+        }
         guard let surface else { return }
         ghostty_surface_set_occlusion(surface, window != nil)
         if window != nil { viewDidChangeBackingProperties() }
@@ -150,7 +156,7 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
             return ghostty_surface_key_is_binding(surface, key, &flags)
         }
         // The app keeps quit, hide, minimize, settings and window shortcuts, and the New and Split Terminal commands.
-        guard isBinding, !["q", "h", "m", ",", "w", "t", "T", "d"].contains(event.charactersIgnoringModifiers ?? "") else { return false }
+        guard isBinding, !["q", "h", "m", ",", "w", "t", "T", "d", "D"].contains(event.charactersIgnoringModifiers ?? "") else { return false }
         keyDown(with: event)
         return true
     }

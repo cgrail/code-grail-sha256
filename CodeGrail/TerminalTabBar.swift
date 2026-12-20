@@ -27,18 +27,20 @@ struct TerminalTabBar: View {
                 }
                 .help("Open a new terminal on the Mac: \(mac.title) (⇧⌘T).")
             }
-            Button { terminals.split(for: target, default: model.defaultTerminal) } label: {
-                Image(systemName: "square.split.2x1")
-            }
-            .help("Split the terminal: open one more shell of the same kind next to it (⌘D).")
+            SplitButton(target: target)
             Menu {
                 ForEach(profiles, id: \.self) { profile in
                     Button("New \(profile.title)") { terminals.open(profile, for: target) }
                 }
                 Divider()
-                Menu("Split Terminal") {
+                Menu("Split Right") {
                     ForEach(profiles, id: \.self) { profile in
-                        Button(profile.title) { terminals.split(profile, for: target) }
+                        Button(profile.title) { terminals.split(profile, down: false, for: target, default: profile) }
+                    }
+                }
+                Menu("Split Down") {
+                    ForEach(profiles, id: \.self) { profile in
+                        Button(profile.title) { terminals.split(profile, down: true, for: target, default: profile) }
                     }
                 }
                 Picker("Default Terminal", selection: Binding(
@@ -77,6 +79,42 @@ struct TerminalTabBar: View {
         .background(isSelected ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 6))
         .contentShape(Rectangle())
         .onTapGesture { model.terminals.tabs[target.path]?.selectedID = tab.id }
+    }
+}
+
+/// Splits the terminal to the right. With Shift held down, it splits down and shows the symbol of that split.
+struct SplitButton: View {
+    @Environment(AppModel.self) private var model
+    let target: EditorTarget
+    @State private var isShiftDown = false
+    @State private var monitor: Any?
+
+    var body: some View {
+        Button {
+            model.terminals.split(down: isShiftDown, for: target, default: model.defaultTerminal)
+        } label: {
+            Image(systemName: isShiftDown ? "square.split.1x2" : "square.split.2x1")
+        }
+        .help("Split the terminal to the right (⌘D). Hold Shift to split down (⇧⌘D).")
+        // SwiftUI on macOS 14 cannot see Shift, so the button watches the key while the pointer is on it.
+        .onHover { isInside in
+            if isInside {
+                isShiftDown = NSEvent.modifierFlags.contains(.shift)
+                monitor = monitor ?? NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { event in
+                    isShiftDown = event.modifierFlags.contains(.shift)
+                    return event
+                }
+            } else {
+                stopWatching()
+            }
+        }
+        .onDisappear(perform: stopWatching)
+    }
+
+    private func stopWatching() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        isShiftDown = false
     }
 }
 

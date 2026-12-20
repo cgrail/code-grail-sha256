@@ -50,17 +50,13 @@ final class TerminalStore {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target))
     }
 
-    /// Opens a shell next to the shells of the selected tab, of the same kind as the last one.
-    /// Without a tab, a shell of `defaultProfile`.
-    func split(for target: EditorTarget, default defaultProfile: TerminalProfile) {
-        let current = tabs[target.path]
-        let profile = current?.tabs.first { $0.id == current?.selectedID }?.panes.last?.profile ?? defaultProfile
-        split(profile, for: target)
-    }
-
-    /// Opens a shell of `profile` next to the shells of the selected tab.
-    func split(_ profile: TerminalProfile, for target: EditorTarget) {
-        tabs[target.path, default: TerminalTabs()].split(adding: pane(profile, for: target))
+    /// Opens a shell in the selected tab next to the shell with the keyboard: to the right, or with `down` below it.
+    /// Without `profile`, a shell of the same kind as the shell with the keyboard, else of `defaultProfile`.
+    func split(_ profile: TerminalProfile? = nil, down: Bool, for target: EditorTarget, default defaultProfile: TerminalProfile) {
+        let isFocused: (TerminalPane) -> Bool = { $0.view.window?.firstResponder === $0.view }
+        let selected = tabs[target.path]?.selectedTab
+        let kind = profile ?? (selected?.panes.first(where: isFocused) ?? selected?.panes.last)?.profile ?? defaultProfile
+        tabs[target.path, default: TerminalTabs()].split(adding: pane(kind, for: target), down: down, nextTo: isFocused)
     }
 
     /// Ends the shells of a tab and removes the tab.
@@ -91,6 +87,7 @@ final class TerminalStore {
         let pane = TerminalPane(profile: profile,
                                 view: TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target),
                                                           workingDirectory: target.path))
+        pane.view.focusWhenAttached = true
         let id = pane.id
         pane.view.onClose = { [weak self] in
             _ = self?.tabs[target.path]?.removePanes { $0.id == id }
@@ -115,14 +112,16 @@ extension AppModel {
     }
 
     /// The commands in the File menu: show the terminal of the selected target and open a shell of `profile`.
-    /// Without a profile, split the selected tab.
     func openTerminal(_ profile: TerminalProfile?) {
+        guard let target = selectedTarget, let profile else { return }
+        terminals.pickedViews[target.path] = .terminal
+        terminals.open(profile, for: target)
+    }
+
+    /// **Split Right** and **Split Down** in the File menu.
+    func splitTerminal(down: Bool) {
         guard let target = selectedTarget else { return }
         terminals.pickedViews[target.path] = .terminal
-        if let profile {
-            terminals.open(profile, for: target)
-        } else {
-            terminals.split(for: target, default: defaultTerminal)
-        }
+        terminals.split(down: down, for: target, default: defaultTerminal)
     }
 }
