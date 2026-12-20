@@ -22,6 +22,11 @@ final class WorktreePlannerTests: XCTestCase {
         XCTAssertEqual(plan.gitArguments.last, plan.path)
     }
 
+    func testNewBranchErrorWhenNameExists() {
+        XCTAssertEqual(WorktreePlanner.newBranchError(" test ", existing: ["main", "test"]), .branchExists("test"))
+        XCTAssertNil(WorktreePlanner.newBranchError("feature1", existing: ["main", "test"]))
+    }
+
     func testExistingBranch() throws {
         let plan = try WorktreePlanner.plan(project: project, rootPath: Sample.root, branch: "main",
                                             createBranch: false, baseRef: nil, folderExists: { _ in false })

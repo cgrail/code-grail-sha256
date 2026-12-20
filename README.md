@@ -93,7 +93,7 @@ The window title shows the selected project and, under it, the branch.
 
 Click the `…` button in the row of a project, or right-click the row:
 
-- **New Branch**: creates a branch from **Start from** in a new worktree.
+- **New Branch**: creates a branch from **Start from** in a new worktree. When a local or remote branch already has the name, pick it under **Existing Branch**.
 - **Check Out Branch**: checks out a local or remote branch in a new worktree. The app fetches first, so new remote branches show in the list.
 - **Check Out Pull Request**: fetches a GitHub pull request from `origin` to the branch `pr-<number>` and checks it out in a new worktree. The branch `pr-<number>` has no upstream branch, so **Update Branch** does not work for it. Select the pull request in the list of open pull requests, or enter its number. This item shows only when the project has an open pull request.
 - **Delete Project**: stops the editors of the project and moves the project folder and its worktrees to the Trash.

@@ -4,12 +4,14 @@ public enum WorktreePlanError: Error, Equatable, LocalizedError {
     case emptyBranch
     case invalidBranch(String)
     case folderExists(String)
+    case branchExists(String)
 
     public var errorDescription: String? {
         switch self {
         case .emptyBranch: return "Enter a branch name."
         case .invalidBranch(let name): return "\"\(name)\" is not a valid branch name."
         case .folderExists(let path): return "The folder \(path) already exists."
+        case .branchExists(let name): return "The branch \(name) already exists. Pick it under Existing Branch."
         }
     }
 }
@@ -60,6 +62,12 @@ public enum WorktreePlanner {
             arguments += [path, branch]
         }
         return WorktreePlan(folderName: name, path: path, gitArguments: HostGit.arguments(in: project.path, arguments))
+    }
+
+    /// The error for a new branch whose name a local or remote branch in `existing` already has, else nil.
+    public static func newBranchError(_ rawBranch: String, existing: [String]) -> WorktreePlanError? {
+        let branch = rawBranch.trimmingCharacters(in: .whitespacesAndNewlines)
+        return existing.contains(branch) ? .branchExists(branch) : nil
     }
 
     /// Arguments for `git worktree remove`. Without `force`, git refuses when the worktree has changes.

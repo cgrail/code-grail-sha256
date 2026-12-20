@@ -47,6 +47,9 @@ struct NewWorktreeSheet: View {
     private var projects: [Project] { model.snapshot?.projects ?? [] }
     private var project: Project? { projects.first { $0.path == projectPath } }
     private var pullRequestNumber: Int? { Int(pullRequest.trimmingCharacters(in: .whitespaces)).flatMap { $0 > 0 ? $0 : nil } }
+    private var nameError: WorktreePlanError? {
+        mode == .newBranch ? WorktreePlanner.newBranchError(branch, existing: branches) : nil
+    }
     private var branchForFolder: String {
         mode == .pullRequest ? pullRequestNumber.map(GitSync.pullRequestBranch) ?? "" : branch
     }
@@ -85,7 +88,7 @@ struct NewWorktreeSheet: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            if let message {
+            if let message = nameError?.localizedDescription ?? message {
                 Text(message).foregroundStyle(theme.danger).font(.callout)
             }
         }
@@ -97,7 +100,7 @@ struct NewWorktreeSheet: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Create") { create() }
-                    .disabled(project == nil || branchForFolder.isEmpty || isWorking)
+                    .disabled(project == nil || branchForFolder.isEmpty || nameError != nil || isWorking)
             }
         }
         .onAppear {
