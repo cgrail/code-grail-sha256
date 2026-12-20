@@ -2,23 +2,20 @@ import SwiftUI
 import WorkspaceCore
 
 /// **Open Quickly** (⌘G): type to find a project, a folder or a file of all projects. ↑ and ↓ select, ↩ opens.
+/// It shows the projects and folders at once. Git reads the files when you start to type.
 struct QuickOpenView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
-    @State private var files: [QuickOpenItem] = []
-    @State private var loading = true
+    @State private var results: [QuickOpenItem] = []
+    /// Reads the files of all folders once, at the first key.
+    @State private var files: Task<[QuickOpenItem], Never>?
+    @State private var searching = false
     @State private var selected = 0
     @FocusState private var focused: Bool
 
-    // shortcut: matches all files at each key press; keep the lowercased names if it gets slow with many folders.
-    private var results: [QuickOpenItem] {
-        QuickOpen.matches((model.snapshot.map(QuickOpen.items(of:)) ?? []) + files, query: query)
-    }
-
     var body: some View {
-        let results = results
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -26,8 +23,8 @@ struct QuickOpenView: View {
                     .textFieldStyle(.plain)
                     .font(.title3)
                     .focused($focused)
-                    .onSubmit { open(results) }
-                if loading { ProgressView().controlSize(.small).help("Git reads the files of all folders") }
+                    .onSubmit(openSelected)
+                if searching { ProgressView().controlSize(.small).help("Git reads the files of all folders") }
             }
             .padding(14)
             Divider()
@@ -42,21 +39,44 @@ struct QuickOpenView: View {
                 .onChange(of: selected) { proxy.scrollTo(selected) }
             }
             .overlay {
-                if results.isEmpty, !query.isEmpty, !loading {
+                if results.isEmpty, !query.isEmpty, !searching {
                     Text("Nothing matches.").foregroundStyle(.secondary)
                 }
             }
         }
         .frame(width: 620, height: 420)
         .onAppear { focused = true }
-        .onChange(of: query) { selected = 0 }
-        .onKeyPress(.downArrow) { move(1, in: results) }
-        .onKeyPress(.upArrow) { move(-1, in: results) }
+        .onKeyPress(.downArrow) { move(1) }
+        .onKeyPress(.upArrow) { move(-1) }
         .onExitCommand { dismiss() }
-        .task {
-            files = await model.quickOpenFiles()
-            loading = false
+        // A new key cancels the search of the key before, so an old result never replaces a newer one.
+        .task(id: query) { await search(query) }
+        .onDisappear {
+            files?.cancel()
+            // So that the next ⌘G shows the list again, also when something else closed it.
+            model.showsQuickOpen = false
         }
+    }
+
+    private func search(_ query: String) async {
+        let folders = model.snapshot.map(QuickOpen.items(of:)) ?? []
+        results = QuickOpen.matches(folders, query: query)
+        selected = 0
+        guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
+            searching = false
+            return
+        }
+        searching = true
+        // Waits for a pause in typing before it reads and searches the files.
+        try? await Task.sleep(for: .milliseconds(120))
+        if files == nil { files = Task { await model.quickOpenFiles() } }
+        guard let files, !Task.isCancelled else { return }
+        let all = folders + (await files.value)
+        let found = await Task.detached(priority: .userInitiated) { QuickOpen.matches(all, query: query) }.value
+        guard !Task.isCancelled else { return }
+        results = found
+        selected = 0
+        searching = false
     }
 
     private func row(_ item: QuickOpenItem, selected: Bool) -> some View {
@@ -75,13 +95,13 @@ struct QuickOpenView: View {
         .background(selected ? theme.selection : .clear, in: RoundedRectangle(cornerRadius: 5))
     }
 
-    private func move(_ step: Int, in results: [QuickOpenItem]) -> KeyPress.Result {
+    private func move(_ step: Int) -> KeyPress.Result {
         guard !results.isEmpty else { return .ignored }
         selected = min(max(selected + step, 0), results.count - 1)
         return .handled
     }
 
-    private func open(_ results: [QuickOpenItem]) {
+    private func openSelected() {
         guard results.indices.contains(selected) else { return }
         open(results[selected])
     }

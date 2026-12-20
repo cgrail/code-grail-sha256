@@ -42,8 +42,11 @@ final class WebViewStore {
 final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     let editorURL: URL
 
-    /// Shortcuts that stay with the app: quit, hide, minimize, settings, the Edit menu, ⌘1 to ⌘3 and **Open Quickly**.
-    private static let appKeys: Set<String> = ["q", "h", "m", ",", "c", "v", "x", "a", "z", "1", "2", "3", "g"]
+    /// Shortcuts that stay with the app: quit, hide, minimize, settings and the Edit menu.
+    private static let appKeys: Set<String> = ["q", "h", "m", ",", "c", "v", "x", "a", "z"]
+    /// Shortcuts of the app menu that the page must not see: ⌘1 to ⌘3 and **Open Quickly**.
+    /// WebKit gives the page every key first, and VS Code uses these keys itself.
+    private static let menuKeys: Set<String> = ["1", "2", "3", "g"]
 
     /// - Parameter url: the first address to load: `editorURL`, or an address that also opens a file.
     init(editorURL: URL, loading url: URL) {
@@ -70,6 +73,8 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
               let key = event.charactersIgnoringModifiers?.lowercased() else {
             return super.performKeyEquivalent(with: event)
         }
+        let plain = !flags.contains(.shift) && !flags.contains(.option) && !flags.contains(.control)
+        if plain && Self.menuKeys.contains(key) { return false }
         let isAppKey = Self.appKeys.contains(key) && !flags.contains(.shift) && !flags.contains(.option)
         if isAppKey {
             return super.performKeyEquivalent(with: event)
