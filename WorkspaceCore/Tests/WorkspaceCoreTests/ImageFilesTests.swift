@@ -90,7 +90,8 @@ final class ImageFilesTests: XCTestCase {
         XCTAssertTrue(ImageFiles.installKeys.contains(#""--start-server", "--install-extension""#))
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(ImageFiles.keysExtension.utf8)) as? [String: Any])
         let keys = try XCTUnwrap((json["contributes"] as? [String: Any])?["keybindings"] as? [[String: String]])
-        XCTAssertEqual(keys, [["command": "claude-vscode.editor.openLast", "key": "ctrl+alt+shift+f19"]])
+        XCTAssertEqual(keys, [["command": "claude-vscode.focus", "args": "keyboardOnly", "key": "ctrl+alt+shift+f19"]])
+        XCTAssertEqual(json["version"] as? String, "1.0.1")
         XCTAssertEqual(LocalEditor.keysFiles["install-keys.js"], ImageFiles.installKeys)
         XCTAssertEqual(LocalEditor.nodeOptions(keysFolder: "/a b/keys"), #"--require "/a b/keys/install-keys.js""#)
     }

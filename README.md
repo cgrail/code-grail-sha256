@@ -224,8 +224,8 @@ Type parts of the name. Each word must match, in the name or in the folders of t
 A project shows its page, and a folder shows its last view. A file opens in VS Code of its folder. If VS Code of the folder already runs, in a container or on the Mac, the file opens in it like `code file` in its terminal. Else VS Code loads with the file.
 The list shows the projects and folders at once. When you start to type, git reads the files of all folders: the files of git and the new files that git does not ignore, up to 20,000 for each folder. Each key starts a new search and stops the one before.
 Type `>` first to find an action, like **Show Git**, **Refresh Projects**, **Clone from GitHub…**, **Check Out Branch…** or **Check Out Pull Request…**. The list shows only the actions that the selection can do.
-`>claude` finds **Claude in VS Code…**. It asks for a folder, then shows VS Code of the folder with its last Claude Code tab, or a new one. If VS Code still starts, the tab opens when VS Code is loaded.
-The app sends a key that the extension **Code Grail Keys** gives to **Claude Code: Open**. The VS Code server installs this extension when it starts, in the container and on the Mac.
+`>claude` finds **Claude in VS Code…**. It asks for a folder, then shows VS Code of the folder and puts the keyboard focus in its Claude Code chat, in the side bar or in a tab. Only when the folder has no chat, a new chat opens. If VS Code still starts, the chat gets the focus when VS Code is loaded.
+The app sends a key that the extension **Code Grail Keys** gives to **Claude Code: Focus Input**. The VS Code server installs this extension when it starts, in the container and on the Mac.
 ⌘G stays with the app, also in VS Code and in the terminal.
 
 ## See the overview of a worktree

@@ -42,20 +42,22 @@ extension ImageFiles {
     }
     """#
 
-    /// The key that opens the last Claude Code tab, like **Claude Code: Open** in VS Code. The app sends it.
+    /// The key of **Claude Code: Focus Input**: it puts the keyboard focus in the Claude chat that shows, in the side bar
+    /// or in a tab, and opens a chat only when there is none. The app sends it.
     public static let claudeKey = (vsCode: "ctrl+alt+shift+f19", keyCode: UInt16(0x50))
 
     /// The `package.json` of the extension with the keys of the app. It has no code.
+    /// A change also increases its version: the server does not install a version that it has.
     public static let keysExtension = """
     {
       "name": "keys",
       "publisher": "code-grail",
       "displayName": "Code Grail Keys",
       "description": "The keys that Code Grail sends to VS Code.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "engines": { "vscode": "^1.80.0" },
       "contributes": {
-        "keybindings": [{ "command": "claude-vscode.editor.openLast", "key": "\(claudeKey.vsCode)" }]
+        "keybindings": [{ "command": "claude-vscode.focus", "args": "keyboardOnly", "key": "\(claudeKey.vsCode)" }]
       }
     }
     """

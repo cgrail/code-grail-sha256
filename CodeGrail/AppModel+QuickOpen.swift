@@ -67,7 +67,7 @@ extension AppModel {
         }
     }
 
-    /// Shows VS Code of the folder `path` with its last Claude Code tab.
+    /// Shows VS Code of the folder `path` with the keyboard focus in its Claude Code chat.
     func openClaude(path: String) {
         selectedPath = path
         terminals.pickedViews[path] = .editor

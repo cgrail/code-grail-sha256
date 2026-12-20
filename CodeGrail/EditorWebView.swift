@@ -21,7 +21,7 @@ final class WebViewStore {
         return view
     }
 
-    /// Shows the last Claude Code tab in VS Code of the folder `path`, also when VS Code still starts.
+    /// Puts the keyboard focus in the Claude Code chat of VS Code of the folder `path`, also when VS Code still starts.
     func openClaude(path: String) {
         if let view = views[path] { view.openClaude() } else { pendingClaude.insert(path) }
     }
@@ -102,14 +102,12 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     /// The checks left while the app waits for VS Code to load, and the keys left to send. See `EditorClaude`.
     private var claudeChecks = 0
     private var claudeTries = 0
-    private var claudeKeySent = false
 
-    /// Goes to the last Claude Code tab of VS Code, also when the page still loads.
+    /// Puts the keyboard focus in the Claude Code chat of VS Code, also when the page still loads.
     func openClaude() {
         let isChecking = claudeChecks > 0
         claudeChecks = 300
         claudeTries = EditorClaude.tries
-        claudeKeySent = false
         if !isChecking { checkClaude() }
     }
 
@@ -118,13 +116,12 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
         evaluateJavaScript(EditorClaude.stateScript) { [weak self] result, _ in
             guard let self, claudeChecks > 0 else { return }
             // A hidden web view gets no keys: it waits until it shows.
-            switch EditorClaude.step(state: window == nil ? 0 : result as? Int, sent: claudeKeySent, triesLeft: claudeTries) {
+            switch EditorClaude.step(state: window == nil ? 0 : result as? Int, triesLeft: claudeTries) {
             case .stop:
                 claudeChecks = 0
                 return
             case .send:
                 claudeTries -= 1
-                claudeKeySent = true
                 sendClaudeKey()
             case .wait:
                 break

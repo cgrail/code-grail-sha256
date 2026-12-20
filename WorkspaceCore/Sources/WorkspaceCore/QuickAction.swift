@@ -8,7 +8,7 @@ public enum QuickAction: Hashable, Sendable {
     case newBranch, checkOutBranch, checkOutPullRequest
     case newContainerTerminal, newMacTerminal
     case askClaude
-    /// Asks for a folder, then shows its VS Code with the last Claude Code tab.
+    /// Asks for a folder, then shows its VS Code with the keyboard focus in its Claude Code chat.
     case claudeInEditor
     case checkRequirements
 
