@@ -49,6 +49,7 @@ struct ProjectPage: View {
             }, showAll: {
                 model.terminals.showProjectGit(path: project.path, commit: nil)
             })
+            DiskSpaceCard(project: project)
         }
         .readsHistory(of: project.path, runner: model.runner, into: $commits, message: $historyMessage)
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }

@@ -80,6 +80,8 @@ The page looks like **Overview**. The header shows the folder and the buttons th
 **Pull Requests** on the page lists the 3 newest open pull requests that no worktree has yet. **Load More** shows 10 more.
 **Check Out** fetches a pull request to the branch `pr-<number>` and opens it in a new worktree.
 A pull request has a worktree when a worktree is on its `pr-<number>` branch or on its own branch.
+**Disk Space** on the page shows the space of the folders of the project and of the data of their containers.
+**Delete Container Data…** deletes the container data of the folders whose container does not run. VS Code then loses the open files, the layout and the terminal history of these folders. The files of the project stay.
 The project page starts no container.
 Select the main checkout or a worktree to start VS Code and the terminal in its container.
 The window title shows the selected project and, under it, the branch.
