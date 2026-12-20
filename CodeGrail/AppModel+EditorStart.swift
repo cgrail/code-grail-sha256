@@ -125,12 +125,24 @@ extension AppModel {
 
     /// Turns the container of `target` on or off, and starts its editor again the other way.
     func setUsesContainer(_ uses: Bool, for target: EditorTarget) {
-        guard settings.usesContainer(target.path) != uses else { return }
-        settings.setUsesContainer(uses, path: target.path)
-        Task {
-            await stopEditor(for: target)
-            terminals.closeContainerTerminals(path: target.path)
-            openEditor(for: target)
+        changeContainers(of: [target]) { $0.setUsesContainer(uses, path: target.path) }
+    }
+
+    /// Turns the containers of all folders of `project` on or off.
+    func setUsesContainers(_ uses: Bool, for project: Project) {
+        changeContainers(of: [project.mainCheckout] + project.worktrees) { $0.setUsesContainers(uses, projectPath: project.path) }
+    }
+
+    /// Changes the settings, then starts the editors of `targets` again the other way, when they ran or are selected.
+    private func changeContainers(of targets: [EditorTarget], _ change: (inout AppSettings) -> Void) {
+        let before = targets.map(settings.usesContainer)
+        change(&settings)
+        for (target, used) in zip(targets, before) where settings.usesContainer(target) != used {
+            let reopens = sessions[target.path] != nil || selectedPath == target.path
+            Task {
+                await stopEditor(for: target)
+                if reopens { openEditor(for: target) }
+            }
         }
     }
 }

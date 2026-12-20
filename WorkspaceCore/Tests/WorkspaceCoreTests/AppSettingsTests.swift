@@ -90,18 +90,32 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(Set(keys), ["firewallEnabled", "readOnlyRoot", "cpus", "memoryGB", "extraAllowedHosts",
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
-                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths"])
+                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {
+        let target = Sample.worktree("a", project: "app")
         var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
-        XCTAssertTrue(settings.usesContainer("/ws/a"))
-        settings.setUsesContainer(false, path: "/ws/a")
-        settings.setUsesContainer(false, path: "/ws/a")
-        XCTAssertEqual(settings.pathsWithoutContainer, ["/ws/a"])
-        XCTAssertFalse(settings.usesContainer("/ws/a"))
-        settings.setUsesContainer(true, path: "/ws/a")
-        XCTAssertTrue(settings.usesContainer("/ws/a"))
+        XCTAssertTrue(settings.usesContainer(target))
+        settings.setUsesContainer(false, path: target.path)
+        settings.setUsesContainer(false, path: target.path)
+        XCTAssertEqual(settings.pathsWithoutContainer, [target.path])
+        XCTAssertFalse(settings.usesContainer(target))
+        settings.setUsesContainer(true, path: target.path)
+        XCTAssertTrue(settings.usesContainer(target))
+    }
+
+    func testTheSwitchOfAProjectTurnsOffTheContainersOfAllItsFolders() throws {
+        let project = Sample.project("app", worktrees: [Sample.worktree("a", project: "app")])
+        let other = Sample.worktree("b", project: "other")
+        var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        settings.setUsesContainers(false, projectPath: project.path)
+        XCTAssertFalse(settings.usesContainers(projectPath: project.path))
+        XCTAssertFalse(settings.usesContainer(project.mainCheckout))
+        XCTAssertFalse(settings.usesContainer(project.worktrees[0]))
+        XCTAssertTrue(settings.usesContainer(other))
+        settings.setUsesContainers(true, projectPath: project.path)
+        XCTAssertTrue(settings.usesContainer(project.worktrees[0]))
     }
 
     func testAFolderUpdatesAfterAFetchOnlyWithoutChangedFiles() throws {

@@ -188,8 +188,9 @@ VS Code and the terminal run in the container of the selected project or worktre
 
 ### Run a folder without a container
 
-Turn off **Use a Container** in the **Container** card of **Overview** to run VS Code and the terminal of this folder on the Mac.
-The main checkout and each worktree have their own switch. The editor starts again the other way.
+Turn off **Use Containers** on the page of a project to run VS Code and the terminal of all its folders on the Mac, also of the worktrees that you add later.
+To run only one folder on the Mac, turn off **Use a Container** in the **Container** card of its **Overview**. While the switch of the project is off, the switch of a folder is off too.
+An editor that runs or is selected starts again the other way.
 
 - VS Code runs with `code serve-web` of the VS Code app on the Mac, in the window like before. One server serves all folders without a container.
   The app keeps its data in `~/Library/Application Support/CodeGrail/local-editor`. Its extensions and settings are not the ones of the containers.

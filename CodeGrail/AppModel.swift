@@ -160,7 +160,7 @@ final class AppModel {
 
     func openEditor(for target: EditorTarget) {
         if let session = sessions[target.path], !isFailed(session.state) { return }
-        let local = !settings.usesContainer(target.path)
+        let local = !settings.usesContainer(target)
         let name = local ? LocalEditor.routeName : ContainerSpec.containerName(for: target)
         sessions[target.path] = EditorSession(containerName: name, state: .starting(.services),
                                                     logPath: LogFile.create(name: name))

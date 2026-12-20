@@ -25,6 +25,10 @@ struct ProjectPage: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)
                     FolderLine(path: project.path)
+                    Toggle("Use Containers", isOn: Binding(get: { model.settings.usesContainers(projectPath: project.path) },
+                                                          set: { model.setUsesContainers($0, for: project) }))
+                        .toggleStyle(.switch)
+                        .help("Turn off to run VS Code and the terminal of all folders of the project on the Mac, also of new worktrees. Then the firewall and the sandbox of a container do not protect your Mac.")
                 }
                 Spacer(minLength: 16)
                 HStack {

@@ -81,13 +81,24 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var autoUpdatePaths: [String] = []
     /// The targets that run VS Code and the terminal on the Mac, without a container, by path.
     public var pathsWithoutContainer: [String] = []
+    /// The projects whose folders all run without a container, also the worktrees that come later, by project path.
+    public var projectsWithoutContainer: [String] = []
     /// The paths of the last used targets, the newest first.
     public private(set) var recentTargetPaths: [String] = []
 
-    public func usesContainer(_ path: String) -> Bool { !pathsWithoutContainer.contains(path) }
+    /// `false` when the switch of the folder or the switch of its project is off.
+    public func usesContainer(_ target: EditorTarget) -> Bool {
+        !pathsWithoutContainer.contains(target.path) && usesContainers(projectPath: target.projectPath)
+    }
 
     public mutating func setUsesContainer(_ uses: Bool, path: String) {
         Self.set(!uses, path: path, in: &pathsWithoutContainer)
+    }
+
+    public func usesContainers(projectPath: String) -> Bool { !projectsWithoutContainer.contains(projectPath) }
+
+    public mutating func setUsesContainers(_ uses: Bool, projectPath: String) {
+        Self.set(!uses, path: projectPath, in: &projectsWithoutContainer)
     }
 
     public mutating func setUpdatesAutomatically(_ updates: Bool, path: String) {
@@ -162,6 +173,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case defaultTerminal
         case pathsWithoutContainer
         case autoUpdatePaths
+        case projectsWithoutContainer
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -191,6 +203,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         defaultTerminal = try container.decodeIfPresent(String.self, forKey: .defaultTerminal) ?? fallback.defaultTerminal
         pathsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .pathsWithoutContainer) ?? []
         autoUpdatePaths = try container.decodeIfPresent([String].self, forKey: .autoUpdatePaths) ?? []
+        projectsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .projectsWithoutContainer) ?? []
     }
 }
 

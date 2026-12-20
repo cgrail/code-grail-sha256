@@ -11,7 +11,8 @@ struct ContainerCard: View {
 
     var body: some View {
         let session = model.sessions[target.path]
-        let usesContainer = model.settings.usesContainer(target.path)
+        let usesContainer = model.settings.usesContainer(target)
+        let projectUsesContainers = model.settings.usesContainers(projectPath: target.projectPath)
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: usesContainer ? "shippingbox" : "laptopcomputer").foregroundStyle(.secondary)
@@ -25,7 +26,10 @@ struct ContainerCard: View {
                 Toggle("Use a Container", isOn: Binding(get: { usesContainer },
                                                         set: { model.setUsesContainer($0, for: target) }))
                     .toggleStyle(.switch)
-                    .help(usesContainer
+                    .disabled(!projectUsesContainers)
+                    .help(!projectUsesContainers
+                          ? "The switch of the project runs all its folders without a container. Turn it on in the page of the project."
+                          : usesContainer
                           ? "Turn off to run VS Code and the terminal on the Mac. Then the firewall and the sandbox of the container do not protect your Mac."
                           : "VS Code and the terminal run on the Mac, without the firewall and the sandbox of a container.")
                 Button(session == nil ? "Start" : "Restart", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
