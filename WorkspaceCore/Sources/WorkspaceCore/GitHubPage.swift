@@ -9,7 +9,7 @@ public struct GitHubPage: Sendable {
     }
 
     /// `nil` when `origin` of the worktree in `path` is not on GitHub.
-    /// A worktree without a branch gets the page of the repository.
+    /// A worktree without a branch, or with a branch that is not on `origin` yet, gets the page of the repository.
     public func url(in path: String, branch: String?) async -> URL? {
         guard let remote = try? await runner.run("git", HostGit.arguments(in: path, ["config", "--get", "remote.origin.url"])),
               let repository = HomeFeed.gitHubRepository(remoteURL: remote.output) else { return nil }
@@ -27,6 +27,9 @@ public struct GitHubPage: Sendable {
            url.scheme == "https" {
             return url
         }
+        // GitHub shows an error page for a branch that it does not have. The remote branches come from the last fetch.
+        let remoteBranch = try? await runner.run("git", HostGit.arguments(in: path, ["rev-parse", "--verify", "--quiet", "refs/remotes/origin/" + branch]))
+        guard remoteBranch?.succeeded == true else { return URL(string: base) }
         let path = branch.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? branch
         return URL(string: base + "/tree/" + path)
     }

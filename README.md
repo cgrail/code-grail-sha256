@@ -14,7 +14,7 @@ Each project and each worktree gets its own VS Code, and that VS Code runs in it
 - **Your editor and your agent:** open the project in VS Code with your favorite extensions, for example Claude Code or Codex.
   Or open a terminal in the container: Claude Code is already installed there.
 - **Git and GitHub in one window:** see the changes and the git history of the worktree, and commit them.
-  The GitHub page opens in the window and goes directly to the project, the branch or the pull request that you work on.
+  The GitHub page opens in the window and goes directly to the project, the branch or the pull request that you work on. A branch that is not on GitHub yet opens the project.
 - **Always up to date:** the app fetches all projects when it starts, when it becomes active and every 5 minutes.
   The sidebar shows how many commits each branch is behind or ahead. One click, or a setting, moves the branches forward.
 - **Worktrees in one click:** start a new branch for a feature, or check out a remote branch or a pull request.
@@ -95,7 +95,7 @@ Click the `…` button in the row of a project, or right-click the row:
 
 - **New Branch**: creates a branch from **Start from** in a new worktree.
 - **Check Out Branch**: checks out a local or remote branch in a new worktree. The app fetches first, so new remote branches show in the list.
-- **Check Out Pull Request**: fetches a GitHub pull request from `origin` to the branch `pr-<number>` and checks it out in a new worktree. Select the pull request in the list of open pull requests, or enter its number. This item shows only when the project has an open pull request. This branch has no upstream branch, so **Update Branch** does not work for it.
+- **Check Out Pull Request**: fetches a GitHub pull request from `origin` to the branch `pr-<number>` and checks it out in a new worktree. The branch `pr-<number>` has no upstream branch, so **Update Branch** does not work for it. Select the pull request in the list of open pull requests, or enter its number. This item shows only when the project has an open pull request.
 - **Delete Project**: stops the editors of the project and moves the project folder and its worktrees to the Trash.
 
 The same buttons are on the page of the project.

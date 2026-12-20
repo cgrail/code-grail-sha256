@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **GitHub** of a branch that is not on GitHub yet shows the project, not an error page.
 - **Check Out Pull Request…** lists the open pull requests of the project above the number field. It shows only when the project has an open pull request.
 - **Projects on GitHub** on **Home** shows at once with **Loading…**, so the page does not jump when the list comes.
 - On the page of a project, ⌘2 shows **Git**, because it is the second name at the top of the window. Before, it was ⌘4.

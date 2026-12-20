@@ -23,6 +23,13 @@ final class GitHubPageTests: XCTestCase {
         XCTAssertEqual(url?.absoluteString, "https://github.com/me/project1/tree/fix/login")
     }
 
+    func testABranchThatIsNotOnGitHubOpensTheRepository() async {
+        let runner = runner()
+        runner.on(["git"] + HostGit.arguments(in: path, ["rev-parse"]), status: 1)
+        let url = await GitHubPage(runner: runner).url(in: path, branch: "new-idea")
+        XCTAssertEqual(url?.absoluteString, "https://github.com/me/project1")
+    }
+
     func testTheMainBranchDoesNotLookForPullRequests() async {
         let runner = runner(pullRequest: "https://github.com/fork/project1/pull/9\n")
         let url = await GitHubPage(runner: runner).url(in: path, branch: "main")
