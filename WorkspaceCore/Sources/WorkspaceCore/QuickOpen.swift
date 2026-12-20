@@ -112,17 +112,4 @@ public enum QuickOpen {
         components.percentEncodedQuery = (components.percentEncodedQuery ?? "") + "&payload=" + payload
         return components.url ?? editorURL
     }
-
-    /// Opens `file` in the VS Code page `editorURL` that runs in `container`, without a new load of the page.
-    /// The command line interface of VS Code in the container sends the file to the window, like `code file` in its terminal.
-    /// The newest socket belongs to the window that loaded last: the web view of the app.
-    public static func openInContainer(_ file: String, editorURL: URL, container: String, runner: CommandRunner) async throws {
-        guard let uri = fileURI(editorURL, file: file) else { throw CocoaError(.fileNoSuchFile) }
-        let request: [String: Any] = ["type": "open", "fileURIs": [uri], "forceReuseWindow": true]
-        let json = String(decoding: try JSONSerialization.data(withJSONObject: request), as: UTF8.self)
-        _ = try await runner.runChecked(ContainerManager.tool, ["exec", "--user", "dev", container, "sh", "-c", openScript, "sh", json])
-    }
-
-    static let openScript = #"sock=$(ls -t /tmp/vscode-ipc-*.sock 2>/dev/null | head -n 1); [ -n "$sock" ] || exit 3; "#
-        + #"exec curl -sf --max-time 5 --unix-socket "$sock" -H 'content-type: application/json' --data "$1" http://localhost/"#
 }

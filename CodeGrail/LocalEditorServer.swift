@@ -12,7 +12,11 @@ final class LocalEditorServer {
     var isRunning: Bool { process?.isRunning == true }
 
     /// The token file, the server data and the CLI data, in `~/Library/Application Support/CodeGrail/local-editor`.
-    private static let folder = AppFolders.applicationSupport.appendingPathComponent("local-editor")
+    nonisolated private static let folder = AppFolders.applicationSupport.appendingPathComponent("local-editor")
+    /// The workspace storage of the server: a folder for each window, with the lock of its extension host.
+    nonisolated static var workspaceStoragePath: String {
+        folder.appendingPathComponent("server/data/User/workspaceStorage").path
+    }
 
     /// Starts the server unless it runs, and returns its port.
     func start(token: String, aiFeatures: Bool) throws -> Int {
