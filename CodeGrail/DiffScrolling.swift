@@ -48,6 +48,20 @@ final class ScrollSync: NSObject {
                                                name: NSView.boundsDidChangeNotification, object: scrollView.contentView)
     }
 
+    /// Scrolls by `delta`, positive to the right and down, and stops at the edges. The other columns follow.
+    /// Returns `false` when no scroll view shows.
+    func scroll(by delta: CGSize) -> Bool {
+        guard let scrollView = scrollViews.allObjects.first(where: { $0.window != nil }) else { return false }
+        let clip = scrollView.contentView
+        let down: CGFloat = scrollView.documentView?.isFlipped == false ? -1 : 1
+        var origin = clip.bounds.origin
+        origin.x += delta.width
+        origin.y += delta.height * down
+        clip.scroll(to: clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin)
+        scrollView.reflectScrolledClipView(clip)
+        return true
+    }
+
     @objc private func boundsChanged(_ notification: Notification) {
         guard !isMoving, let source = notification.object as? NSClipView else { return }
         isMoving = true

@@ -29,7 +29,8 @@ struct GitHistoryView: View {
             let wide = width >= 820
             let historyWidth = wide ? min(425, max(240, width * 0.29)) : min(320, width * 0.43)
             let filesWidth = min(280, max(180, width * 0.17))
-            let diff = DiffView(title: selectedFile ?? "", lines: lines, message: diffMessage)
+            let diff = DiffView(title: selectedFile ?? "", lines: lines, message: diffMessage,
+                                leave: activePane == .diff ? { activate(.files) } : nil)
             // The timeline keeps its place in both layouts, so a typed message stays when the window changes size.
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
@@ -134,7 +135,7 @@ struct GitHistoryView: View {
     private var timeline: some View {
         VStack(spacing: 0) {
             CommitForm(path: path, count: workingFiles.count, lines: workingLines, selected: showsChanges,
-                       active: activePane != .files, select: { selectedHash = WorkingChanges.id }) { await reload() }
+                       active: activePane == .history, select: { selectedHash = WorkingChanges.id }) { await reload() }
                 .id(path)
             GitHistoryList(commits: commits, message: message, selectedHash: $selectedHash,
                            revealed: showsChanges ? nil : selectedHash, hasChanges: !workingFiles.isEmpty,
@@ -174,7 +175,11 @@ struct GitHistoryView: View {
                 case .left:
                     activate(.history)
                     return true
-                case .right: return false
+                case .right:
+                    guard lines?.isEmpty == false else { return false }
+                    activate(.diff)
+                    return true
+                case .escape: return false
                 }
             }
             .accessibilityLabel("Changed files")

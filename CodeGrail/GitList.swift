@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// The lists of **Git** that the keyboard moves between with ← and →, like the columns of the Finder.
+/// The panes of **Git** that the keyboard moves between with ← and →, like the columns of the Finder.
+/// From **Changed files**, → goes into the diff, and Esc goes back.
 enum GitPane: Hashable {
     case history
     case files
+    case diff
 }
 
 /// A column of **Git**: rows that the app selects and draws itself.

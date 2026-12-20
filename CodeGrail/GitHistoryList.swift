@@ -77,7 +77,7 @@ struct GitHistoryList: View {
                 guard hasFiles else { return false }
                 activate(.files)
                 return true
-            case .left: return false
+            case .left, .escape: return false
             }
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { listFrame = $0 }

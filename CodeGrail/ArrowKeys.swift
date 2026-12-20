@@ -1,8 +1,9 @@
 import AppKit
 import SwiftUI
 
+/// The arrow keys, and Esc, which leaves a pane that the arrow keys scroll.
 enum ArrowKey {
-    case up, down, left, right
+    case up, down, left, right, escape
 }
 
 /// Gives the arrow keys of the window to `handle`, also while the user holds a key down.
@@ -51,7 +52,7 @@ final class ArrowKeyView: NSView {
         case .downArrow: return .down
         case .leftArrow: return .left
         case .rightArrow: return .right
-        default: return nil
+        default: return event.charactersIgnoringModifiers == "\u{1b}" ? .escape : nil
         }
     }
 }

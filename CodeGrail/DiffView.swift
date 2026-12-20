@@ -8,6 +8,8 @@ struct DiffView: View {
     /// `nil` while the diff loads.
     let lines: [DiffLine]?
     let message: String?
+    /// While set, the arrow keys scroll the diff, and Esc calls it to give the keys back to the list.
+    var leave: (() -> Void)?
     @AppStorage("splitsDiff") private var splits = false
     @AppStorage("wrapsDiff") private var wraps = true
     /// The view that reads the diff also reads this setting, because git leaves out the whitespace changes.
@@ -47,6 +49,19 @@ struct DiffView: View {
             Divider()
             content
         }
+        .onArrowKeys { key in
+            guard let leave else { return false }
+            let step: CGFloat = 40
+            switch key {
+            case .up: return sync.scroll(by: CGSize(width: 0, height: -step))
+            case .down: return sync.scroll(by: CGSize(width: 0, height: step))
+            case .left: return sync.scroll(by: CGSize(width: -step, height: 0))
+            case .right: return sync.scroll(by: CGSize(width: step, height: 0))
+            case .escape:
+                leave()
+                return true
+            }
+        }
     }
 
     @ViewBuilder
@@ -60,7 +75,7 @@ struct DiffView: View {
         } else if let lines {
             GeometryReader { proxy in
                 if wraps {
-                    ScrollView { styled(rows(lines, width: nil)) }
+                    ScrollView { styled(rows(lines, width: nil)).background(VisibleScrollBars(sync: sync)) }
                 } else if splits {
                     let rows = GitDiff.splitRows(lines)
                     let width = textWidth(lines, viewWidth: proxy.size.width)
@@ -73,7 +88,7 @@ struct DiffView: View {
                 } else {
                     ScrollView([.vertical, .horizontal]) {
                         styled(rows(lines, width: textWidth(lines, viewWidth: proxy.size.width)))
-                            .background(VisibleScrollBars())
+                            .background(VisibleScrollBars(sync: sync))
                     }
                 }
             }
