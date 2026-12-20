@@ -64,10 +64,11 @@ final class LocalEditorServer {
         return port
     }
 
-    /// The server ends at once on SIGINT, like the editor in the container.
-    func stop() {
+    /// Ends the CLI and the VS Code server that it started, also when a crash of the app left them.
+    func stop() async {
         process?.interrupt()
         process = nil
         port = nil
+        await LocalEditor.stopAll(folder: Self.folder.path, runner: ProcessRunner())
     }
 }

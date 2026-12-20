@@ -63,6 +63,7 @@ final class AppModel {
         containers = ContainerManager(runner: runner)
         terminals.usesContainer = { [weak self] in self?.settings.usesContainer($0) ?? true }
         Task {
+            await localEditor.stop()
             await refresh()
             warmStart()
         }
@@ -184,7 +185,7 @@ final class AppModel {
         }
         sessions.removeAll()
         idle = IdleTracker()
-        localEditor.stop()
+        await localEditor.stop()
         await containers.stopAll()
     }
 
@@ -211,7 +212,7 @@ final class AppModel {
         webViews.remove(path: path)
         terminals.closeContainerTerminals(path: path)
         if session.containerName == LocalEditor.routeName {
-            stopLocalEditorIfUnused()
+            await stopLocalEditorIfUnused()
         } else {
             proxy.setRoute(session.containerName, port: nil)
             await containers.stop(containerName: session.containerName)

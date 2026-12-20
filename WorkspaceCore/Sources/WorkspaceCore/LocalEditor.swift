@@ -20,6 +20,13 @@ public enum LocalEditor {
          "--server-base-path", "/" + routeName, "--server-data-dir", dataPath]
     }
 
+    /// Ends all processes whose command line has `folder`: the CLI and the VS Code server that it starts.
+    /// A SIGINT to the CLI alone leaves the server running. At the start of the app, this also ends what a crash left.
+    public static func stopAll(folder: String, runner: CommandRunner) async {
+        // pkill gives the status 1 when no process matches.
+        _ = try? await runner.run("pkill", ["-f", NSRegularExpression.escapedPattern(for: folder)])
+    }
+
     /// The machine settings of the server from `old`, the JSON of the file: `aiFeatures` false turns off
     /// the chat and the AI features of VS Code, like `machine-settings.js` in the container.
     /// `nil` when `old` is not plain JSON: the file then stays as it is.

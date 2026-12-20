@@ -117,10 +117,10 @@ extension AppModel {
     }
 
     /// Stops VS Code on the Mac when no folder without a container is open.
-    func stopLocalEditorIfUnused() {
+    func stopLocalEditorIfUnused() async {
         guard !sessions.values.contains(where: { $0.containerName == LocalEditor.routeName }) else { return }
         proxy.setRoute(LocalEditor.routeName, port: nil)
-        localEditor.stop()
+        await localEditor.stop()
     }
 
     /// Turns the container of `target` on or off, and starts its editor again the other way.

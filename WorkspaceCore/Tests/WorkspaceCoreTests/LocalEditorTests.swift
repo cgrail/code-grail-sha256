@@ -9,6 +9,14 @@ final class LocalEditorTests: XCTestCase {
         XCTAssertEqual(LocalEditor.cliPath(appPath: "/Applications/VS.app"), "/Applications/VS.app/Contents/Resources/app/bin/code-tunnel")
     }
 
+    func testStopEndsTheServerWithItsChildren() async {
+        let runner = FakeRunner()
+
+        await LocalEditor.stopAll(folder: "/Users/me/Library/Application Support/CodeGrail/local-editor", runner: runner)
+
+        XCTAssertEqual(runner.calls, [["pkill", "-f", #"\/Users\/me\/Library\/Application Support\/CodeGrail\/local-editor"#]])
+    }
+
     func testMachineSettingsKeepTheOtherSettings() throws {
         let off = try XCTUnwrap(LocalEditor.machineSettings(old: Data(#"{"a":1}"#.utf8), aiFeatures: false))
         let settings = try XCTUnwrap(JSONSerialization.jsonObject(with: off) as? [String: Any])

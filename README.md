@@ -194,6 +194,7 @@ The main checkout and each worktree have their own switch. The editor starts aga
 - VS Code runs with `code serve-web` of the VS Code app on the Mac, in the window like before. One server serves all folders without a container.
   The app keeps its data in `~/Library/Application Support/CodeGrail/local-editor`. Its extensions and settings are not the ones of the containers.
 - VS Code asks if you trust the folder, because no sandbox protects the Mac.
+- When the app quits, or the last folder without a container stops, the app ends VS Code on the Mac with all its processes. When the app starts, it also ends the processes that a crash left.
 - The terminal opens shells on the Mac in place of **fish · Container**.
 - The firewall, the network log, the forwarded ports and the usage graphs need a container. Without one, they do not apply.
 
