@@ -1,12 +1,5 @@
 import Foundation
 
-/// Where the shell of a terminal tab runs.
-public enum TerminalPlace: Sendable {
-    case container, mac
-
-    public var title: String { self == .container ? "Container" : "Mac" }
-}
-
 /// The commands that the terminal of the app runs, as one line for `/bin/sh -c`.
 public enum TerminalCommand {
     /// The shell of the container user `dev`, in the folder of `target`.
@@ -20,6 +13,14 @@ public enum TerminalCommand {
               ContainerSpec.containerName(for: target),
               // The editor token stays with the editor.
               "env", "-u", "WW_TOKEN", "fish", "--login"])
+    }
+
+    /// The shell of `profile`, in the folder of `target`.
+    public static func shell(_ profile: TerminalProfile, for target: EditorTarget) -> String {
+        switch profile {
+        case .container: containerShell(for: target)
+        case .mac(let shell): macShell(shell)
+        }
     }
 
     /// The login shell `shell` of the user on the Mac. The app starts it in the folder of the worktree.

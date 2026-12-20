@@ -2,10 +2,10 @@ import Foundation
 import Observation
 import WorkspaceCore
 
-/// One tab of the terminal view: a shell in the container or on the Mac.
-struct TerminalTab: Identifiable {
+/// One shell of the terminal view, in the container or on the Mac.
+struct TerminalPane: Identifiable {
     let id = UUID().uuidString
-    let place: TerminalPlace
+    let profile: TerminalProfile
     let view: TerminalSurfaceView
 }
 
@@ -18,10 +18,10 @@ final class TerminalStore {
     var pickedViews: [String: WorkView] = [:]
     /// The view that the back button of the network log returns to, by path.
     private var viewsBeforeNetwork: [String: WorkView] = [:]
-    /// The terminal tabs of each target, by path. No entry: the terminal view opens a container tab.
-    private(set) var tabs: [String: [TerminalTab]] = [:]
-    /// The tab that the terminal view shows, by path.
-    var selectedTabs: [String: String] = [:]
+    /// The terminal tabs of each target, by path. No entry: the terminal view opens a tab with the default profile.
+    var tabs: [String: TerminalTabs<TerminalPane>] = [:]
+    /// The shells on the Mac, fish first.
+    let macShells = MacShells.available(loginShell: loginShell)
 
     func shownView(for path: String, default defaultView: WorkView?) -> WorkView {
         pickedViews[path] ?? defaultView ?? .editor
@@ -45,34 +45,45 @@ final class TerminalStore {
         pickedViews[path] = viewsBeforeNetwork.removeValue(forKey: path)
     }
 
-    /// Opens a new tab with a shell in the folder of `target` and shows it.
-    func open(_ place: TerminalPlace, for target: EditorTarget) {
-        let command = switch place {
-        case .container: TerminalCommand.containerShell(for: target)
-        case .mac: TerminalCommand.macShell(Self.loginShell)
-        }
-        let tab = TerminalTab(place: place, view: TerminalSurfaceView(command: command, workingDirectory: target.path))
-        let id = tab.id
-        tab.view.onClose = { [weak self] in self?.close(tabID: id, path: target.path) }
-        tabs[target.path, default: []].append(tab)
-        selectedTabs[target.path] = tab.id
+    /// Opens a new tab with a shell of `profile` in the folder of `target` and shows it.
+    func open(_ profile: TerminalProfile, for target: EditorTarget) {
+        tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target))
     }
 
-    /// Ends the shell of a tab and removes the tab.
+    /// Opens a shell of `profile` next to the shells of the selected tab.
+    func split(_ profile: TerminalProfile, for target: EditorTarget) {
+        tabs[target.path, default: TerminalTabs()].split(adding: pane(profile, for: target))
+    }
+
+    /// Ends the shells of a tab and removes the tab.
     func close(tabID: String, path: String) {
-        guard let list = tabs[path] else { return }
-        selectedTabs[path] = ListSelection.afterRemoving(tabID, from: list.map(\.id), selected: selectedTabs[path])
-        list.first { $0.id == tabID }?.view.close()
-        tabs[path] = list.filter { $0.id != tabID }
+        tabs[path]?.removeTab(tabID).forEach { $0.view.close() }
     }
 
-    /// Ends the terminals of `path`, for example because its container stops.
-    func remove(path: String) {
-        tabs[path]?.forEach { $0.view.close() }
-        tabs[path] = nil
-        selectedTabs[path] = nil
+    /// Ends the container shells of `path`, because its container stops. The shells on the Mac stay open.
+    func closeContainerTerminals(path: String) {
+        tabs[path]?.removePanes { $0.profile.isContainer }.forEach { $0.view.close() }
+        if tabs[path]?.tabs.isEmpty == true { tabs[path] = nil }
     }
 
-    /// The login shell of the user, like Terminal uses it.
-    private static let loginShell = getpwuid(getuid()).flatMap { String(validatingCString: $0.pointee.pw_shell) } ?? "/bin/zsh"
+    private func pane(_ profile: TerminalProfile, for target: EditorTarget) -> TerminalPane {
+        let pane = TerminalPane(profile: profile,
+                                view: TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target),
+                                                          workingDirectory: target.path))
+        let id = pane.id
+        pane.view.onClose = { [weak self] in
+            _ = self?.tabs[target.path]?.removePanes { $0.id == id }
+        }
+        return pane
+    }
+}
+
+/// The login shell of the user, like Terminal uses it.
+private let loginShell = getpwuid(getuid()).flatMap { String(validatingCString: $0.pointee.pw_shell) } ?? "/bin/zsh"
+
+extension AppModel {
+    /// The shell that a new terminal tab runs, from the settings.
+    var defaultTerminal: TerminalProfile {
+        TerminalProfile.saved(settings.defaultTerminal, macShells: terminals.macShells)
+    }
 }

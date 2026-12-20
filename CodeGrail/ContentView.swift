@@ -101,10 +101,14 @@ struct EditorArea: View {
                 KeptAliveView(view: model.webViews.webView(path: editor.path, url: editor.url))
                     .opacity(isSelected && shown == .editor ? 1 : 0)
                     .allowsHitTesting(isSelected && shown == .editor)
-                TerminalLayer(path: editor.path, isShown: isSelected && shown == .terminal)
                 if isSelected && shown == .network {
                     NetworkView(path: editor.path)
                 }
+            }
+            // Shells on the Mac stay open when the container stops.
+            ForEach(Set(runningEditors.map(\.path)).union(model.terminals.tabs.keys).sorted(), id: \.self) { path in
+                let shown = model.terminals.shownView(for: path, default: model.settings.defaultView)
+                TerminalLayer(path: path, isShown: path == model.selectedPath && shown == .terminal)
             }
             overlay
         }

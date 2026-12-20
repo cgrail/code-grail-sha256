@@ -22,7 +22,10 @@ final class TerminalCommandTests: XCTestCase {
         XCTAssertTrue(words.contains("GIT_CONFIG_VALUE_0=/dev/null"))
         XCTAssertTrue(words.contains("TERM=xterm-256color"))
         XCTAssertEqual(Array(words.suffix(2)), ["/opt/homebrew/bin/fish", "-l"])
-        XCTAssertEqual(TerminalPlace.mac.title, "Mac")
+        XCTAssertEqual(TerminalCommand.shell(.mac(shell: "/bin/zsh"), for: Sample.worktree("a", project: "a")),
+                       TerminalCommand.macShell("/bin/zsh"))
+        let target = Sample.worktree("project1-main", project: "project1")
+        XCTAssertEqual(TerminalCommand.shell(.container, for: target), TerminalCommand.containerShell(for: target))
     }
 
     func testQuotesSpacesAndQuotesForTheShell() throws {

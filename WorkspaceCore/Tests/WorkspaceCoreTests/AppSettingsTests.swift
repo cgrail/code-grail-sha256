@@ -58,6 +58,13 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(EditorAssistant.allCases.map(\.title), ["Claude Code", "Copilot"])
     }
 
+    func testDefaultTerminalLoadsAndIsTheContainerInOldFiles() throws {
+        let fish = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"defaultTerminal":"/opt/homebrew/bin/fish"}"#.utf8))
+        XCTAssertEqual(fish.defaultTerminal, "/opt/homebrew/bin/fish")
+        let old = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        XCTAssertEqual(old.defaultTerminal, "container")
+    }
+
     func testBrokenFileGivesDefaults() throws {
         let store = temporaryStore()
         try FileManager.default.createDirectory(at: store.fileURL.deletingLastPathComponent(),
@@ -83,7 +90,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(Set(keys), ["firewallEnabled", "readOnlyRoot", "cpus", "memoryGB", "extraAllowedHosts",
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
-                                   "editorAssistant", "theme"])
+                                   "editorAssistant", "theme", "defaultTerminal"])
     }
 
     func testStandardStoreIsInApplicationSupport() {

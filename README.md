@@ -162,13 +162,16 @@ VS Code and the terminal run in the container of the selected project or worktre
 - The prompt shows the name of the current folder and `@container`, for example `project1-main@container> `.
 - `ls` runs as `ls -1hF`: one entry per line, sizes like `4.0K`, and `/` after folders. `command ls` runs the plain `ls`.
 - The terminal stays open when you switch to VS Code or to another worktree.
-- The terminal has tabs. Click **+** to open one more terminal in the container.
-  Open the menu next to **+** and select **New Mac Terminal** to open your login shell on the Mac, in the folder of the worktree.
-  The tab shows **Container** or **Mac**.
+- The terminal has tabs. Click **+** to open a new tab with the default terminal.
+  The menu next to **+** opens **fish · Container** or a shell on the Mac, like **fish · Mac** or **zsh · Mac**, in the folder of the worktree.
+  If fish is on the Mac, it comes first.
+- **Default Terminal** in the menu of **+**, or **Terminal** in the settings, selects the shell of a new tab. The default is **fish · Container**.
+- Click the split button next to **+** to open one more shell of the same kind next to the current one.
+  **Split Terminal** in the menu of **+** splits with an other shell. A tab with more shells shows `+1`.
 - In a Mac terminal, git ignores the hooks and the file monitor of the project, like the other git commands of the app.
   The container can write the `.git` folder, so its hooks must not run on the Mac.
-- If a shell ends, its tab closes. If no tab is open, click **New Container Terminal** or **New Mac Terminal**.
-- If the container stops, the Mac terminals of the worktree also close.
+- If a shell ends, it closes. A tab closes with its last shell. If no tab is open, click **New Terminal**.
+- If the container stops, its shells close. The shells on the Mac stay open.
 - The first time you select a project, the app asks if it opens projects in VS Code or in the terminal. You can change this in the settings.
 
 ## Open servers of the container on the Mac

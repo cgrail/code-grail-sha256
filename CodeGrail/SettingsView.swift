@@ -51,6 +51,12 @@ struct SettingsView: View {
                     set: { model.settings.defaultView = $0 })) {
                     ForEach(WorkView.openable, id: \.self) { Text($0.title).tag($0) }
                 }
+                Picker("Terminal", selection: Binding(
+                    get: { model.defaultTerminal },
+                    set: { model.settings.defaultTerminal = $0.id })) {
+                    ForEach(TerminalProfile.all(macShells: model.terminals.macShells), id: \.self) { Text($0.title).tag($0) }
+                }
+                .help("The shell that a new terminal tab runs: fish in the container, or a shell on the Mac.")
                 Picker("Assistant in VS Code", selection: $model.settings.editorAssistant) {
                     ForEach(EditorAssistant.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -72,7 +78,7 @@ struct SettingsView: View {
             } header: {
                 Text("Editors")
             } footer: {
-                Text("The assistant applies when an editor starts again. The terminal runs fish in the container. The app stops an editor and its terminal if you did not select them for this time. If you select it again, it starts again.")
+                Text("The assistant applies when an editor starts again. The app stops an editor and its container terminals if you did not select them for this time. If you select it again, it starts again.")
             }
 
             Section {

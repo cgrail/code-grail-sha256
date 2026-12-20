@@ -170,7 +170,7 @@ final class AppModel {
     func stopAllEditors() async {
         for path in sessions.keys {
             webViews.remove(path: path)
-            terminals.remove(path: path)
+            terminals.closeContainerTerminals(path: path)
         }
         sessions.removeAll()
         idle = IdleTracker()
@@ -198,7 +198,7 @@ final class AppModel {
         guard let session = sessions[path] else { return }
         sessions[path] = nil
         webViews.remove(path: path)
-        terminals.remove(path: path)
+        terminals.closeContainerTerminals(path: path)
         proxy.setRoute(session.containerName, port: nil)
         await containers.stop(containerName: session.containerName)
     }

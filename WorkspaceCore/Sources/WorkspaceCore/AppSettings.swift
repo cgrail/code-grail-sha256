@@ -70,6 +70,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var editorAssistant = EditorAssistant.claude
     /// The colors of the app.
     public var theme = AppTheme.ocean
+    /// The `TerminalProfile.id` that a new terminal tab runs.
+    public var defaultTerminal = TerminalProfile.container.id
     /// The paths of the last used targets, the newest first.
     public private(set) var recentTargetPaths: [String] = []
 
@@ -127,6 +129,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case mainSyncDefault
         case editorAssistant
         case theme
+        case defaultTerminal
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -153,6 +156,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         mainSyncDefault = (try? container.decodeIfPresent(MainSyncAction.self, forKey: .mainSyncDefault)) ?? fallback.mainSyncDefault
         editorAssistant = (try? container.decodeIfPresent(EditorAssistant.self, forKey: .editorAssistant)) ?? fallback.editorAssistant
         theme = (try? container.decodeIfPresent(AppTheme.self, forKey: .theme)) ?? fallback.theme
+        defaultTerminal = try container.decodeIfPresent(String.self, forKey: .defaultTerminal) ?? fallback.defaultTerminal
     }
 }
 

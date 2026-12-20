@@ -1,0 +1,55 @@
+import Foundation
+
+/// The shell that a terminal pane runs: fish in the container, or a shell on the Mac.
+public enum TerminalProfile: Hashable, Sendable {
+    case container
+    case mac(shell: String)
+
+    /// The value in `AppSettings.defaultTerminal`: `container` or the path of the shell on the Mac.
+    public var id: String {
+        switch self {
+        case .container: "container"
+        case .mac(let shell): shell
+        }
+    }
+
+    public init(id: String) {
+        self = id == "container" ? .container : .mac(shell: id)
+    }
+
+    /// For example `fish · Container` or `zsh · Mac`.
+    public var title: String {
+        switch self {
+        case .container: "fish · Container"
+        case .mac(let shell): (shell as NSString).lastPathComponent + " · Mac"
+        }
+    }
+
+    public var isContainer: Bool { self == .container }
+
+    /// The container and the shells on the Mac, for the menu of the terminal.
+    public static func all(macShells: [String]) -> [TerminalProfile] {
+        [.container] + macShells.map { .mac(shell: $0) }
+    }
+
+    /// The profile of `id`. If its shell is not on the Mac any more, the container.
+    public static func saved(_ id: String, macShells: [String]) -> TerminalProfile {
+        let profile = TerminalProfile(id: id)
+        return all(macShells: macShells).contains(profile) ? profile : .container
+    }
+}
+
+/// The shells on the Mac that a terminal can run.
+public enum MacShells {
+    static let candidates = ["/opt/homebrew/bin/fish", "/usr/local/bin/fish", "/bin/zsh", "/bin/bash"]
+
+    /// The installed shells: fish first, then the login shell, then the others. One path for each name.
+    public static func available(loginShell: String,
+                                 isInstalled: (String) -> Bool = FileManager.default.isExecutableFile) -> [String] {
+        let fish = candidates.filter { $0.hasSuffix("/fish") }
+        var names: Set<String> = []
+        return (fish + [loginShell] + candidates).filter { path in
+            isInstalled(path) && names.insert((path as NSString).lastPathComponent).inserted
+        }
+    }
+}
