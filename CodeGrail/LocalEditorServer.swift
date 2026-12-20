@@ -41,12 +41,16 @@ final class LocalEditorServer {
             try settings.write(to: settingsFile)
         }
 
+        let keys = Self.folder.appendingPathComponent("keys")
+        try Self.writeKeys(to: keys)
+
         let process = Process()
         process.executableURL = URL(fileURLWithPath: LocalEditor.cliPath(appPath: app.path))
         process.arguments = LocalEditor.serveArguments(port: port, tokenFile: tokenFile.path, dataPath: server.path)
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = HostSearchPath.value
         environment["VSCODE_CLI_DATA_DIR"] = Self.folder.appendingPathComponent("cli").path
+        environment["NODE_OPTIONS"] = LocalEditor.nodeOptions(keysFolder: keys.path)
         process.environment = environment
         process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
         process.standardInput = FileHandle.nullDevice
@@ -66,6 +70,23 @@ final class LocalEditorServer {
         self.process = process
         self.port = port
         return port
+    }
+
+    /// Writes the preload and the extension with the keys of the app, like the image has them.
+    private static func writeKeys(to folder: URL) throws {
+        for (name, content) in LocalEditor.keysFiles {
+            let file = folder.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(content.utf8).write(to: file)
+        }
+        let vsix = folder.appendingPathComponent("code-grail-keys.vsix")
+        try? FileManager.default.removeItem(at: vsix)
+        let zip = Process()
+        zip.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+        zip.arguments = ["-q", "-r", "-X", vsix.lastPathComponent, "extension"]
+        zip.currentDirectoryURL = folder
+        try zip.run()
+        zip.waitUntilExit()
     }
 
     /// Ends the CLI and the VS Code server that it started, also when a crash of the app left them.

@@ -25,4 +25,38 @@ extension ImageFiles {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(file, JSON.stringify(settings, null, 2) + "\n");
     """#
+
+    /// The container is the sandbox, so the editor trusts every folder: no restricted mode.
+    /// `code serve-web` cannot give `--disable-workspace-trust` to the server it starts, so this
+    /// Node preload adds it. Other Node processes get `NODE_OPTIONS` too, and the preload does nothing there.
+    static let disableTrust = #"""
+    if (/\/out\/server-main\.js$/.test(process.argv[1] || "")) process.argv.push("--disable-workspace-trust");
+    """#
+
+    /// A Node preload, in the container and on the Mac: the VS Code server installs `code-grail-keys.vsix`
+    /// from the folder of the preload when it starts. The processes that the server starts do not get the preload.
+    public static let installKeys = #"""
+    if (/\/out\/server-main\.js$/.test(process.argv[1] || "")) {
+      process.argv.push("--start-server", "--install-extension", require("path").join(__dirname, "code-grail-keys.vsix"));
+      delete process.env.NODE_OPTIONS;
+    }
+    """#
+
+    /// The key that opens the last Claude Code tab, like **Claude Code: Open** in VS Code. The app sends it.
+    public static let claudeKey = (vsCode: "ctrl+alt+shift+f19", keyCode: UInt16(0x50))
+
+    /// The `package.json` of the extension with the keys of the app. It has no code.
+    public static let keysExtension = """
+    {
+      "name": "keys",
+      "publisher": "code-grail",
+      "displayName": "Code Grail Keys",
+      "description": "The keys that Code Grail sends to VS Code.",
+      "version": "1.0.0",
+      "engines": { "vscode": "^1.80.0" },
+      "contributes": {
+        "keybindings": [{ "command": "claude-vscode.editor.openLast", "key": "\(claudeKey.vsCode)" }]
+      }
+    }
+    """
 }

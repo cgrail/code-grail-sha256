@@ -20,6 +20,15 @@ public enum LocalEditor {
          "--server-base-path", "/" + routeName, "--server-data-dir", dataPath]
     }
 
+    /// The keys of the app for VS Code, like in the container: the files in the keys folder.
+    /// `zip -q -r -X code-grail-keys.vsix extension` in that folder makes the extension that the preload installs.
+    public static let keysFiles = ["install-keys.js": ImageFiles.installKeys, "extension/package.json": ImageFiles.keysExtension]
+
+    /// `NODE_OPTIONS` of the server: the preload of `keysFolder`. The quotes keep the spaces of the path.
+    public static func nodeOptions(keysFolder: String) -> String {
+        "--require \"\(keysFolder)/install-keys.js\""
+    }
+
     /// Ends all processes whose command line has `folder`: the CLI and the VS Code server that it starts.
     /// A SIGINT to the CLI alone leaves the server running. At the start of the app, this also ends what a crash left.
     public static func stopAll(folder: String, runner: CommandRunner) async {

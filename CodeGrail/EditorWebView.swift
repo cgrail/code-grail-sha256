@@ -9,13 +9,21 @@ final class WebViewStore {
     private var views: [String: EditorWebView] = [:]
     /// Files to open, by target path, for editors that have no web view yet.
     private var pendingFiles: [String: String] = [:]
+    /// Target paths of editors without a web view yet that must show their Claude tab.
+    private var pendingClaude: Set<String> = []
 
     func webView(path: String, url: URL) -> EditorWebView {
         if let view = views[path], view.editorURL == url { return view }
         let file = pendingFiles.removeValue(forKey: path)
         let view = EditorWebView(editorURL: url, loading: file.map { QuickOpen.editorURL(url, opening: $0) } ?? url)
         views[path] = view
+        if pendingClaude.remove(path) != nil { view.openClaude() }
         return view
+    }
+
+    /// Shows the last Claude Code tab in VS Code of the folder `path`, also when VS Code still starts.
+    func openClaude(path: String) {
+        if let view = views[path] { view.openClaude() } else { pendingClaude.insert(path) }
     }
 
     func hasView(path: String) -> Bool { views[path] != nil }
@@ -89,6 +97,54 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     private var isFocused: Bool {
         guard let responder = window?.firstResponder as? NSView else { return false }
         return responder === self || responder.isDescendant(of: self)
+    }
+
+    /// The checks left while the app waits for VS Code to load, and the keys left to send. See `EditorClaude`.
+    private var claudeChecks = 0
+    private var claudeTries = 0
+    private var claudeKeySent = false
+
+    /// Goes to the last Claude Code tab of VS Code, also when the page still loads.
+    func openClaude() {
+        let isChecking = claudeChecks > 0
+        claudeChecks = 300
+        claudeTries = EditorClaude.tries
+        claudeKeySent = false
+        if !isChecking { checkClaude() }
+    }
+
+    private func checkClaude() {
+        claudeChecks -= 1
+        evaluateJavaScript(EditorClaude.stateScript) { [weak self] result, _ in
+            guard let self, claudeChecks > 0 else { return }
+            // A hidden web view gets no keys: it waits until it shows.
+            switch EditorClaude.step(state: window == nil ? 0 : result as? Int, sent: claudeKeySent, triesLeft: claudeTries) {
+            case .stop:
+                claudeChecks = 0
+                return
+            case .send:
+                claudeTries -= 1
+                claudeKeySent = true
+                sendClaudeKey()
+            case .wait:
+                break
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.checkClaude() }
+        }
+    }
+
+    /// Sends `ImageFiles.claudeKey` to the page, like a key press of the user.
+    private func sendClaudeKey() {
+        guard let window else { return }
+        window.makeFirstResponder(self)
+        let key = String(Character(UnicodeScalar(UInt16(NSF19FunctionKey))!))
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            guard let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [.control, .option, .shift],
+                                               timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                               context: nil, characters: key, charactersIgnoringModifiers: key,
+                                               isARepeat: false, keyCode: ImageFiles.claudeKey.keyCode) else { continue }
+            if type == .keyDown { keyDown(with: event) } else { keyUp(with: event) }
+        }
     }
 
     // While the server downloads a new VS Code version, it shows a page that does not load the editor by itself.

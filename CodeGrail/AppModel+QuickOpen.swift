@@ -59,10 +59,19 @@ extension AppModel {
         case .newContainerTerminal: openTerminal(.container)
         case .newMacTerminal: openTerminal(macTerminal)
         case .askClaude: askClaude(problem: nil)
+        // Open Quickly asks for the folder first, and then calls `openClaude(path:)`.
+        case .claudeInEditor: break
         case .checkRequirements:
             showsPrerequisites = true
             Task { await checkPrerequisites() }
         }
+    }
+
+    /// Shows VS Code of the folder `path` with its last Claude Code tab.
+    func openClaude(path: String) {
+        selectedPath = path
+        terminals.pickedViews[path] = .editor
+        webViews.openClaude(path: path)
     }
 
     /// The sheet for a new worktree, for the selected project, else for the first project.

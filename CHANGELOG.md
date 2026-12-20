@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- `>claude` in **Open Quickly** (⌘G) asks for a folder, then shows VS Code of the folder with its last Claude Code tab. The VS Code server installs the extension **Code Grail Keys** for it. The image version is 24, so the app builds the image again.
 - A folder without a container has no button, menu item or action for a new container terminal. **New Container Terminal** (⌘T) is off for it.
 - ⌘4 shows **Git** and ⌘5 **GitHub**, also when VS Code or the terminal has the keyboard focus. They replace ⇧⌘G and ⇧⌘H.
 - Type `>` in **Open Quickly** (⌘G) to find an action: show a view, refresh the projects, clone from GitHub, make a new branch, check out a branch or a pull request, open a terminal, ask Claude or check the requirements.

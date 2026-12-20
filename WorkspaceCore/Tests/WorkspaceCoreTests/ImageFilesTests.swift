@@ -83,6 +83,18 @@ final class ImageFilesTests: XCTestCase {
         XCTAssertTrue(ImageFiles.disableTrust.contains("--disable-workspace-trust"))
     }
 
+    func testEditorServerInstallsTheKeysOfTheApp() throws {
+        XCTAssertTrue(ImageFiles.containerfile.contains("COPY code-grail-keys.json /tmp/keys/extension/package.json"))
+        XCTAssertTrue(ImageFiles.containerfile.contains("zip -q -r -X /usr/local/share/code-grail/code-grail-keys.vsix extension"))
+        XCTAssertTrue(ImageFiles.entrypoint.contains("--require /usr/local/share/code-grail/install-keys.js"))
+        XCTAssertTrue(ImageFiles.installKeys.contains(#""--start-server", "--install-extension""#))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(ImageFiles.keysExtension.utf8)) as? [String: Any])
+        let keys = try XCTUnwrap((json["contributes"] as? [String: Any])?["keybindings"] as? [[String: String]])
+        XCTAssertEqual(keys, [["command": "claude-vscode.editor.openLast", "key": "ctrl+alt+shift+f19"]])
+        XCTAssertEqual(LocalEditor.keysFiles["install-keys.js"], ImageFiles.installKeys)
+        XCTAssertEqual(LocalEditor.nodeOptions(keysFolder: "/a b/keys"), #"--require "/a b/keys/install-keys.js""#)
+    }
+
     func testEditorServesBelowTheBasePathOfTheProxy() {
         XCTAssertTrue(ImageFiles.entrypoint.contains("--server-base-path \"${WW_BASE_PATH:-/}\""))
     }

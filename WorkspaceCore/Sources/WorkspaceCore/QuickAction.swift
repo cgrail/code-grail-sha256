@@ -8,6 +8,8 @@ public enum QuickAction: Hashable, Sendable {
     case newBranch, checkOutBranch, checkOutPullRequest
     case newContainerTerminal, newMacTerminal
     case askClaude
+    /// Asks for a folder, then shows its VS Code with the last Claude Code tab.
+    case claudeInEditor
     case checkRequirements
 
     public var title: String {
@@ -21,6 +23,7 @@ public enum QuickAction: Hashable, Sendable {
         case .newContainerTerminal: return "New Container Terminal"
         case .newMacTerminal: return "New Mac Terminal"
         case .askClaude: return "Ask Claude…"
+        case .claudeInEditor: return "Claude in VS Code…"
         case .checkRequirements: return "Check Requirements…"
         }
     }
@@ -31,7 +34,7 @@ public enum QuickAction: Hashable, Sendable {
         views.map(QuickAction.show)
             + (containerTerminal ? [.newContainerTerminal] : []) + (macTerminal ? [.newMacTerminal] : [])
             + [.refresh, .cloneProject]
-            + (hasProjects ? [.newBranch, .checkOutBranch, .checkOutPullRequest] : [])
+            + (hasProjects ? [.newBranch, .checkOutBranch, .checkOutPullRequest, .claudeInEditor] : [])
             + [.askClaude, .checkRequirements]
     }
 }
