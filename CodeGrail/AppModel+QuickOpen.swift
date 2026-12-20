@@ -50,6 +50,7 @@ extension AppModel {
         guard let action = pendingQuickAction else { return }
         pendingQuickAction = nil
         switch action {
+        case .showHome: selectedPath = AppModel.homeSelection
         case .show(let view): show(view)
         case .refresh: Task { await refresh() }
         case .cloneProject: showsCloneProject = true

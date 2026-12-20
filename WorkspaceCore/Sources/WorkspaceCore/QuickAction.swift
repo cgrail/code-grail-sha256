@@ -2,6 +2,7 @@ import Foundation
 
 /// An action of **Open Quickly**: type `>` to find it, like the command palette of VS Code.
 public enum QuickAction: Hashable, Sendable {
+    case showHome
     case show(WorkView)
     case refresh
     case cloneProject
@@ -12,6 +13,7 @@ public enum QuickAction: Hashable, Sendable {
 
     public var title: String {
         switch self {
+        case .showHome: return "Show Home"
         case .show(let view): return "Show \(view.title)"
         case .refresh: return "Refresh Projects"
         case .cloneProject: return "Clone from GitHub…"
@@ -28,7 +30,7 @@ public enum QuickAction: Hashable, Sendable {
     /// The actions that the selection can do. `views` are the views at the top of the window.
     /// `containerTerminal` and `macTerminal` are `true` when the selection can open that terminal.
     public static func available(views: [WorkView], hasProjects: Bool, containerTerminal: Bool, macTerminal: Bool) -> [QuickAction] {
-        views.map(QuickAction.show)
+        [.showHome] + views.map(QuickAction.show)
             + (containerTerminal ? [.newContainerTerminal] : []) + (macTerminal ? [.newMacTerminal] : [])
             + [.refresh, .cloneProject]
             + (hasProjects ? [.newBranch, .checkOutBranch, .checkOutPullRequest] : [])
