@@ -24,6 +24,14 @@ final class TerminalProfileTests: XCTestCase {
         XCTAssertEqual(TerminalProfile.saved("container", macShells: shells), .container)
     }
 
+    func testMacButtonUsesTheDefaultIfItIsOnTheMacElseTheFirstShell() {
+        let shells = ["/opt/homebrew/bin/fish", "/bin/zsh"]
+
+        XCTAssertEqual(TerminalProfile.mac(default: "/bin/zsh", macShells: shells), .mac(shell: "/bin/zsh"))
+        XCTAssertEqual(TerminalProfile.mac(default: "container", macShells: shells), .mac(shell: "/opt/homebrew/bin/fish"))
+        XCTAssertNil(TerminalProfile.mac(default: "container", macShells: []))
+    }
+
     func testTitlesAndIDs() {
         XCTAssertEqual(TerminalProfile.container.title, "fish · Container")
         XCTAssertEqual(TerminalProfile.mac(shell: "/bin/zsh").title, "zsh · Mac")

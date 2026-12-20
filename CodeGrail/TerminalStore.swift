@@ -68,6 +68,11 @@ final class TerminalStore {
         tabs[path]?.removeTab(tabID).forEach { $0.view.close() }
     }
 
+    /// Ends one shell of a split tab. The tab closes with its last shell.
+    func close(paneID: String, path: String) {
+        tabs[path]?.removePanes { $0.id == paneID }.forEach { $0.view.close() }
+    }
+
     /// Ends the container shells of `path`, because its container stops. The shells on the Mac stay open.
     func closeContainerTerminals(path: String) {
         tabs[path]?.removePanes { $0.profile.isContainer }.forEach { $0.view.close() }

@@ -32,6 +32,12 @@ public enum TerminalProfile: Hashable, Sendable {
         [.container] + macShells.map { .mac(shell: $0) }
     }
 
+    /// The shell on the Mac for the Mac button: the default terminal if it is on the Mac, else the first shell.
+    public static func mac(default id: String, macShells: [String]) -> TerminalProfile? {
+        let saved = saved(id, macShells: macShells)
+        return saved.isContainer ? macShells.first.map { .mac(shell: $0) } : saved
+    }
+
     /// The profile of `id`. If its shell is not on the Mac any more, the container.
     public static func saved(_ id: String, macShells: [String]) -> TerminalProfile {
         let profile = TerminalProfile(id: id)

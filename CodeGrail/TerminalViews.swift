@@ -19,7 +19,12 @@ struct TerminalLayer: View {
                             let isFront = isShown && tab.id == tabs.selectedID
                             HSplitView {
                                 ForEach(tab.panes) { pane in
-                                    KeptAliveView(view: pane.view, takesFocus: isFront && pane.id == tab.panes.last?.id)
+                                    VStack(spacing: 0) {
+                                        if tab.panes.count > 1 {
+                                            PaneHeader(pane: pane) { terminals.close(paneID: pane.id, path: path) }
+                                        }
+                                        KeptAliveView(view: pane.view, takesFocus: isFront && pane.id == tab.panes.last?.id)
+                                    }
                                 }
                             }
                             .opacity(isFront ? 1 : 0)
@@ -42,6 +47,29 @@ struct TerminalLayer: View {
                 Color.clear.onAppear { terminals.open(model.defaultTerminal, for: target) }
             }
         }
+    }
+}
+
+/// The name of one shell in a split tab, with a button that closes it.
+struct PaneHeader: View {
+    let pane: TerminalPane
+    let close: () -> Void
+
+    var body: some View {
+        HStack {
+            Label(pane.profile.title, systemImage: pane.profile.symbol)
+            Spacer()
+            Button(action: close) {
+                Image(systemName: "xmark")
+            }
+            .buttonStyle(.borderless)
+            .help("End this shell and close it.")
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(.bar)
     }
 }
 
