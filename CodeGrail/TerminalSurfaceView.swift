@@ -69,7 +69,24 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
 
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
+        scheduleSurfaceSize()
+    }
+
+    override func viewDidEndLiveResize() {
+        super.viewDidEndLiveResize()
         updateSurfaceSize()
+    }
+
+    /// The next size change for Ghostty, if the size does not change again before.
+    private var pendingSize: DispatchWorkItem?
+
+    /// Gives Ghostty the new size when the size stops to change: at the end of a window resize, or after a short pause.
+    /// Each size makes fish draw its prompt again. Many sizes in a short time leave copies of the prompt.
+    private func scheduleSurfaceSize() {
+        pendingSize?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.updateSurfaceSize() }
+        pendingSize = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + (inLiveResize ? 0.3 : 0.05), execute: work)
     }
 
     override func viewDidChangeBackingProperties() {
@@ -98,6 +115,7 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
     }
 
     private func updateSurfaceSize() {
+        pendingSize?.cancel()
         guard let surface else { return }
         let size = convertToBacking(bounds.size)
         ghostty_surface_set_size(surface, UInt32(max(size.width, 1)), UInt32(max(size.height, 1)))
