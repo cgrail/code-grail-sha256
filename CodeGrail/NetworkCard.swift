@@ -4,6 +4,7 @@ import WorkspaceCore
 
 /// The last 3 network connections of a container, the number of blocked connections, and the forwarded ports.
 struct NetworkCard: View {
+    @Environment(\.theme) private var theme
     /// The connections, the most recent first, or `nil` when the firewall is off.
     let connections: [NetworkConnection]?
     let ports: [PortForward]
@@ -18,7 +19,7 @@ struct NetworkCard: View {
                     Text("Recent connections")
                     Spacer()
                     Text("\(blocked) blocked")
-                        .foregroundStyle(blocked > 0 ? Color.red : Color.secondary)
+                        .foregroundStyle(blocked > 0 ? theme.danger : Color.secondary)
                         .help("Connections that the firewall blocked")
                 }
                 .foregroundStyle(.secondary)
@@ -52,7 +53,7 @@ struct NetworkCard: View {
     private func row(_ connection: NetworkConnection) -> some View {
         HStack(spacing: 8) {
             Image(systemName: connection.isAllowed ? "checkmark.circle" : "xmark.circle")
-                .foregroundStyle(connection.isAllowed ? Color.green : Color.red)
+                .foregroundStyle(connection.isAllowed ? theme.success : theme.danger)
                 .help(connection.isAllowed ? "Allowed" : "Blocked")
             Text(connection.host ?? connection.address).lineLimit(1).help(connection.address)
             Text(":\(String(connection.port))").foregroundStyle(.secondary)

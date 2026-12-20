@@ -3,6 +3,7 @@ import WorkspaceCore
 
 /// Shows which tools the Mac has and installs the missing ones in a terminal.
 struct PrerequisitesSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var installing: Prerequisite?
@@ -49,7 +50,7 @@ struct PrerequisitesSheet: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: prerequisite.isMet ? "checkmark.circle.fill"
                   : prerequisite.isRequired ? "xmark.circle.fill" : "exclamationmark.circle.fill")
-                .foregroundStyle(prerequisite.isMet ? .green : prerequisite.isRequired ? .red : .orange)
+                .foregroundStyle(prerequisite.isMet ? theme.success : prerequisite.isRequired ? theme.danger : theme.warning)
                 .font(.title3)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {

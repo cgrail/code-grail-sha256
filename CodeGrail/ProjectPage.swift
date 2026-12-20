@@ -5,6 +5,7 @@ import WorkspaceCore
 /// The page of a git project: its worktrees, the open pull requests without a worktree, and the history
 /// of the main checkout. It starts no container.
 struct ProjectPage: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let project: Project
     @State private var commits: [Commit] = []
@@ -55,9 +56,9 @@ struct ProjectPage: View {
             ForEach(Array(([project.mainCheckout] + project.worktrees).enumerated()), id: \.element.id) { index, target in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
-                    IconBadge(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: .accentColor)
+                    IconBadge(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: theme.accent)
                     Text(target.name).fontWeight(.medium).lineLimit(1)
-                    Text(target.branch ?? "detached").chip(.accentColor)
+                    Text(target.branch ?? "detached").chip(theme.accent)
                     if let sync = model.branchSyncs[target.path], !sync.label.isEmpty {
                         Text(sync.label).monospacedDigit().chip()
                     }
@@ -79,7 +80,7 @@ struct ProjectPage: View {
             ForEach(Array(pullRequests.enumerated()), id: \.element.id) { index, pullRequest in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
-                    IconBadge(systemImage: "arrow.triangle.pull", color: .green)
+                    IconBadge(systemImage: "arrow.triangle.pull", color: theme.success)
                     VStack(alignment: .leading, spacing: 2) {
                         Button("#\(pullRequest.number) \(pullRequest.title)") { NSWorkspace.shared.open(pullRequest.url) }
                             .buttonStyle(.link)
@@ -98,7 +99,7 @@ struct ProjectPage: View {
                 }
             }
             if let pullRequestMessage {
-                Text(pullRequestMessage).foregroundStyle(.red).textSelection(.enabled)
+                Text(pullRequestMessage).foregroundStyle(theme.danger).textSelection(.enabled)
             }
         }
         .card()

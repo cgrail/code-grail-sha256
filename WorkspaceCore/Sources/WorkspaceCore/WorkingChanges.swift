@@ -25,6 +25,37 @@ public struct WorkingChanges: Sendable {
             .map { ChangedFile(status: "?", path: $0, oldPath: nil) }
     }
 
+    /// The lines that the changes add and remove, against the last commit. All lines of a new file count as added.
+    public func lineCounts(in path: String) async throws -> LineCounts {
+        var counts = Self.parseShortStat(try await git(path, ["diff", "HEAD"] + GitHistory.plainDiffOptions + ["--shortstat"]))
+        counts.added += Self.lineCount(ofNewFiles: try await newFiles(in: path), in: path)
+        return counts
+    }
+
+    /// The largest new file that counts. A larger file is most likely data, not code.
+    static let countLimit = 8_000_000
+
+    /// Counts lines like git: a binary file has none, and a last line without a line break counts.
+    /// Swift reads the files, because one git process for each new file is slow.
+    static func lineCount(ofNewFiles files: [String], in path: String) -> Int {
+        files.reduce(0) { sum, file in
+            let full = (path as NSString).appendingPathComponent(file)
+            // Only regular files: the container can make a link to a file outside the worktree, or a pipe that never ends.
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: full),
+                  attributes[.type] as? FileAttributeType == .typeRegular,
+                  (attributes[.size] as? Int ?? .max) <= countLimit,
+                  let data = FileManager.default.contents(atPath: full), !data.isEmpty,
+                  !data.prefix(8000).contains(0) else { return sum }
+            return sum + data.lazy.filter { $0 == 10 }.count + (data.last == 10 ? 0 : 1)
+        }
+    }
+
+    /// Reads " 2 files changed, 10 insertions(+), 1 deletion(-)". Git leaves out a part that is 0.
+    static func parseShortStat(_ text: String) -> LineCounts {
+        LineCounts(added: text.firstMatch(of: #/(\d+) insertion/#).flatMap { Int($0.1) } ?? 0,
+                   removed: text.firstMatch(of: #/(\d+) deletion/#).flatMap { Int($0.1) } ?? 0)
+    }
+
     /// The diff of `file` against the last commit. A new file shows all its lines as added.
     /// With `ignoresWhitespace`, lines that differ only in spaces count as equal.
     public func diff(of file: ChangedFile, in path: String, ignoresWhitespace: Bool = false) async throws -> [DiffLine] {
@@ -78,4 +109,10 @@ public struct WorkingChanges: Sendable {
     private func git(_ path: String, _ command: [String]) async throws -> String {
         try await runner.runChecked("git", HostGit.arguments(in: path, command)).output
     }
+}
+
+/// The number of lines that changes add and remove.
+public struct LineCounts: Equatable, Sendable {
+    public var added: Int
+    public var removed: Int
 }

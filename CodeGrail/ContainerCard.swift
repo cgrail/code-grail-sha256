@@ -5,6 +5,7 @@ import WorkspaceCore
 /// The container of a worktree in the overview: its status, **Restart**, graphs of its CPU and memory use,
 /// and the data it received and sent today.
 struct ContainerCard: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let target: EditorTarget
 
@@ -42,7 +43,7 @@ struct ContainerCard: View {
                     Spacer()
                     Text(stats?.cpu.formatted(.percent.precision(.fractionLength(0...1))) ?? "Loading…").fontWeight(.medium)
                 }
-                graph(samples.map(\.cpu), maximum: max(samples.map(\.cpu).max() ?? 0, 0.1), color: .blue)
+                graph(samples.map(\.cpu), maximum: max(samples.map(\.cpu).max() ?? 0, 0.1), color: theme.accent)
             }
             .help("CPU use in the last minutes, where 100% is one full CPU")
             Divider()
@@ -57,7 +58,7 @@ struct ContainerCard: View {
                         Text("Loading…")
                     }
                 }
-                graph(samples.map { Double($0.memoryBytes) }, maximum: Double(max(stats?.memoryLimitBytes ?? 1, 1)), color: .purple)
+                graph(samples.map { Double($0.memoryBytes) }, maximum: Double(max(stats?.memoryLimitBytes ?? 1, 1)), color: theme.second)
             }
             .help("Memory use in the last minutes")
         }
@@ -98,10 +99,10 @@ struct ContainerCard: View {
 
     private func status(_ state: EditorState?) -> some View {
         let (text, icon, color): (String, String, Color) = switch state {
-        case .starting(let step): (step.label, "hourglass", .orange)
-        case .running: ("Running", "play.fill", .green)
-        case .failed(let message): ("Failed: " + message, "exclamationmark.triangle.fill", .red)
-        case .missingContainerTool: ("The container tool is missing", "exclamationmark.triangle.fill", .red)
+        case .starting(let step): (step.label, "hourglass", theme.warning)
+        case .running: ("Running", "play.fill", theme.success)
+        case .failed(let message): ("Failed: " + message, "exclamationmark.triangle.fill", theme.danger)
+        case .missingContainerTool: ("The container tool is missing", "exclamationmark.triangle.fill", theme.danger)
         case nil: ("Stopped", "stop.fill", .secondary)
         }
         return Label { Text(text).lineLimit(1).help(text) } icon: { Image(systemName: icon).imageScale(.small) }

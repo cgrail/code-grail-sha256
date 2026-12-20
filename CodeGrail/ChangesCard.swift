@@ -6,12 +6,12 @@ struct ChangesCard: View {
     let files: [ChangedFile]
     let mainStatus: MainStatus?
     /// Opens the changes in **Git**, with their diffs and the commit form.
-    let review: () -> Void
+    let review: (ChangedFile.ID?) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Changed files", systemImage: "doc.on.doc", count: files.count) {
-                Button("Review", action: review).buttonStyle(.link)
+                Button("Review") { review(nil) }.buttonStyle(.link)
             }
             // The changes block the main branch buttons only when the branch is behind.
             if !files.isEmpty, let mainStatus, mainStatus.sync.behind > 0 {
@@ -23,38 +23,16 @@ struct ChangesCard: View {
             }
             ForEach(Array(files.prefix(8).enumerated()), id: \.element.id) { index, file in
                 if index > 0 { Divider() }
-                row(file)
+                Button { review(file.id) } label: {
+                    ChangedFileRow(file: file).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             if files.count > 8 {
                 Text("and \(files.count - 8) more").foregroundStyle(.secondary)
             }
         }
         .card()
-    }
-
-    private func row(_ file: ChangedFile) -> some View {
-        let url = URL(fileURLWithPath: file.path)
-        let folder = url.deletingLastPathComponent().relativePath
-        let color: Color = switch file.status {
-        case "A", "?": .green
-        case "D", "U": .red
-        default: .blue
-        }
-        return HStack(spacing: 12) {
-            Image(systemName: "doc").foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(url.lastPathComponent).fontWeight(.medium).lineLimit(1)
-                Text(folder == "." || folder.isEmpty ? "Project folder" : folder)
-                    .foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
-            }
-            .help(file.oldPath.map { "Renamed from \($0)" } ?? file.path)
-            Spacer()
-            Text(file.statusName)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(color)
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(color.opacity(0.12), in: Capsule())
-        }
     }
 }
 

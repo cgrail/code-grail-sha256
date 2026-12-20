@@ -26,6 +26,7 @@ struct NewWorktreeRequest: Identifiable {
 }
 
 struct NewWorktreeSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
@@ -80,7 +81,7 @@ struct NewWorktreeSheet: View {
                 }
             }
             if let message {
-                Text(message).foregroundStyle(.red).font(.callout)
+                Text(message).foregroundStyle(theme.danger).font(.callout)
             }
         }
         .formStyle(.grouped)

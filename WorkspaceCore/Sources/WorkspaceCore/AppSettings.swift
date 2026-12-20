@@ -68,6 +68,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// Ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
     public var forwardedPorts: [Int] = []
     public var editorAssistant = EditorAssistant.claude
+    /// The colors of the app.
+    public var theme = AppTheme.ocean
     /// The paths of the last used targets, the newest first.
     public private(set) var recentTargetPaths: [String] = []
 
@@ -124,6 +126,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case forwardedPorts
         case mainSyncDefault
         case editorAssistant
+        case theme
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -149,6 +152,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         // An unknown value from a newer version gets the default.
         mainSyncDefault = (try? container.decodeIfPresent(MainSyncAction.self, forKey: .mainSyncDefault)) ?? fallback.mainSyncDefault
         editorAssistant = (try? container.decodeIfPresent(EditorAssistant.self, forKey: .editorAssistant)) ?? fallback.editorAssistant
+        theme = (try? container.decodeIfPresent(AppTheme.self, forKey: .theme)) ?? fallback.theme
     }
 }
 

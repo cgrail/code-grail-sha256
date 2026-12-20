@@ -3,6 +3,7 @@ import WorkspaceCore
 
 /// The hosts that the container of `path` connects to, from the log of its firewall, the most recent first.
 struct NetworkView: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let path: String
     @State private var connections: [NetworkConnection] = []
@@ -26,7 +27,7 @@ struct NetworkView: View {
                         TableColumn("Status") { connection in
                             Label(connection.isAllowed ? "Allowed" : "Blocked",
                                   systemImage: connection.isAllowed ? "checkmark.circle" : "xmark.octagon")
-                                .foregroundStyle(connection.isAllowed ? Color.secondary : Color.red)
+                                .foregroundStyle(connection.isAllowed ? Color.secondary : theme.danger)
                         }
                         .width(100)
                         TableColumn("Time") { connection in

@@ -4,33 +4,36 @@ import WorkspaceCore
 
 /// One commit with its branches and tags.
 struct CommitRow: View {
+    @Environment(\.theme) private var theme
     let commit: Commit
 
+    var subjectLines = 1
+    @Environment(\.backgroundProminence) private var prominence
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 6) {
-                Text(commit.subject).fontWeight(.medium).lineLimit(1)
-                ForEach(commit.refs, id: \.self) { ref in
-                    Text(ref)
-                        .font(.caption)
-                        .padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(.tint.opacity(0.15), in: Capsule())
+        VStack(alignment: .leading, spacing: 4) {
+            Text(commit.subject).font(.body.weight(.medium)).lineLimit(subjectLines)
+            if !commit.refs.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(Array(commit.refs.enumerated()), id: \.offset) { index, ref in
+                        Text(ref).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
+                            .foregroundStyle(prominence == .increased ? AnyShapeStyle(.primary) : index == 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                            .padding(.horizontal, 8).padding(.vertical, 2)
+                            .background((index == 0 ? theme.accent : Color.secondary).opacity(0.12), in: Capsule())
+                    }
                 }
             }
-            HStack(spacing: 6) {
-                Text(commit.author)
-                Text(commit.date, format: .relative(presentation: .named))
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            Text("\(commit.author) · \(commit.date, format: .relative(presentation: .named, unitsStyle: .abbreviated))")
+                .foregroundStyle(.secondary).lineLimit(1)
         }
-        .padding(.vertical, 2)
+        .font(.callout)
         .commitMenu(commit)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 extension View {
-    /// The commit id is a detail, so it shows only on hover and in the context menu.
+    /// Show the short commit ID on hover and copy the full ID from the menu.
     func commitMenu(_ commit: Commit) -> some View {
         help("Commit \(commit.shortHash)")
             .contextMenu {

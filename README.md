@@ -73,6 +73,7 @@ The app gets the pull requests and the GitHub projects with the GitHub CLI. With
 ## Projects and worktrees
 
 Each project in the sidebar has its own row, above its main checkout and its worktrees.
+Type in **Filter** at the top of the sidebar to show only the projects, folders and branches whose name has the text. Press Escape to show all again.
 Select the project row to see its page: the worktrees and the last 5 commits of the main checkout.
 The page looks like **Overview**. The header shows the folder and the buttons that create a worktree. The arrow next to the folder shows it in the Finder. Below it, cards show the worktrees, the pull requests and the history.
 **Show More** shows the last 200 commits.
@@ -100,7 +101,7 @@ The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the s
 
 1. Install the GitHub CLI with `brew install gh`.
 2. Run `gh auth login` in Terminal.
-3. Click **Clone from GitHub** at the bottom of the sidebar.
+3. Click **Add** at the top of the sidebar, then **Clone from GitHub…**.
 4. Select the owner and the repository, then click **Clone**.
 
 The app clones the repository to `<workspace>/<repository name>` and selects it.
@@ -206,9 +207,14 @@ It shows the last 5 commits of the branch on a time line, with their branches an
 Git runs on the Mac, so the history shows also while the editor starts.
 
 Click **Git** at the top of the window, **Show All** above the history, or **View > Show Git** (⇧⌘G), to see the last 200 commits.
-Select a commit to see the files that it changed. Select a file to see its diff.
+**History** shows the commits on a time line. Type in **Filter messages** to show only the commits whose message has the text, or whose commit ID starts with it. Select a commit. When you scroll it out of view, a copy of it stays at the top or bottom of the list. Click the copy to scroll back to it.
+Use the keyboard like in a Finder column view. Click a commit or a file first, then ↑ and ↓ select the commit or file above or below, → moves from **History** to **Changed files**, and ← moves back. ↑ on the newest commit selects **Uncommitted changes**. The list with the keyboard focus shows its selection in color, the other list in gray. Click the short commit ID above the diff to copy the full ID.
+**Uncommitted changes** stays above **History** as you scroll. It shows the number of files you have not committed, and the lines they add and remove. All lines of a new text file count as added.
+Select a file in **Changed files**, to the right of **History**. Hold the pointer over its status icon to see what changed.
+The diff opens in the third column. In a narrow window it appears below both lists.
+You can also click a commit or a changed file in **Overview** to open its diff in **Git**.
 **Unified** shows the old and new lines in one column. **Split** shows the old lines on the left and the new lines on the right.
-The `…` menu next to them has two options:
+The gear menu next to them has two options:
 
 - **Wrap Lines**: long lines wrap. Turn it off to scroll long lines to the side. In **Split**, each side has its own scroll bars, and both sides scroll together.
 - **Show Whitespace Changes**: turn it off to hide lines that changed only in spaces or tabs.
@@ -230,9 +236,10 @@ If `origin` is not on GitHub, the tab shows **No GitHub Page**.
 
 ## Commit changes
 
-If the worktree has changes that are not committed, **Changes** is the first row in **Git**.
-Select it to see the changed and new files and their diffs.
-Type a message and click **Commit** (⌘↩). The app stages all changes and new files, and commits them.
+If the worktree has changes that are not committed, click anywhere on **Uncommitted changes** above **History** in **Git**.
+The form stays when you select a commit, so you keep the message that you typed.
+Select a file to see its diff.
+Type a message and click **Commit 13 Files** (⌘↩). The app stages all changes and new files, and commits them.
 The commit has the same name and email as the commits in the container.
 Git runs on the Mac without the git hooks of the project.
 
@@ -353,6 +360,7 @@ Open **Code Grail > Settings**.
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
 - **More allowed hosts**: for example `registry.npmjs.org`.
 - **Forwarded ports**: ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
+- **Theme**: the colors of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**.
 - **Open projects in**: VS Code or the terminal.
 - **Assistant in VS Code**: **Claude Code** turns off the chat and the AI features that VS Code has built in, like Copilot. The Claude Code extension stays. **Copilot** keeps them. The default is **Claude Code**. The app writes `chat.disableAIFeatures` to the machine settings of the VS Code server, so it wins over your own VS Code settings.
 - **Update branches after each fetch**: moves the branches forward to their upstream branches. Off by default.

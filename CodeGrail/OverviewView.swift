@@ -5,6 +5,7 @@ import WorkspaceCore
 /// The state of one worktree at a glance. The header has the branch, the open buttons and the main branch buttons.
 /// Below it, cards show the git history and the changed files, and then the container and the network.
 struct OverviewView: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     @State private var connections: [NetworkConnection] = []
@@ -20,11 +21,13 @@ struct OverviewView: View {
             header
             Grid(horizontalSpacing: 20, verticalSpacing: 20) {
                 GridRow {
-                    HistoryCard(branch: target.branch, commits: commits, message: historyMessage) {
-                        model.terminals.pickedViews[target.path] = .history
-                    }
-                    ChangesCard(files: files, mainStatus: mainStatus) {
-                        model.terminals.pickedViews[target.path] = .history
+                    HistoryCard(branch: target.branch, commits: commits, message: historyMessage, open: { hash in
+                        model.terminals.showGit(path: target.path, commit: hash)
+                    }, showAll: {
+                        model.terminals.showGit(path: target.path, commit: nil)
+                    })
+                    ChangesCard(files: files, mainStatus: mainStatus) { file in
+                        model.terminals.showGit(path: target.path, commit: WorkingChanges.id, file: file)
                     }
                     .frame(width: 400)
                 }
@@ -67,7 +70,7 @@ struct OverviewView: View {
                     Label(target.branch ?? "detached", systemImage: "arrow.triangle.branch")
                         .foregroundStyle(.tint)
                         .padding(.horizontal, 4)
-                        .chip(.accentColor)
+                        .chip(theme.accent)
                 }
                 FolderLine(path: target.path)
                 if let mainStatus {

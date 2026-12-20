@@ -55,6 +55,7 @@ struct StartingView: View {
 
 /// All steps of a start: done steps get a check mark, the next steps are dim.
 private struct StartStepList: View {
+    @Environment(\.theme) private var theme
     let current: StartStep
 
     var body: some View {
@@ -66,7 +67,7 @@ private struct StartStepList: View {
                             ProgressView().controlSize(.small)
                         } else {
                             Image(systemName: step.rawValue < current.rawValue ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(step.rawValue < current.rawValue ? .green : .secondary)
+                                .foregroundStyle(step.rawValue < current.rawValue ? theme.success : Color.secondary)
                                 .transition(.scale.combined(with: .opacity))
                         }
                     }

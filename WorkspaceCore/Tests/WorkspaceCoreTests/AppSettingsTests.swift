@@ -48,6 +48,16 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(settings.cpus, 2)
     }
 
+    func testThemeLoadsAndAnUnknownThemeGetsTheDefault() throws {
+        let grape = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"theme":"grape"}"#.utf8))
+        XCTAssertEqual(grape.theme, .grape)
+        let unknown = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"theme":"neon"}"#.utf8))
+        XCTAssertEqual(unknown.theme, .ocean)
+        XCTAssertEqual(AppTheme.allCases.map(\.title), ["Ocean", "Grape", "Forest", "Graphite"])
+        XCTAssertEqual(WorkView.allCases.map(\.title), ["Overview", "VS Code", "Terminal", "Network", "Git", "GitHub"])
+        XCTAssertEqual(EditorAssistant.allCases.map(\.title), ["Claude Code", "Copilot"])
+    }
+
     func testBrokenFileGivesDefaults() throws {
         let store = temporaryStore()
         try FileManager.default.createDirectory(at: store.fileURL.deletingLastPathComponent(),
@@ -73,7 +83,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(Set(keys), ["firewallEnabled", "readOnlyRoot", "cpus", "memoryGB", "extraAllowedHosts",
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
-                                   "editorAssistant"])
+                                   "editorAssistant", "theme"])
     }
 
     func testStandardStoreIsInApplicationSupport() {

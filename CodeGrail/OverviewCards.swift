@@ -77,6 +77,7 @@ struct ShowAllButton: View {
 
 /// The large icon at the start of a page header: a white symbol on a blue tile.
 struct PageIcon: View {
+    @Environment(\.theme) private var theme
     let systemImage: String
 
     var body: some View {
@@ -84,7 +85,7 @@ struct PageIcon: View {
             .font(.system(size: 26, weight: .medium))
             .foregroundStyle(.white)
             .frame(width: 56, height: 56)
-            .background(Color.accentColor.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(theme.accent.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -122,10 +123,12 @@ struct IconBadge: View {
 
 /// The last 5 commits of a branch on a time line.
 struct HistoryCard: View {
+    @Environment(\.theme) private var theme
     let branch: String?
     let commits: [Commit]
     let message: String?
     /// Opens all commits in another view. Without it, the card shows more commits in place.
+    var open: ((Commit.ID) -> Void)?
     var showAll: (() -> Void)?
     @State private var showsMore = false
 
@@ -145,11 +148,16 @@ struct HistoryCard: View {
                 ForEach(Array((showsMore ? commits : Array(commits.prefix(5))).enumerated()), id: \.element.id) { index, commit in
                     HStack(alignment: .top, spacing: 14) {
                         Circle()
-                            .strokeBorder(index == 0 ? Color.accentColor : Color.secondary, lineWidth: 2)
+                            .strokeBorder(index == 0 ? theme.accent : Color.secondary, lineWidth: 2)
                             .background(Circle().fill(Color(nsColor: .controlBackgroundColor)))
                             .frame(width: 12, height: 12)
                             .padding(.top, 3)
-                        row(commit)
+                        if let open {
+                            Button { open(commit.id) } label: { CommitRow(commit: commit) }
+                                .buttonStyle(.plain)
+                        } else {
+                            CommitRow(commit: commit)
+                        }
                     }
                 }
             }
@@ -159,26 +167,5 @@ struct HistoryCard: View {
             }
         }
         .card()
-    }
-
-    private func row(_ commit: Commit) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(commit.subject).font(.body.weight(.medium)).lineLimit(1)
-            if !commit.refs.isEmpty {
-                HStack(spacing: 6) {
-                    ForEach(Array(commit.refs.enumerated()), id: \.offset) { index, ref in
-                        Text(ref).font(.caption.monospaced())
-                            .foregroundStyle(index == 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                            .padding(.horizontal, 8).padding(.vertical, 2)
-                            .background((index == 0 ? Color.accentColor : Color.secondary).opacity(0.12), in: Capsule())
-                    }
-                }
-            }
-            (Text(commit.author + " · ") + Text(commit.date, format: .relative(presentation: .named)))
-                .foregroundStyle(.secondary)
-        }
-        .font(.callout)
-        .commitMenu(commit)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -1,0 +1,20 @@
+import Foundation
+
+/// The filter fields of the sidebar and of **History**. An empty filter finds all. Case and accents do not count.
+extension Project {
+    /// All targets when the project name matches, else the targets whose folder or branch matches.
+    public func targets(matching filter: String) -> [EditorTarget] {
+        let all = [mainCheckout] + worktrees
+        let filter = filter.trimmingCharacters(in: .whitespaces)
+        guard !filter.isEmpty, !name.localizedStandardContains(filter) else { return all }
+        return all.filter { $0.name.localizedStandardContains(filter) || ($0.branch?.localizedStandardContains(filter) ?? false) }
+    }
+}
+
+extension Commit {
+    /// The message matches, or the commit ID starts with the filter.
+    public func matches(_ filter: String) -> Bool {
+        let filter = filter.trimmingCharacters(in: .whitespaces)
+        return filter.isEmpty || subject.localizedStandardContains(filter) || hash.hasPrefix(filter.lowercased())
+    }
+}

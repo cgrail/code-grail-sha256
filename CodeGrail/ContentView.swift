@@ -141,10 +141,10 @@ struct EditorArea: View {
             ProjectPage(project: project).id(project.path)
         } else if let target = model.selectedTarget,
                   model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .overview {
-            OverviewView(target: target)
+            OverviewView(target: target).id(target.path)
         } else if let target = model.selectedTarget,
                   model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .history {
-            GitHistoryView(path: target.path)
+            GitHistoryView(path: target.path).id(target.path)
         } else if let target = model.selectedTarget,
                   model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .github {
             GitHubView(target: target).id(target.path)

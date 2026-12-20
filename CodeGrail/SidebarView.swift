@@ -3,10 +3,12 @@ import SwiftUI
 import WorkspaceCore
 
 struct SidebarView: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     @Binding var showsCloneProject: Bool
     @State private var worktreeToRemove: EditorTarget?
     @State private var projectToDelete: Project?
+    @State private var filter = ""
 
     var body: some View {
         @Bindable var model = model
@@ -22,17 +24,19 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-        .safeAreaInset(edge: .bottom) {
-            Button {
-                showsCloneProject = true
-            } label: {
-                Label("Clone from GitHub", systemImage: "arrow.down.circle")
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        .safeAreaInset(edge: .top) {
+            HStack(spacing: 8) {
+                FilterField(text: $filter)
+                    .help("Show only the projects, folders and branches whose name has this text")
+                Menu("Add") {
+                    Button("Clone from GitHub…", systemImage: "arrow.down.circle") { showsCloneProject = true }
+                        .disabled(model.workspaceRootPath == nil)
+                        .help("Clone a GitHub repository into the workspace folder with the GitHub CLI")
+                }
+                .fixedSize()
             }
-            .buttonStyle(.borderless)
-            .padding(8)
-            .disabled(model.workspaceRootPath == nil)
-            .help("Clone a GitHub repository into the workspace folder with the GitHub CLI")
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
         }
         .confirmationDialog("Remove the worktree \(worktreeToRemove?.name ?? "")?",
                             isPresented: Binding(get: { worktreeToRemove != nil },
@@ -74,7 +78,10 @@ struct SidebarView: View {
     }
 
     private func rows(of snapshot: WorkspaceSnapshot?) -> [SidebarItem] {
-        [.home] + (snapshot?.projects ?? []).flatMap { [.project($0), .target($0.mainCheckout)] + $0.worktrees.map(SidebarItem.target) }
+        [.home] + (snapshot?.projects ?? []).flatMap { project in
+            let targets = project.targets(matching: filter)
+            return targets.isEmpty ? [] : [.project(project)] + targets.map(SidebarItem.target)
+        }
     }
 
     /// The project itself: its page shows the history and starts no container.
@@ -153,11 +160,11 @@ struct SidebarView: View {
     private func statusDot(for target: EditorTarget) -> some View {
         switch model.sessions[target.path]?.state {
         case .running:
-            Circle().fill(.green).frame(width: 7, height: 7).help("Editor is running")
+            Circle().fill(theme.success).frame(width: 7, height: 7).help("Editor is running")
         case .starting:
             ProgressView().controlSize(.mini).help("Editor is starting")
         case .failed, .missingContainerTool:
-            Circle().fill(.red).frame(width: 7, height: 7).help("Editor did not start")
+            Circle().fill(theme.danger).frame(width: 7, height: 7).help("Editor did not start")
         case .none:
             EmptyView()
         }

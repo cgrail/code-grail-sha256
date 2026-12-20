@@ -5,6 +5,7 @@ import WorkspaceCore
 /// The start page: the newest branches and pull requests of all projects, the newest GitHub projects that are
 /// not cloned, and the last commits of each project.
 struct HomeView: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     @State private var commits: [String: [Commit]] = [:]
     @State private var changes: [RecentChange] = []
@@ -124,7 +125,7 @@ struct HomeView: View {
                 }
             }
             if let cloneMessage {
-                Text(cloneMessage).foregroundStyle(.red).textSelection(.enabled)
+                Text(cloneMessage).foregroundStyle(theme.danger).textSelection(.enabled)
             }
         }
         .card()
@@ -172,13 +173,13 @@ struct HomeView: View {
         let project = (change.projectPath as NSString).lastPathComponent
         switch change.kind {
         case .branch:
-            IconBadge(systemImage: "arrow.triangle.branch", color: .accentColor)
+            IconBadge(systemImage: "arrow.triangle.branch", color: theme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(change.title).fontWeight(.medium).lineLimit(1)
                 Text(project).foregroundStyle(.secondary)
             }
         case .pullRequest(let number, let url):
-            IconBadge(systemImage: "arrow.triangle.pull", color: .green)
+            IconBadge(systemImage: "arrow.triangle.pull", color: theme.success)
             VStack(alignment: .leading, spacing: 2) {
                 Button("#\(number) \(change.title)") { NSWorkspace.shared.open(url) }
                     .buttonStyle(.link)

@@ -3,6 +3,7 @@ import WorkspaceCore
 
 /// Lists the GitHub repositories of the `gh` sign-in and clones one into the workspace folder.
 struct CloneProjectSheet: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
@@ -53,7 +54,7 @@ struct CloneProjectSheet: View {
                 cloneProgress(startedAt: cloneStartedAt)
             }
             if let message {
-                Text(message).foregroundStyle(.red).font(.callout).textSelection(.enabled)
+                Text(message).foregroundStyle(theme.danger).font(.callout).textSelection(.enabled)
             }
             if gitLFSClonePath != nil {
                 Button("Install Git LFS…") { showsGitLFSInstall = true }

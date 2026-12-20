@@ -21,7 +21,8 @@ struct DiffView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(title).fontWeight(.medium).lineLimit(1).truncationMode(.head)
+                Image(systemName: "doc.text").foregroundStyle(.secondary)
+                Text(title).font(.body.weight(.semibold)).lineLimit(1).truncationMode(.head).help(title)
                 Spacer()
                 Picker("Diff", selection: $splits) {
                     Text("Unified").tag(false)
@@ -35,14 +36,14 @@ struct DiffView: View {
                     Toggle("Wrap Lines", isOn: $wraps)
                     Toggle("Show Whitespace Changes", isOn: $showsWhitespace)
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "gearshape")
                 }
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .help("Options of the diff")
             }
-            .padding(8)
+            .gitPaneHeader()
             Divider()
             content
         }
@@ -112,11 +113,12 @@ extension DiffView {
                     if let hunk = row.left, hunk.kind == .hunk {
                         DiffLineRow(line: hunk, numbers: [nil], textWidth: textWidth)
                     } else {
-                        HStack(spacing: 0) {
+                        HStack(alignment: .top, spacing: 0) {
                             DiffLineRow(line: row.left, numbers: [row.left?.oldNumber], textWidth: textWidth)
                             Divider()
                             DiffLineRow(line: row.right, numbers: [row.right?.newNumber], textWidth: textWidth)
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             } else {
@@ -141,6 +143,7 @@ extension DiffView {
 
 /// One line of a diff with its line numbers. An empty `line` fills the space next to a lone change in the split diff.
 private struct DiffLineRow: View {
+    @Environment(\.theme) private var theme
     let line: DiffLine?
     let numbers: [Int?]
     /// The width of the text when lines do not wrap, else `nil`.
@@ -165,8 +168,14 @@ private struct DiffLineRow: View {
                 .frame(width: textWidth, alignment: .leading)
                 .frame(maxWidth: textWidth == nil ? .infinity : nil, alignment: .leading)
         }
-        .padding(.vertical, 1)
-        .background(background)
+        .padding(.vertical, 2)
+        .frame(maxHeight: textWidth == nil ? .infinity : nil, alignment: .top)
+        .background(alignment: .leading) {
+            if line?.kind == .added || line?.kind == .removed {
+                Rectangle().fill(background).frame(width: Self.gutter(numbers.count) - 14)
+            }
+        }
+        .background { Rectangle().fill(background) }
     }
 
     private var marker: String {
@@ -179,9 +188,9 @@ private struct DiffLineRow: View {
 
     private var background: Color {
         switch line?.kind {
-        case .added: return .green.opacity(0.15)
-        case .removed: return .red.opacity(0.15)
-        case .hunk: return .blue.opacity(0.08)
+        case .added: return theme.added.opacity(0.13)
+        case .removed: return theme.removed.opacity(0.12)
+        case .hunk: return theme.accent.opacity(0.08)
         case nil: return .secondary.opacity(0.06)
         case .context: return .clear
         }

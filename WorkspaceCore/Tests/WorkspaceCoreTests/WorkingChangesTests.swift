@@ -22,6 +22,39 @@ final class WorkingChangesTests: XCTestCase {
         XCTAssertEqual(runner.calls[1].suffix(3), ["--others", "--exclude-standard", "-z"])
     }
 
+    func testCountsAddedAndRemovedLines() async throws {
+        let runner = FakeRunner()
+        runner.on(git("diff"), output: " 2 files changed, 10 insertions(+), 1 deletion(-)\n")
+
+        let counts = try await WorkingChanges(runner: runner).lineCounts(in: "/ws/p")
+
+        XCTAssertEqual(counts, LineCounts(added: 10, removed: 1))
+        XCTAssertEqual(runner.calls[0].last, "--shortstat")
+        XCTAssertEqual(WorkingChanges.parseShortStat(" 1 file changed, 3 deletions(-)\n"), LineCounts(added: 0, removed: 3))
+        XCTAssertEqual(WorkingChanges.parseShortStat(""), LineCounts(added: 0, removed: 0))
+    }
+
+    func testCountsTheLinesOfNewTextFilesOnly() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).path
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let write = { (name: String, text: String) in
+            FileManager.default.createFile(atPath: folder + "/" + name, contents: Data(text.utf8))
+        }
+        write("a.txt", "one\ntwo\n")
+        write("b.txt", "one\ntwo")
+        write("empty.txt", "")
+        write("binary", "a\0b\n")
+        try FileManager.default.createSymbolicLink(atPath: folder + "/link", withDestinationPath: folder + "/a.txt")
+        let runner = FakeRunner()
+        runner.on(["git"] + HostGit.arguments(in: folder, ["diff"]), output: " 1 file changed, 1 insertion(+)\n")
+        runner.on(["git"] + HostGit.arguments(in: folder, ["ls-files"]),
+                  output: ["a.txt", "b.txt", "empty.txt", "binary", "link", "gone.txt", ""].joined(separator: "\0"))
+
+        let counts = try await WorkingChanges(runner: runner).lineCounts(in: folder)
+
+        XCTAssertEqual(counts, LineCounts(added: 5, removed: 0))
+    }
+
     func testDiffOfANewFileComparesWithNothing() async throws {
         let runner = FakeRunner()
         runner.on(git("diff"), status: 1, output: "@@ -0,0 +1 @@\n+hello\n")

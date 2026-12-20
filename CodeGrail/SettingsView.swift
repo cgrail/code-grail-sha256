@@ -38,6 +38,13 @@ struct SettingsView: View {
                 Text("Changes apply when an editor starts again. Claude Code and the VS Code server hosts are always allowed. The forwarded ports add to forwardPorts in .devcontainer/devcontainer.json.")
             }
 
+            Section("Appearance") {
+                Picker("Theme", selection: $model.settings.theme) {
+                    ForEach(AppTheme.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .help("The color of buttons, links and selected items")
+            }
+
             Section {
                 Picker("Open projects in", selection: Binding(
                     get: { model.settings.defaultView ?? .editor },

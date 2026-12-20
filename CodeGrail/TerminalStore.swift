@@ -19,6 +19,14 @@ final class TerminalStore {
         pickedViews[path] ?? defaultView ?? .editor
     }
 
+    /// Consumed once by Git when a row in Overview opens it.
+    var gitSelection: [String: (commit: String, file: String?)] = [:]
+
+    func showGit(path: String, commit: String?, file: String? = nil) {
+        gitSelection[path] = commit.map { ($0, file) }
+        pickedViews[path] = .history
+    }
+
     func showNetwork(path: String, default defaultView: WorkView?) {
         let current = shownView(for: path, default: defaultView)
         if current != .network { viewsBeforeNetwork[path] = current }
