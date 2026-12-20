@@ -2,7 +2,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// **Open Quickly** (⌘G): type to find a project, a folder or a file of all projects. ↑ and ↓ select, ↩ opens.
-/// It shows the projects and folders at once. Git reads the files when you start to type.
+/// It shows the projects and folders at once. Git reads the files when you start to type. After `>`, it finds actions.
 struct QuickOpenView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -19,7 +19,7 @@ struct QuickOpenView: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Project, folder or file", text: $query)
+                TextField("Project, folder or file. Type > for actions.", text: $query)
                     .textFieldStyle(.plain)
                     .font(.title3)
                     .focused($focused)
@@ -59,6 +59,12 @@ struct QuickOpenView: View {
     }
 
     private func search(_ query: String) async {
+        if let actionQuery = QuickOpen.actionQuery(query) {
+            results = QuickOpen.matches(QuickOpen.items(of: model.quickActions), query: actionQuery)
+            selected = 0
+            searching = false
+            return
+        }
         let folders = model.snapshot.map(QuickOpen.items(of:)) ?? []
         results = QuickOpen.matches(folders, query: query)
         selected = 0
@@ -81,7 +87,7 @@ struct QuickOpenView: View {
 
     private func row(_ item: QuickOpenItem, selected: Bool) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: item.kind == .project ? "book.closed" : item.kind == .folder ? "arrow.triangle.branch" : "doc")
+            Image(systemName: icon(item.kind))
                 .foregroundStyle(selected ? theme.onSelection : .secondary)
                 .frame(width: 18)
             Text(item.title).fontWeight(.medium).lineLimit(1)
@@ -93,6 +99,15 @@ struct QuickOpenView: View {
         .padding(.horizontal, 6)
         .foregroundStyle(selected ? theme.onSelection : .primary)
         .background(selected ? theme.selection : .clear, in: RoundedRectangle(cornerRadius: 5))
+    }
+
+    private func icon(_ kind: QuickOpenItem.Kind) -> String {
+        switch kind {
+        case .project: return "book.closed"
+        case .folder: return "arrow.triangle.branch"
+        case .file: return "doc"
+        case .action: return "chevron.right"
+        }
     }
 
     private func move(_ step: Int) -> KeyPress.Result {
@@ -107,7 +122,9 @@ struct QuickOpenView: View {
     }
 
     private func open(_ item: QuickOpenItem) {
+        // The sheet runs the action when it closes.
+        model.pendingQuickAction = item.action
         dismiss()
-        model.quickOpen(item)
+        if item.action == nil { model.quickOpen(item) }
     }
 }

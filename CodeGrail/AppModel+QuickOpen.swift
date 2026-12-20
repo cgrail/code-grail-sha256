@@ -36,4 +36,37 @@ extension AppModel {
             }
         }
     }
+
+    /// The actions that **Open Quickly** shows after `>`.
+    var quickActions: [QuickAction] {
+        QuickAction.available(views: WorkView.tabs(isProject: selectedTarget == nil).filter(canShow),
+                              hasProjects: !(snapshot?.projects.isEmpty ?? true),
+                              hasTarget: selectedTarget != nil, hasMacTerminal: macTerminal != nil)
+    }
+
+    /// Runs the action that **Open Quickly** picked. Its sheet is closed, so the action can open a sheet.
+    func runPendingQuickAction() {
+        guard let action = pendingQuickAction else { return }
+        pendingQuickAction = nil
+        switch action {
+        case .show(let view): show(view)
+        case .refresh: Task { await refresh() }
+        case .cloneProject: showsCloneProject = true
+        case .newBranch: requestNewWorktree(.newBranch)
+        case .checkOutBranch: requestNewWorktree(.existingBranch)
+        case .checkOutPullRequest: requestNewWorktree(.pullRequest)
+        case .newContainerTerminal: openTerminal(.container)
+        case .newMacTerminal: openTerminal(macTerminal)
+        case .askClaude: askClaude(problem: nil)
+        case .checkRequirements:
+            showsPrerequisites = true
+            Task { await checkPrerequisites() }
+        }
+    }
+
+    /// The sheet for a new worktree, for the selected project, else for the first project.
+    private func requestNewWorktree(_ mode: NewWorktreeMode) {
+        let path = selectedProject?.path ?? selectedTarget?.projectPath ?? snapshot?.projects.first?.path
+        if let path { newWorktreeRequest = NewWorktreeRequest(projectPath: path, mode: mode) }
+    }
 }

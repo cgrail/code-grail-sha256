@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- Type `>` in **Open Quickly** (⌘G) to find an action: show a view, refresh the projects, clone from GitHub, make a new branch, check out a branch or a pull request, open a terminal, ask Claude or check the requirements.
 - **Open Quickly** (⌘G) finds projects, folders and files of all projects. It shows at once, and reads the files when you type. A file opens in VS Code of its folder, without a new load when VS Code of the folder already runs. ⌘G, ⌘1, ⌘2 and ⌘3 now go to the app also when VS Code or the terminal has the keyboard focus.
 - ⌘1 shows **Overview**, ⌘2 **VS Code** and ⌘3 the **Terminal**. While ⌘ is held down, the names at the top of the window show these shortcuts.
 - **Overview** of a folder without a container shows a warning that VS Code and the terminal can read and change all your files, and no **Network** card.

@@ -8,16 +8,15 @@ struct ContentView: View {
     private var windowTitle: (title: String, subtitle: String) {
         model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Code Grail", "")
     }
-    @State private var showsCloneProject = false
     @State private var commandKeyDown = false
 
     var body: some View {
         @Bindable var model = model
         NavigationSplitView {
-            SidebarView(showsCloneProject: $showsCloneProject)
+            SidebarView(showsCloneProject: $model.showsCloneProject)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 400)
         } detail: {
-            EditorArea(showsCloneProject: $showsCloneProject)
+            EditorArea(showsCloneProject: $model.showsCloneProject)
         }
         .watchesCommandKey($commandKeyDown)
         .toolbar {
@@ -65,10 +64,10 @@ struct ContentView: View {
         .sheet(item: $model.newWorktreeRequest) { request in
             NewWorktreeSheet(projectPath: request.projectPath, mode: request.mode)
         }
-        .sheet(isPresented: $showsCloneProject) {
+        .sheet(isPresented: $model.showsCloneProject) {
             CloneProjectSheet()
         }
-        .sheet(isPresented: $model.showsQuickOpen) { QuickOpenView() }
+        .sheet(isPresented: $model.showsQuickOpen, onDismiss: { model.runPendingQuickAction() }) { QuickOpenView() }
         .sheet(isPresented: $model.showsPrerequisites) {
             PrerequisitesSheet()
         }

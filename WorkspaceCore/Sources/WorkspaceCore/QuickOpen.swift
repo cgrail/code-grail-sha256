@@ -1,9 +1,9 @@
 import Foundation
 
-/// One line of **Open Quickly**: a project, a folder, or a file of a folder.
+/// One line of **Open Quickly**: a project, a folder, a file of a folder, or an action.
 public struct QuickOpenItem: Hashable, Identifiable, Sendable {
     public enum Kind: Int, Hashable, Sendable {
-        case project, folder, file
+        case project, folder, file, action
     }
 
     public let kind: Kind
@@ -15,8 +15,9 @@ public struct QuickOpenItem: Hashable, Identifiable, Sendable {
     public let selection: String
     /// The path of a file in its folder, for example `Sources/App.swift`.
     public let file: String?
+    public var action: QuickAction?
 
-    public var id: String { selection + "\u{0}" + (file ?? "") }
+    public var id: String { selection + "\u{0}" + (file ?? "") + "\u{0}" + title }
 }
 
 /// Finds projects, folders and files of all projects, like the command palette of VS Code.
