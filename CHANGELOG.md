@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The page of a project has a **Branches** card with all local branches. A branch without a folder can be reset to the main branch or deleted.
 - **New Branch…** tells you when a branch with the name already exists and turns off **Create**. Before, git failed with an error.
 - **GitHub** of a branch that is not on GitHub yet shows the project, not an error page.
 - **Check Out Pull Request…** lists the open pull requests of the project above the number field. It shows only when the project has an open pull request.

@@ -80,6 +80,7 @@ Type in **Filter** at the top of the sidebar to show only the projects, folders 
 Select the project row to see its page: the worktrees and the last 5 commits of the main checkout.
 The page looks like **Overview**. The header shows the folder and the buttons that create a worktree. The arrow next to the folder shows it in the Finder. Below it, cards show the worktrees, the pull requests and the history.
 **Show All** in the history card, a click on a commit, **Git** at the top of the window or ⌘2 show **Git** of the main checkout. **Git** is the same view as for a worktree. Click **Overview** at the top of the window to return to the page.
+**Branches** on the page lists the local branches of the project, the newest commit first. A branch that a folder has checked out has **Open**. **Actions** of the other branches has **Reset to main…**, which moves the branch to the branch of the main checkout, and **Delete…**. Both ask first, because the commits that only this branch has get lost.
 **Pull Requests** on the page lists the 3 newest open pull requests that no worktree has yet. **Load More** shows 10 more.
 **Check Out** fetches a pull request to the branch `pr-<number>` and opens it in a new worktree.
 A pull request has a worktree when a worktree is on its `pr-<number>` branch or on its own branch.
@@ -100,7 +101,7 @@ Click the `…` button in the row of a project, or right-click the row:
 
 The same buttons are on the page of the project.
 
-To remove a worktree, right-click it and select **Remove Worktree…**. Git removes the folder and the branch stays. If the worktree has changed files, the dialog shows their number, and **Remove Worktree and Changes** deletes them too.
+To remove a worktree, right-click it and select **Remove Worktree…**. Git removes the folder and the branch stays. Delete the branch in **Branches** on the page of the project. If the worktree has changed files, the dialog shows their number, and **Remove Worktree and Changes** deletes them too.
 
 ## Clone projects from GitHub
 

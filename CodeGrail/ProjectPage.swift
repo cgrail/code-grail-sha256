@@ -44,6 +44,7 @@ struct ProjectPage: View {
             .padding(.horizontal, 4)
             .padding(.bottom, 8)
             worktreesCard
+            BranchesCard(project: project)
             if !pullRequests.isEmpty {
                 pullRequestCard
             }
