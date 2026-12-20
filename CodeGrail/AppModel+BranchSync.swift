@@ -45,4 +45,21 @@ extension AppModel {
         }
         branchSyncs[target.path] = await gitSync.status(of: target)
     }
+
+    /// Counts the changed files of each target every 10 seconds, because the container can change files at any time.
+    func watchChangedFiles() {
+        Task { [weak self] in
+            while true {
+                await self?.countChangedFiles()
+                try? await Task.sleep(for: .seconds(10))
+            }
+        }
+    }
+
+    private func countChangedFiles() async {
+        let changes = WorkingChanges(runner: runner)
+        for target in (snapshot?.projects ?? []).flatMap({ [$0.mainCheckout] + $0.worktrees }) {
+            changedFileCounts[target.path] = (try? await changes.files(in: target.path))?.count
+        }
+    }
 }

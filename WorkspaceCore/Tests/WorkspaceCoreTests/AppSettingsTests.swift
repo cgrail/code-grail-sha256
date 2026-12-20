@@ -104,6 +104,12 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertTrue(settings.usesContainer("/ws/a"))
     }
 
+    func testGitShowsTheNumberOfChangedFiles() {
+        XCTAssertEqual(WorkView.history.title(changedFiles: 3), "Git (3)")
+        XCTAssertEqual(WorkView.history.title(changedFiles: 0), "Git")
+        XCTAssertEqual(WorkView.editor.title(changedFiles: 3), "VS Code")
+    }
+
     func testStandardStoreIsInApplicationSupport() {
         XCTAssertTrue(SettingsStore.standard().fileURL.path.hasSuffix("CodeGrail/settings.json"))
     }

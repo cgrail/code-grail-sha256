@@ -13,6 +13,8 @@ final class AppModel {
     var sessions: [String: EditorSession] = [:]
     /// Commits ahead of and behind the upstream branch, by target path, from the last fetch.
     var branchSyncs: [String: BranchSync] = [:]
+    /// The number of changed files that are not committed, by target path. `watchChangedFiles` fills it.
+    var changedFileCounts: [String: Int] = [:]
     var selectedPath: String? {
         didSet {
             idle.markUsed(oldValue, at: .now)
@@ -66,6 +68,7 @@ final class AppModel {
         }
         Task { await checkPrerequisites(showsWhenMissing: true) }
         watchUsage()
+        watchChangedFiles()
         Task { [weak self] in
             while true {
                 try? await Task.sleep(for: .seconds(60))

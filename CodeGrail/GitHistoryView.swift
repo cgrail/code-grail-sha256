@@ -217,6 +217,8 @@ struct GitHistoryView: View {
     private func readChanges() async {
         let changes = WorkingChanges(runner: model.runner)
         workingFiles = (try? await changes.files(in: path)) ?? []
+        // So that the number at the top of the window changes with a commit at once.
+        model.changedFileCounts[path] = workingFiles.count
         workingLines = try? await changes.lineCounts(in: path)
     }
 }

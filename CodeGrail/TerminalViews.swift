@@ -88,7 +88,9 @@ struct WorkViewPicker: View {
         Picker("View", selection: Binding(
             get: { model.terminals.shownView(for: path, default: model.settings.defaultView) },
             set: { model.terminals.pickedViews[path] = $0 })) {
-            ForEach([.overview] + WorkView.openable + [.history, .github], id: \.self) { Text($0.title).tag($0) }
+            ForEach([.overview] + WorkView.openable + [.history, .github], id: \.self) {
+                Text($0.title(changedFiles: model.changedFileCounts[path] ?? 0)).tag($0)
+            }
         }
         .pickerStyle(.segmented)
         .labelsHidden()

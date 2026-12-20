@@ -22,6 +22,11 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         case .github: return "GitHub"
         }
     }
+
+    /// The title at the top of the window. **Git** shows the number of changed files that are not committed, like "Git (3)".
+    public func title(changedFiles: Int) -> String {
+        self == .history && changedFiles > 0 ? "\(title) (\(changedFiles))" : title
+    }
 }
 
 /// The AI assistant in VS Code.

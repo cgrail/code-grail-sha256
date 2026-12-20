@@ -32,10 +32,12 @@ struct ContentView: View {
             ToolbarItem(placement: .principal) {
                 if let path = model.selectedTarget?.path {
                     WorkViewPicker(path: path)
-                } else if let selection = model.selectedPath, model.selectedProject != nil {
+                } else if let selection = model.selectedPath, let project = model.selectedProject {
                     Picker("View", selection: Binding(get: { model.shownView ?? .overview },
                                                       set: { model.terminals.pickedViews[selection] = $0 })) {
-                        ForEach([WorkView.overview, .history], id: \.self) { Text($0.title).tag($0) }
+                        ForEach([WorkView.overview, .history], id: \.self) {
+                            Text($0.title(changedFiles: model.changedFileCounts[project.path] ?? 0)).tag($0)
+                        }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
