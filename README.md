@@ -291,6 +291,7 @@ If the worktree has changes that are not committed, click anywhere on **Uncommit
 The form stays when you select a commit, so you keep the message that you typed.
 Select a file to see its diff.
 Type a message and click **Commit 13 Files** (⌘↩). The app stages all changes and new files, and commits them.
+To take back all changes, click the arrow at the top of **Changed files**. **Discard All Changes…** asks first, then puts all files back to the last commit and deletes the new files that git does not know. The files that git ignores stay.
 Right-click a file in **Changed files** to take back its changes. **Discard Changes…** asks first, then puts the file back to the last commit. A new file that git does not know is deleted and does not go to the Trash. For a new file, **Add to .gitignore** adds a line for the file to `.gitignore` in the worktree, and **Add All Files Named …** adds a line for the files with its name in all folders.
 If the new files include common files that most projects do not commit, like `.DS_Store`, `node_modules/`, `target/` or `dist/`, a bar above **Changed files** shows a button for each. A click adds the line to `.gitignore`.
 For a long message, click the arrows next to **Write with Claude**. A large window shows the same message. **Done** (⌘↩) closes it.

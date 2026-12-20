@@ -19,6 +19,14 @@ final class DiscardChangesTests: XCTestCase {
         ])
     }
 
+    func testDiscardAllResetsAndCleansTheWorktree() async throws {
+        let runner = FakeRunner()
+
+        try await WorkingChanges(runner: runner).discardAll(in: "/ws/p")
+
+        XCTAssertEqual(runner.calls, [git("reset", "--hard", "HEAD"), git("clean", "--force", "-d")])
+    }
+
     func testIgnoreLineEscapesPatterns() {
         XCTAssertEqual(WorkingChanges.ignoreLine(for: "dir/.DS_Store", allWithName: true), ".DS_Store")
         XCTAssertEqual(WorkingChanges.ignoreLine(for: "dir/a*.log", allWithName: false), "/dir/a\\*.log")

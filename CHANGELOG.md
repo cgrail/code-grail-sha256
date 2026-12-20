@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Changed files** of **Uncommitted changes** has a button that discards all changes. It asks first.
 - The VS Code server in the container starts again without an extra extension. The image version is 26, so the app builds the image again.
 - A folder without a container has no button, menu item or action for a new container terminal. **New Container Terminal** (⌘T) is off for it.
 - ⌘4 shows **Git** and ⌘5 **GitHub**, also when VS Code or the terminal has the keyboard focus. They replace ⇧⌘G and ⇧⌘H.

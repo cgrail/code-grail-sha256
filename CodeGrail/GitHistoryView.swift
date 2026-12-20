@@ -148,6 +148,10 @@ struct GitHistoryView: View {
                 Text("\(shownFiles.count)").font(.callout.weight(.medium))
                     .padding(.horizontal, 7).padding(.vertical, 1)
                     .background(.secondary.opacity(0.13), in: Capsule())
+                if showsChanges && !workingFiles.isEmpty {
+                    Spacer()
+                    DiscardAllButton(files: workingFiles, path: path) { await readChanges() }
+                }
             }
             .gitPaneHeader()
             Divider()

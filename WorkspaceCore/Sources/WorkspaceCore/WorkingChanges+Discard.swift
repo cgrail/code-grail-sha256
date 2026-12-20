@@ -23,6 +23,13 @@ extension WorkingChanges {
         }
     }
 
+    /// Puts all files of the worktree `path` back to the last commit, and deletes the new files and folders
+    /// that git does not know. The files that git ignores stay.
+    public func discardAll(in path: String) async throws {
+        _ = try await git(path, ["reset", "--hard", "HEAD"])
+        _ = try await git(path, ["clean", "--force", "-d"])
+    }
+
     /// The `.gitignore` line for `file`: only this file, or with `allWithName` the files with its name in all folders.
     public static func ignoreLine(for file: String, allWithName: Bool) -> String {
         let pattern = allWithName ? (file as NSString).lastPathComponent : file
