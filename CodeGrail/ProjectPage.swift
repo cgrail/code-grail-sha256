@@ -32,7 +32,7 @@ struct ProjectPage: View {
                 }
                 Spacer(minLength: 16)
                 HStack {
-                    ForEach(NewWorktreeMode.allCases) { mode in
+                    ForEach(model.newWorktreeModes(projectPath: project.path)) { mode in
                         Button(mode.menuTitle) {
                             model.newWorktreeRequest = NewWorktreeRequest(projectPath: project.path, mode: mode)
                         }

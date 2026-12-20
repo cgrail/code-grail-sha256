@@ -12,6 +12,7 @@ extension AppModel {
         for project in snapshot.projects {
             // Offline or without access the fetch fails. The counts then come from the last fetch.
             try? await gitSync.fetch(projectPath: project.path)
+            await loadPullRequests(of: project.path)
             for target in [project.mainCheckout] + project.worktrees {
                 var sync = await gitSync.status(of: target)
                 let changedFiles = settings.autoUpdatePaths.contains(target.path)
@@ -25,6 +26,16 @@ extension AppModel {
                 branchSyncs[target.path] = sync
             }
         }
+    }
+
+    /// Reads the open pull requests of the project. Without GitHub, the list is empty.
+    func loadPullRequests(of projectPath: String) async {
+        openPullRequests[projectPath] = await HomeFeed(runner: runner).openPullRequests(of: projectPath, limit: 50)
+    }
+
+    /// The ways to make a worktree for the project. **Pull Request** needs an open pull request.
+    func newWorktreeModes(projectPath: String) -> [NewWorktreeMode] {
+        NewWorktreeMode.allCases.filter { $0 != .pullRequest || !(openPullRequests[projectPath] ?? []).isEmpty }
     }
 
     /// Fetches, then moves the branch of `target` forward to its upstream branch.

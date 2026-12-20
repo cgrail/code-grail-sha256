@@ -125,7 +125,7 @@ struct SidebarView: View {
 
     @ViewBuilder
     private func projectMenu(_ project: Project) -> some View {
-        ForEach(NewWorktreeMode.allCases) { mode in
+        ForEach(model.newWorktreeModes(projectPath: project.path)) { mode in
             Button(mode.menuTitle) { model.newWorktreeRequest = NewWorktreeRequest(projectPath: project.path, mode: mode) }
         }
         Divider()

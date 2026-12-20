@@ -59,7 +59,7 @@ struct NewWorktreeSheet: View {
                 }
             }
             Picker("Check Out", selection: $mode) {
-                ForEach(NewWorktreeMode.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(model.newWorktreeModes(projectPath: projectPath)) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
             switch mode {
@@ -72,6 +72,11 @@ struct NewWorktreeSheet: View {
                     ForEach(branches, id: \.self) { Text($0).tag($0) }
                 }
             case .pullRequest:
+                Picker("Pull request", selection: Binding(get: { pullRequestNumber },
+                                                          set: { pullRequest = $0.map(String.init) ?? "" })) {
+                    Text("Select a pull request").tag(Int?.none)
+                    ForEach(model.openPullRequests[projectPath] ?? []) { Text("#\($0.number) \($0.title)").tag(Optional($0.number)) }
+                }
                 TextField("Pull request number", text: $pullRequest, prompt: Text("12"))
             }
             if let project, !branchForFolder.isEmpty {
@@ -98,7 +103,12 @@ struct NewWorktreeSheet: View {
         .onAppear {
             if project == nil, let first = projects.first { projectPath = first.path }
         }
-        .task(id: projectPath) { await loadBranches() }
+        .task(id: projectPath) {
+            await model.loadPullRequests(of: projectPath)
+            // A project without open pull requests has no Pull Request mode.
+            if !model.newWorktreeModes(projectPath: projectPath).contains(mode) { mode = .newBranch }
+            await loadBranches()
+        }
         .onChange(of: mode) { branch = "" }
     }
 

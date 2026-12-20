@@ -41,6 +41,7 @@ extension AppModel {
     var quickActions: [QuickAction] {
         QuickAction.available(views: WorkView.tabs(isProject: selectedTarget == nil).filter(canShow),
                               hasProjects: !(snapshot?.projects.isEmpty ?? true),
+                              hasPullRequests: !(newWorktreeProjectPath.flatMap { openPullRequests[$0] } ?? []).isEmpty,
                               containerTerminal: selectedTarget.map(settings.usesContainer) ?? false,
                               macTerminal: selectedTarget != nil && macTerminal != nil)
     }
@@ -66,9 +67,12 @@ extension AppModel {
         }
     }
 
-    /// The sheet for a new worktree, for the selected project, else for the first project.
+    /// The project of a new worktree: the selected project, else the first project.
+    private var newWorktreeProjectPath: String? {
+        selectedProject?.path ?? selectedTarget?.projectPath ?? snapshot?.projects.first?.path
+    }
+
     private func requestNewWorktree(_ mode: NewWorktreeMode) {
-        let path = selectedProject?.path ?? selectedTarget?.projectPath ?? snapshot?.projects.first?.path
-        if let path { newWorktreeRequest = NewWorktreeRequest(projectPath: path, mode: mode) }
+        if let path = newWorktreeProjectPath { newWorktreeRequest = NewWorktreeRequest(projectPath: path, mode: mode) }
     }
 }

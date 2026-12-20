@@ -13,6 +13,8 @@ final class AppModel {
     var sessions: [String: EditorSession] = [:]
     /// Commits ahead of and behind the upstream branch, by target path, from the last fetch.
     var branchSyncs: [String: BranchSync] = [:]
+    /// The open pull requests of each project on GitHub, by project path, from the last fetch.
+    var openPullRequests: [String: [PullRequest]] = [:]
     /// The number of changed files that are not committed, by target path. `watchChangedFiles` fills it.
     var changedFileCounts: [String: Int] = [:]
     var selectedPath: String? {

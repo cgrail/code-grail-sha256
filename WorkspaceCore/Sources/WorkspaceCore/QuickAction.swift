@@ -29,11 +29,13 @@ public enum QuickAction: Hashable, Sendable {
 
     /// The actions that the selection can do. `views` are the views at the top of the window.
     /// `containerTerminal` and `macTerminal` are `true` when the selection can open that terminal.
-    public static func available(views: [WorkView], hasProjects: Bool, containerTerminal: Bool, macTerminal: Bool) -> [QuickAction] {
+    /// `hasPullRequests` is `true` when the project of the selection has open pull requests.
+    public static func available(views: [WorkView], hasProjects: Bool, hasPullRequests: Bool = false,
+                                 containerTerminal: Bool, macTerminal: Bool) -> [QuickAction] {
         [.showHome] + views.map(QuickAction.show)
             + (containerTerminal ? [.newContainerTerminal] : []) + (macTerminal ? [.newMacTerminal] : [])
             + [.refresh, .cloneProject]
-            + (hasProjects ? [.newBranch, .checkOutBranch, .checkOutPullRequest] : [])
+            + (hasProjects ? [.newBranch, .checkOutBranch] : []) + (hasProjects && hasPullRequests ? [.checkOutPullRequest] : [])
             + [.askClaude, .checkRequirements]
     }
 }
