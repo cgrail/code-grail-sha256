@@ -152,10 +152,11 @@ final class AppSettingsTests: XCTestCase {
     func testTabsOfAWorktreeAndOfAProject() {
         XCTAssertEqual(WorkView.tabs(isProject: false), [.overview, .editor, .terminal, .history, .github])
         XCTAssertEqual(WorkView.tabs(isProject: true), [.overview, .history])
-        XCTAssertEqual(WorkView.tabs(isProject: false).map(\.shortcutNumber), [1, 2, 3, 4, 5])
-        XCTAssertEqual(WorkView.editor.tabTitle(changedFiles: 0), "VS Code ⌘2")
-        XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4), "Git (4) ⌘4")
-        XCTAssertEqual(WorkView.network.tabTitle(changedFiles: 0), "Network")
+        XCTAssertEqual(WorkView.tabs(isProject: false).map { $0.shortcutNumber(isProject: false) }, [1, 2, 3, 4, 5])
+        XCTAssertEqual(WorkView.editor.tabTitle(changedFiles: 0, isProject: false), "VS Code ⌘2")
+        XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, isProject: false), "Git (4) ⌘4")
+        XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, isProject: true), "Git (4) ⌘2")
+        XCTAssertEqual(WorkView.network.tabTitle(changedFiles: 0, isProject: false), "Network")
     }
 
     func testStandardStoreIsInApplicationSupport() {

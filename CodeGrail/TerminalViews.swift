@@ -89,7 +89,7 @@ struct WorkViewPicker: View {
             get: { model.terminals.shownView(for: path, default: model.settings.defaultView) },
             set: { model.terminals.pickedViews[path] = $0 })) {
             ForEach(WorkView.tabs(isProject: false), id: \.self) {
-                Text($0.tabTitle(changedFiles: model.changedFileCounts[path] ?? 0)).tag($0)
+                Text($0.tabTitle(changedFiles: model.changedFileCounts[path] ?? 0, isProject: false)).tag($0)
             }
         }
         .pickerStyle(.segmented)

@@ -35,7 +35,7 @@ struct ContentView: View {
                     Picker("View", selection: Binding(get: { model.shownView ?? .overview },
                                                       set: { model.terminals.pickedViews[selection] = $0 })) {
                         ForEach(WorkView.tabs(isProject: true), id: \.self) {
-                            Text($0.tabTitle(changedFiles: model.changedFileCounts[project.path] ?? 0)).tag($0)
+                            Text($0.tabTitle(changedFiles: model.changedFileCounts[project.path] ?? 0, isProject: true)).tag($0)
                         }
                     }
                     .pickerStyle(.segmented)

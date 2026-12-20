@@ -17,15 +17,15 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         isProject ? [.overview, .history] : [.overview] + openable + [.history, .github]
     }
 
-    /// The number of the shortcut ⌘1 to ⌘5 that shows the view. **Network** has none.
-    public var shortcutNumber: Int? {
-        Self.tabs(isProject: false).firstIndex(of: self).map { $0 + 1 }
+    /// The number of the shortcut ⌘1 to ⌘5 that shows the view: its place in the tabs of the page. **Network** has none.
+    public func shortcutNumber(isProject: Bool) -> Int? {
+        Self.tabs(isProject: isProject).firstIndex(of: self).map { $0 + 1 }
     }
 
     /// The title at the top of the window, with its shortcut, like "VS Code ⌘2".
-    public func tabTitle(changedFiles: Int) -> String {
+    public func tabTitle(changedFiles: Int, isProject: Bool) -> String {
         let title = title(changedFiles: changedFiles)
-        guard let number = shortcutNumber else { return title }
+        guard let number = shortcutNumber(isProject: isProject) else { return title }
         return "\(title) ⌘\(number)"
     }
 
