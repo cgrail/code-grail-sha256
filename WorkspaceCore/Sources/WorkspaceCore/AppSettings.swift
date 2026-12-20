@@ -12,6 +12,23 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
     /// The views that a project can open in. The others are for a look at the container.
     public static let openable: [WorkView] = [.editor, .terminal]
 
+    /// The views at the top of the window, in order. A project page has only **Overview** and **Git**, of its main checkout.
+    public static func tabs(isProject: Bool) -> [WorkView] {
+        isProject ? [.overview, .history] : [.overview] + openable + [.history, .github]
+    }
+
+    /// The number of the shortcut ⌘1 to ⌘3 that shows the view. The other views have none.
+    public var shortcutNumber: Int? {
+        Self.tabs(isProject: false).prefix(3).firstIndex(of: self).map { $0 + 1 }
+    }
+
+    /// The title at the top of the window while the Command key is down, like "VS Code ⌘2".
+    public func title(changedFiles: Int, showsShortcut: Bool) -> String {
+        let title = title(changedFiles: changedFiles)
+        guard showsShortcut, let number = shortcutNumber else { return title }
+        return "\(title) ⌘\(number)"
+    }
+
     public var title: String {
         switch self {
         case .overview: return "Overview"

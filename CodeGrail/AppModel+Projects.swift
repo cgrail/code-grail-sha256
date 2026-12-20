@@ -15,6 +15,18 @@ extension AppModel {
         return WorkView.shown(picked: terminals.pickedViews[selectedPath], default: nil, isProject: true)
     }
 
+    /// `true` when the selection has `view` at the top of the window.
+    func canShow(_ view: WorkView) -> Bool {
+        if selectedTarget != nil { return WorkView.tabs(isProject: false).contains(view) }
+        return selectedProject != nil && WorkView.tabs(isProject: true).contains(view)
+    }
+
+    /// Shows `view` of the selected worktree or project, like a click at the top of the window.
+    func show(_ view: WorkView) {
+        guard canShow(view), let selectedPath else { return }
+        terminals.pickedViews[selectedPath] = view
+    }
+
     func createWorktree(project: Project, branch: String, createBranch: Bool, baseRef: String?) async throws {
         guard let snapshot else { return }
         let plan = try WorktreePlanner.plan(project: project, rootPath: snapshot.rootPath, branch: branch,

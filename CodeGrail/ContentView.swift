@@ -9,6 +9,7 @@ struct ContentView: View {
         model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Code Grail", "")
     }
     @State private var showsCloneProject = false
+    @State private var commandKeyDown = false
 
     var body: some View {
         @Bindable var model = model
@@ -18,6 +19,7 @@ struct ContentView: View {
         } detail: {
             EditorArea(showsCloneProject: $showsCloneProject)
         }
+        .watchesCommandKey($commandKeyDown)
         .toolbar {
             ToolbarItem(placement: .navigation) {
                 if let path = model.selectedTarget?.path,
@@ -31,12 +33,13 @@ struct ContentView: View {
             }
             ToolbarItem(placement: .principal) {
                 if let path = model.selectedTarget?.path {
-                    WorkViewPicker(path: path)
+                    WorkViewPicker(path: path, showsShortcuts: commandKeyDown)
                 } else if let selection = model.selectedPath, let project = model.selectedProject {
                     Picker("View", selection: Binding(get: { model.shownView ?? .overview },
                                                       set: { model.terminals.pickedViews[selection] = $0 })) {
-                        ForEach([WorkView.overview, .history], id: \.self) {
-                            Text($0.title(changedFiles: model.changedFileCounts[project.path] ?? 0)).tag($0)
+                        ForEach(WorkView.tabs(isProject: true), id: \.self) {
+                            Text($0.title(changedFiles: model.changedFileCounts[project.path] ?? 0,
+                                          showsShortcut: commandKeyDown)).tag($0)
                         }
                     }
                     .pickerStyle(.segmented)

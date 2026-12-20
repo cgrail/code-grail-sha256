@@ -43,6 +43,13 @@ struct CodeGrailApp: App {
                 .keyboardShortcut("f", modifiers: .command)
             }
             CommandGroup(after: .toolbar) {
+                // ⌘1 to ⌘3: the first views at the top of the window. A project page has only Overview.
+                ForEach(WorkView.tabs(isProject: false).filter { $0.shortcutNumber != nil }, id: \.self) { view in
+                    Button("Show \(view.title)") { model.show(view) }
+                        .keyboardShortcut(KeyEquivalent(Character(String(view.shortcutNumber ?? 0))), modifiers: .command)
+                        .disabled(!model.canShow(view))
+                }
+                Divider()
                 Button("Show Network") {
                     if let path = model.selectedTarget?.path { model.terminals.showNetwork(path: path, default: model.settings.defaultView) }
                 }

@@ -219,7 +219,7 @@ If another program on the Mac uses the port, the app selects a free port. The **
 
 ## See the overview of a worktree
 
-Switch to **Overview** at the top of the window.
+Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS Code** and ⌘3 the **Terminal**. Hold down ⌘ to see these shortcuts next to the names at the top of the window. On the page of a project, ⌘1 shows **Overview**.
 The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network.
 
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder. A line shows how many commits the branch is ahead of and behind the main branch, for example "1 ahead, 3 behind · origin/main".
