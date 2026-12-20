@@ -112,7 +112,7 @@ public struct WorkingChanges: Sendable {
             .split(separator: "\0").map(String.init)
     }
 
-    private func git(_ path: String, _ command: [String]) async throws -> String {
+    func git(_ path: String, _ command: [String]) async throws -> String {
         try await runner.runChecked("git", HostGit.arguments(in: path, command)).output
     }
 }

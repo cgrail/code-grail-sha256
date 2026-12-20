@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- Right-click a file in **Changed files** of **Uncommitted changes** to discard its changes. For a new file, the menu also adds the file, or all files with its name, to `.gitignore`.
 - The commit form in **Git** has a button that shows the message in a large window, for long messages.
 - **Git** shows the whole message of the selected commit above its changed files, not only the first line. 3 lines show, the rest scrolls, and a button shows the whole message in a window.
 - **Remove Worktree…** shows the number of changed files of the worktree. **Remove Worktree and Changes** then removes the worktree and deletes the changes. Before, git refused with an error.

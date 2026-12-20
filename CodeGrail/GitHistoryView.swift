@@ -164,6 +164,7 @@ struct GitHistoryView: View {
                     .accessibilityAddTraits(file.id == selectedFile ? [.isButton, .isSelected] : .isButton)
                     .help(file.oldPath.map { $0 + " → " + file.path } ?? file.path)
                     .gitSeparator()
+                    .changedFileMenu(file, in: path, enabled: showsChanges) { await readChanges() }
             }
             .onArrowKeys { key in
                 guard activePane == .files else { return false }

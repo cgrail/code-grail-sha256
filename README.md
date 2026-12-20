@@ -281,6 +281,7 @@ If the worktree has changes that are not committed, click anywhere on **Uncommit
 The form stays when you select a commit, so you keep the message that you typed.
 Select a file to see its diff.
 Type a message and click **Commit 13 Files** (⌘↩). The app stages all changes and new files, and commits them.
+Right-click a file in **Changed files** to take back its changes. **Discard Changes…** asks first, then puts the file back to the last commit. A new file that git does not know is deleted and does not go to the Trash. For a new file, **Add to .gitignore** adds a line for the file to `.gitignore` in the worktree, and **Add All Files Named …** adds a line for the files with its name in all folders.
 For a long message, click the arrows next to **Write with Claude**. A large window shows the same message. **Done** (⌘↩) closes it.
 The commit has the same name and email as the commits in the container.
 Git runs on the Mac without the git hooks of the project.
@@ -372,7 +373,7 @@ Shared between all containers: the VS Code server download, the extensions and t
 They are in `~/Library/Application Support/CodeGrail/shared` on the Mac, so that several containers can use them at the same time.
 A container can change the Claude Code settings of the other containers.
 
-The app runs git on the Mac only to list, add and remove worktrees, and to fetch, update, rebase, merge and reset branches.
+The app runs git on the Mac only to list, add and remove worktrees, to fetch, update, rebase, merge and reset branches, and to commit or discard changes.
 For these commands, the app turns off git hooks, because a container can change the hooks in the `.git` folder.
 
 ## Push from the containers
