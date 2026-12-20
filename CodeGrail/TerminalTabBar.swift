@@ -11,7 +11,7 @@ struct TerminalTabBar: View {
     var body: some View {
         let terminals = model.terminals
         let profiles = TerminalProfile.all(macShells: terminals.macShells)
-        let mac = TerminalProfile.mac(default: model.settings.defaultTerminal, macShells: terminals.macShells)
+        let mac = model.macTerminal
         HStack(spacing: 2) {
             ForEach(tabs.tabs) { tab in
                 tabLabel(tab, isSelected: tab.id == tabs.selectedID)
@@ -20,12 +20,12 @@ struct TerminalTabBar: View {
             Button { terminals.open(.container, for: target) } label: {
                 NewTerminalIcon(profile: .container)
             }
-            .help("Open a new terminal in the container.")
+            .help("Open a new terminal in the container (⌘T).")
             if let mac {
                 Button { terminals.open(mac, for: target) } label: {
                     NewTerminalIcon(profile: mac)
                 }
-                .help("Open a new terminal on the Mac: \(mac.title).")
+                .help("Open a new terminal on the Mac: \(mac.title) (⇧⌘T).")
             }
             Button { terminals.split(for: target, default: model.defaultTerminal) } label: {
                 Image(systemName: "square.split.2x1")
@@ -41,7 +41,7 @@ struct TerminalTabBar: View {
                         Button(profile.title) { terminals.split(profile, for: target) }
                     }
                 }
-                Picker("Default Terminal (⌘T)", selection: Binding(
+                Picker("Default Terminal", selection: Binding(
                     get: { model.defaultTerminal },
                     set: { model.settings.defaultTerminal = $0.id })) {
                     ForEach(profiles, id: \.self) { Text($0.title).tag($0) }

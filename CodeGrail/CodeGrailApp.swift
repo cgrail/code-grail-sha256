@@ -22,10 +22,13 @@ struct CodeGrailApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("New Terminal") { model.openTerminal(split: false) }
+                Button("New Container Terminal") { model.openTerminal(.container) }
                     .keyboardShortcut("t", modifiers: .command)
                     .disabled(model.selectedTarget == nil)
-                Button("Split Terminal") { model.openTerminal(split: true) }
+                Button("New Mac Terminal") { model.openTerminal(model.macTerminal) }
+                    .keyboardShortcut("t", modifiers: [.command, .shift])
+                    .disabled(model.selectedTarget == nil || model.macTerminal == nil)
+                Button("Split Terminal") { model.openTerminal(nil) }
                     .keyboardShortcut("d", modifiers: .command)
                     .disabled(model.selectedTarget == nil)
             }

@@ -109,14 +109,20 @@ extension AppModel {
         TerminalProfile.saved(settings.defaultTerminal, macShells: terminals.macShells)
     }
 
-    /// **New Terminal** and **Split Terminal** in the menu: show the terminal of the selected target and open a shell.
-    func openTerminal(split: Bool) {
+    /// The shell on the Mac for **New Mac Terminal** and the laptop button.
+    var macTerminal: TerminalProfile? {
+        TerminalProfile.mac(default: settings.defaultTerminal, macShells: terminals.macShells)
+    }
+
+    /// The commands in the File menu: show the terminal of the selected target and open a shell of `profile`.
+    /// Without a profile, split the selected tab.
+    func openTerminal(_ profile: TerminalProfile?) {
         guard let target = selectedTarget else { return }
         terminals.pickedViews[target.path] = .terminal
-        if split {
-            terminals.split(for: target, default: defaultTerminal)
+        if let profile {
+            terminals.open(profile, for: target)
         } else {
-            terminals.open(defaultTerminal, for: target)
+            terminals.split(for: target, default: defaultTerminal)
         }
     }
 }
