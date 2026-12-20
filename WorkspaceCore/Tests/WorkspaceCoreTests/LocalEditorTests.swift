@@ -1,0 +1,29 @@
+import XCTest
+@testable import WorkspaceCore
+
+final class LocalEditorTests: XCTestCase {
+    func testServesOnlyOnTheMacWithTheTokenInAFile() {
+        XCTAssertEqual(LocalEditor.serveArguments(port: 4000, tokenFile: "/s/token", dataPath: "/s/server"),
+                       ["serve-web", "--host", "127.0.0.1", "--port", "4000", "--connection-token-file", "/s/token",
+                        "--accept-server-license-terms", "--server-base-path", "/local", "--server-data-dir", "/s/server"])
+        XCTAssertEqual(LocalEditor.cliPath(appPath: "/Applications/VS.app"), "/Applications/VS.app/Contents/Resources/app/bin/code-tunnel")
+    }
+
+    func testMachineSettingsKeepTheOtherSettings() throws {
+        let off = try XCTUnwrap(LocalEditor.machineSettings(old: Data(#"{"a":1}"#.utf8), aiFeatures: false))
+        let settings = try XCTUnwrap(JSONSerialization.jsonObject(with: off) as? [String: Any])
+        XCTAssertEqual(settings["a"] as? Int, 1)
+        XCTAssertEqual(settings["chat.disableAIFeatures"] as? Bool, true)
+
+        let on = try XCTUnwrap(LocalEditor.machineSettings(old: off, aiFeatures: true))
+        XCTAssertNil(try XCTUnwrap(JSONSerialization.jsonObject(with: on) as? [String: Any])["chat.disableAIFeatures"])
+        XCTAssertNotNil(LocalEditor.machineSettings(old: nil, aiFeatures: false))
+        XCTAssertNil(LocalEditor.machineSettings(old: Data("// comment".utf8), aiFeatures: false))
+    }
+
+    func testAFolderWithoutContainerOpensAShellOnTheMac() {
+        XCTAssertEqual(TerminalProfile.container.withoutContainer(macShells: ["/bin/fish", "/bin/zsh"]), .mac(shell: "/bin/fish"))
+        XCTAssertEqual(TerminalProfile.container.withoutContainer(macShells: []), .mac(shell: "/bin/zsh"))
+        XCTAssertEqual(TerminalProfile.mac(shell: "/bin/zsh").withoutContainer(macShells: ["/bin/fish"]), .mac(shell: "/bin/zsh"))
+    }
+}

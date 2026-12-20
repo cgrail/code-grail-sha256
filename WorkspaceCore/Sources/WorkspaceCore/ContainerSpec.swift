@@ -157,13 +157,18 @@ public struct ContainerSpec: Equatable, Sendable {
 
     /// The address that the web view opens.
     public var editorURL: URL {
+        Self.editorURL(port: proxyPort ?? hostPort, basePath: basePath, token: token, folder: target.path)
+    }
+
+    /// The address of the VS Code page of `folder`, on 127.0.0.1.
+    public static func editorURL(port: Int, basePath: String, token: String, folder: String) -> URL {
         var components = URLComponents()
         components.scheme = "http"
         components.host = "127.0.0.1"
-        components.port = proxyPort ?? hostPort
+        components.port = port
         components.path = basePath + "/"
         components.queryItems = [URLQueryItem(name: "tkn", value: token),
-                                 URLQueryItem(name: "folder", value: target.path)]
+                                 URLQueryItem(name: "folder", value: folder)]
         return components.url!
     }
 

@@ -29,6 +29,7 @@ The developer runs the app and judges how it looks and feels. End each change wi
 - **VS Code icon:** use the icon only with the words "Open in VS Code". It is a trademark of Microsoft.
 - **Git on the Mac:** the containers can write the `.git` folder. Run git through `HostGit.arguments`, so the hooks of the project do not run on the Mac. Diffs use the options in `GitDiff.swift` without external programs.
 - **Claude on the Mac:** text from a worktree can hold instructions. Give Claude no tools for it, like `WorkingChanges.claudeScript`.
+- **Folders without a container:** `LocalEditor` runs one `code serve-web` of the VS Code app on the Mac for all of them, behind the proxy at `/local`. Keep the folder trust of VS Code on there, and keep the token in a file with mode 0600, not in the arguments.
 - **Privacy:** a call to a public service sends only the data it needs, like the address for `rdap.org`.
 
 ## Words

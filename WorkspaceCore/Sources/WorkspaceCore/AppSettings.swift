@@ -72,8 +72,17 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var theme = AppTheme.ocean
     /// The `TerminalProfile.id` that a new terminal tab runs.
     public var defaultTerminal = TerminalProfile.container.id
+    /// The targets that run VS Code and the terminal on the Mac, without a container, by path.
+    public var pathsWithoutContainer: [String] = []
     /// The paths of the last used targets, the newest first.
     public private(set) var recentTargetPaths: [String] = []
+
+    public func usesContainer(_ path: String) -> Bool { !pathsWithoutContainer.contains(path) }
+
+    public mutating func setUsesContainer(_ uses: Bool, path: String) {
+        pathsWithoutContainer.removeAll { $0 == path }
+        if !uses { pathsWithoutContainer.append(path) }
+    }
 
     /// The most paths that `recentTargetPaths` keeps.
     public static let maxRecentTargets = 4
@@ -130,6 +139,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case editorAssistant
         case theme
         case defaultTerminal
+        case pathsWithoutContainer
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -157,6 +167,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         editorAssistant = (try? container.decodeIfPresent(EditorAssistant.self, forKey: .editorAssistant)) ?? fallback.editorAssistant
         theme = (try? container.decodeIfPresent(AppTheme.self, forKey: .theme)) ?? fallback.theme
         defaultTerminal = try container.decodeIfPresent(String.self, forKey: .defaultTerminal) ?? fallback.defaultTerminal
+        pathsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .pathsWithoutContainer) ?? []
     }
 }
 

@@ -22,6 +22,8 @@ final class TerminalStore {
     var tabs: [String: TerminalTabs<TerminalPane>] = [:]
     /// The shells on the Mac, fish first.
     let macShells = MacShells.available(loginShell: loginShell)
+    /// Tells if the target in a path runs in a container. Without one, a container shell opens on the Mac.
+    var usesContainer: (String) -> Bool = { _ in true }
 
     func shownView(for path: String, default defaultView: WorkView?) -> WorkView {
         pickedViews[path] ?? defaultView ?? .editor
@@ -90,6 +92,7 @@ final class TerminalStore {
     }
 
     private func pane(_ profile: TerminalProfile, for target: EditorTarget) -> TerminalPane {
+        let profile = usesContainer(target.path) ? profile : profile.withoutContainer(macShells: macShells)
         let pane = TerminalPane(profile: profile,
                                 view: TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target),
                                                           workingDirectory: target.path))

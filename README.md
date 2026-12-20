@@ -31,6 +31,7 @@ The sidebar on the left shows your projects and their worktrees. The right side 
 - Git, with `user.name` and `user.email` set in the global git config.
   Commits in the containers use the name of your GitHub profile when the GitHub CLI is signed in, and else `user.name`.
 - Optional: the GitHub CLI `gh`, to clone projects from GitHub.
+- Optional: the VS Code app, to run a folder without a container.
 
 When the app starts the first time, it checks these items and shows the missing ones in the window **Before You Start**.
 Later starts show the window only when a required item is missing.
@@ -180,6 +181,19 @@ VS Code and the terminal run in the container of the selected project or worktre
 - If a shell ends, it closes. A tab closes with its last shell. If no tab is open, click **New Terminal**.
 - If the container stops, its shells close. The shells on the Mac stay open.
 - The first time you select a project, the app asks if it opens projects in VS Code or in the terminal. You can change this in the settings.
+
+### Run a folder without a container
+
+Turn off **Use a Container** in the **Container** card of **Overview** to run VS Code and the terminal of this folder on the Mac.
+The main checkout and each worktree have their own switch. The editor starts again the other way.
+
+- VS Code runs with `code serve-web` of the VS Code app on the Mac, in the window like before. One server serves all folders without a container.
+  The app keeps its data in `~/Library/Application Support/CodeGrail/local-editor`. Its extensions and settings are not the ones of the containers.
+- VS Code asks if you trust the folder, because no sandbox protects the Mac.
+- The terminal opens shells on the Mac in place of **fish · Container**.
+- The firewall, the network log, the forwarded ports and the usage graphs need a container. Without one, they do not apply.
+
+> **Warning:** Without a container, VS Code, its extensions, Claude Code and the scripts of the project run as your user on the Mac. They can read and change all your files and reach any host.
 
 ## Open servers of the container on the Mac
 

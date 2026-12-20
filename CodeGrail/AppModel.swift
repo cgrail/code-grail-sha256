@@ -10,7 +10,7 @@ final class AppModel {
         didSet { try? settingsStore.save(settings) }
     }
     private(set) var snapshot: WorkspaceSnapshot?
-    private(set) var sessions: [String: EditorSession] = [:]
+    var sessions: [String: EditorSession] = [:]
     /// Commits ahead of and behind the upstream branch, by target path, from the last fetch.
     var branchSyncs: [String: BranchSync] = [:]
     var selectedPath: String? {
@@ -41,11 +41,12 @@ final class AppModel {
     var findRequests: [FindTarget: Int] = [:]
 
     let webViews = WebViewStore()
+    let localEditor = LocalEditorServer()
     let terminals = TerminalStore()
     /// One address for all editors, so that they share the VS Code settings and layout.
-    private let proxy = EditorProxy()
+    let proxy = EditorProxy()
     /// All editors use one token: the editor keeps it in a cookie of the shared address.
-    private let editorToken = EditorSupport.newToken()
+    let editorToken = EditorSupport.newToken()
 
     let runner = ProcessRunner()
     private let settingsStore = SettingsStore.standard()
@@ -58,6 +59,7 @@ final class AppModel {
     init() {
         settings = settingsStore.load()
         containers = ContainerManager(runner: runner)
+        terminals.usesContainer = { [weak self] in self?.settings.usesContainer($0) ?? true }
         Task {
             await refresh()
             warmStart()
@@ -154,10 +156,11 @@ final class AppModel {
 
     func openEditor(for target: EditorTarget) {
         if let session = sessions[target.path], !isFailed(session.state) { return }
-        let name = ContainerSpec.containerName(for: target)
+        let local = !settings.usesContainer(target.path)
+        let name = local ? LocalEditor.routeName : ContainerSpec.containerName(for: target)
         sessions[target.path] = EditorSession(containerName: name, state: .starting(.services),
                                                     logPath: LogFile.create(name: name))
-        Task { await start(target) }
+        Task { await local ? startLocal(target) : start(target) }
     }
 
     func restartEditor(for target: EditorTarget) {
@@ -178,6 +181,7 @@ final class AppModel {
         }
         sessions.removeAll()
         idle = IdleTracker()
+        localEditor.stop()
         await containers.stopAll()
     }
 
@@ -203,8 +207,12 @@ final class AppModel {
         sessions[path] = nil
         webViews.remove(path: path)
         terminals.closeContainerTerminals(path: path)
-        proxy.setRoute(session.containerName, port: nil)
-        await containers.stop(containerName: session.containerName)
+        if session.containerName == LocalEditor.routeName {
+            stopLocalEditorIfUnused()
+        } else {
+            proxy.setRoute(session.containerName, port: nil)
+            await containers.stop(containerName: session.containerName)
+        }
     }
 
     func rebuildImage() {
@@ -215,82 +223,6 @@ final class AppModel {
             } catch {
                 errorMessage = error.localizedDescription
             }
-        }
-    }
-
-    private func start(_ target: EditorTarget) async {
-        let report = reporter(for: target.path)
-        do {
-            try await containers.prepare(userID: getuid(), report: report)
-            try proxy.start()
-
-            guard let port = EditorSupport.freePort() else {
-                throw CocoaError(.featureUnsupported, userInfo: [NSLocalizedDescriptionKey: "No free port found."])
-            }
-            let identity = await gitIdentity()
-            let ports = PortForwarding.plan(
-                ports: PortForwarding.ports(in: target.path, settings: settings.forwardedPorts,
-                                            read: { try? String(contentsOfFile: $0, encoding: .utf8) }),
-                isFree: EditorSupport.isFree, freePort: EditorSupport.freePort)
-            sessions[target.path]?.ports = ports
-            let spec = ContainerSpec(target: target, settings: settings, hostPort: port, token: editorToken,
-                                     gitIdentity: identity, gitToken: await gitToken(),
-                                     hostClaude: try EditorSupport.hostClaude(), proxyPort: Int(EditorProxy.standardPort), ports: ports)
-            proxy.setRoute(spec.containerName, port: port)
-            try await containers.start(spec, report: report)
-
-            switch await containers.waitForEditor(spec, isReachable: { await EditorSupport.isReachable($0) },
-                                                      report: report) {
-            case .reachable:
-                setState(.running(spec.editorURL), for: target)
-            case .stopped:
-                setState(.failed("The container stopped. The log shows its last output."), for: target)
-            case .timedOut:
-                setState(.failed("The editor did not answer in 5 minutes. The log shows the container output."), for: target)
-            }
-        } catch ContainerManagerError.notInstalled {
-            setState(.missingContainerTool, for: target)
-        } catch {
-            setState(.failed(error.localizedDescription), for: target)
-        }
-    }
-
-    /// Gives the start events to the session of `path` on the main thread, in their order.
-    private func reporter(for path: String) -> StartReport {
-        { [weak self] event in
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated { self?.handle(event, path: path) }
-            }
-        }
-    }
-
-    private func handle(_ event: StartEvent, path: String) {
-        // The session is gone when the user stopped the editor while it started.
-        guard sessions[path] != nil else { return }
-        switch event {
-        case .step(let step):
-            // A step can arrive after the start ended. It must not hide the result.
-            if case .starting = sessions[path]?.state { sessions[path]?.state = .starting(step) }
-        case .output(let text):
-            sessions[path]?.log.append(text)
-            if let file = sessions[path]?.logPath { LogFile.append(text, to: file) }
-        case .containerOutput(let text):
-            if let added = sessions[path]?.log.setContainerOutput(text), let file = sessions[path]?.logPath {
-                LogFile.append(added, to: file)
-            }
-        }
-    }
-
-    private func setState(_ state: EditorState, for target: EditorTarget) {
-        // The session is gone when the user stopped the editor while it started.
-        guard sessions[target.path] != nil else { return }
-        sessions[target.path]?.state = state
-    }
-
-    private func isFailed(_ state: EditorState) -> Bool {
-        switch state {
-        case .failed, .missingContainerTool: return true
-        case .starting, .running: return false
         }
     }
 }

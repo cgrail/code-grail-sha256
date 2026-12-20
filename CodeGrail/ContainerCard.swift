@@ -3,7 +3,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// The container of a worktree in the overview: its status, **Restart**, graphs of its CPU and memory use,
-/// and the data it received and sent today.
+/// and the data it received and sent today. **Use a Container** off runs VS Code and the terminal on the Mac.
 struct ContainerCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -11,21 +11,28 @@ struct ContainerCard: View {
 
     var body: some View {
         let session = model.sessions[target.path]
+        let usesContainer = model.settings.usesContainer(target.path)
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                Image(systemName: "shippingbox").foregroundStyle(.secondary)
-                Text("Container").font(.title3.weight(.semibold))
+                Image(systemName: usesContainer ? "shippingbox" : "laptopcomputer").foregroundStyle(.secondary)
+                Text(usesContainer ? "Container" : "On the Mac").font(.title3.weight(.semibold))
                 status(session?.state)
-                if let session {
+                if let session, usesContainer {
                     Text(session.containerName).font(.callout.monospaced()).foregroundStyle(.secondary)
                         .lineLimit(1).textSelection(.enabled)
                 }
                 Spacer()
+                Toggle("Use a Container", isOn: Binding(get: { usesContainer },
+                                                        set: { model.setUsesContainer($0, for: target) }))
+                    .toggleStyle(.switch)
+                    .help(usesContainer
+                          ? "Turn off to run VS Code and the terminal on the Mac. Then the firewall and the sandbox of the container do not protect your Mac."
+                          : "VS Code and the terminal run on the Mac, without the firewall and the sandbox of a container.")
                 Button(session == nil ? "Start" : "Restart", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
                     .controlSize(.large)
             }
             // The graphs show as soon as the container has a session; the first stats come some seconds later.
-            if let name = session?.containerName {
+            if let name = session?.containerName, usesContainer {
                 Divider()
                 usage(name)
             }

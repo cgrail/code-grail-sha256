@@ -90,7 +90,18 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(Set(keys), ["firewallEnabled", "readOnlyRoot", "cpus", "memoryGB", "extraAllowedHosts",
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
-                                   "editorAssistant", "theme", "defaultTerminal"])
+                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer"])
+    }
+
+    func testAFolderCanRunWithoutAContainer() throws {
+        var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        XCTAssertTrue(settings.usesContainer("/ws/a"))
+        settings.setUsesContainer(false, path: "/ws/a")
+        settings.setUsesContainer(false, path: "/ws/a")
+        XCTAssertEqual(settings.pathsWithoutContainer, ["/ws/a"])
+        XCTAssertFalse(settings.usesContainer("/ws/a"))
+        settings.setUsesContainer(true, path: "/ws/a")
+        XCTAssertTrue(settings.usesContainer("/ws/a"))
     }
 
     func testStandardStoreIsInApplicationSupport() {

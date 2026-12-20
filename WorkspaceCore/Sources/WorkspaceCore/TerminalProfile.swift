@@ -27,6 +27,11 @@ public enum TerminalProfile: Hashable, Sendable {
 
     public var isContainer: Bool { self == .container }
 
+    /// The profile for a folder without a container: the first shell on the Mac in place of the container.
+    public func withoutContainer(macShells: [String]) -> TerminalProfile {
+        isContainer ? macShells.first.map { .mac(shell: $0) } ?? .mac(shell: "/bin/zsh") : self
+    }
+
     /// The container and the shells on the Mac, for the menu of the terminal.
     public static func all(macShells: [String]) -> [TerminalProfile] {
         [.container] + macShells.map { .mac(shell: $0) }

@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Use a Container** in the **Container** card of **Overview** turns off the container of a folder. VS Code then runs on the Mac with `code serve-web` of the VS Code app, in the window like before, and the terminal opens shells on the Mac.
 - **Home** has **Disk Space**: the space of the folders and of the container data of each project. **Delete Container Data…** deletes the data of the containers that do not run, also of folders that are gone, like removed worktrees.
 - The page of a project has **Disk Space**: the space of its folders and of the data of its containers. **Delete Container Data…** deletes the data of the containers that do not run.
 - **Clone from GitHub…** does not list the repositories that are already projects in the workspace folder.
