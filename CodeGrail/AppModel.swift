@@ -35,6 +35,10 @@ final class AppModel {
     var newWorktreeRequest: NewWorktreeRequest?
     /// The question that a terminal asks Claude Code on the Mac.
     var claudeQuestion: ClaudeQuestion?
+    /// `true` while the sidebar list has the keyboard focus.
+    var sidebarFocused = false
+    /// The number of ⌘F presses for each filter field. A field takes the keyboard focus when its number changes.
+    var findRequests: [FindTarget: Int] = [:]
 
     let webViews = WebViewStore()
     let terminals = TerminalStore()

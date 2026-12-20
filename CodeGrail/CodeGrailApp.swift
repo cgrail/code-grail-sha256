@@ -35,6 +35,14 @@ struct CodeGrailApp: App {
                     .keyboardShortcut("d", modifiers: [.command, .shift])
                     .disabled(model.selectedTarget == nil)
             }
+            // Replaces the text find commands, so that ⌘F reaches the filter fields.
+            CommandGroup(replacing: .textEditing) {
+                Button("Find") {
+                    let shown = model.selectedTarget.map { model.terminals.shownView(for: $0.path, default: model.settings.defaultView) }
+                    model.findRequests[FindTarget.of(sidebarFocused: model.sidebarFocused, shownView: shown), default: 0] += 1
+                }
+                .keyboardShortcut("f", modifiers: .command)
+            }
             CommandGroup(after: .toolbar) {
                 Button("Show Network") {
                     if let path = model.selectedTarget?.path { model.terminals.showNetwork(path: path, default: model.settings.defaultView) }

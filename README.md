@@ -73,7 +73,7 @@ The app gets the pull requests and the GitHub projects with the GitHub CLI. With
 ## Projects and worktrees
 
 Each project in the sidebar has its own row, above its main checkout and its worktrees.
-Type in **Filter** at the top of the sidebar to show only the projects, folders and branches whose name has the text. Press Escape to show all again.
+Type in **Filter** at the top of the sidebar to show only the projects, folders and branches whose name has the text. Press Escape to show all again. Press ⌘F to move the keyboard focus to **Filter**.
 Select the project row to see its page: the worktrees and the last 5 commits of the main checkout.
 The page looks like **Overview**. The header shows the folder and the buttons that create a worktree. The arrow next to the folder shows it in the Finder. Below it, cards show the worktrees, the pull requests and the history.
 **Show More** shows the last 200 commits.
@@ -220,7 +220,7 @@ It shows the last 5 commits of the branch on a time line, with their branches an
 Git runs on the Mac, so the history shows also while the editor starts.
 
 Click **Git** at the top of the window, **Show All** above the history, or **View > Show Git** (⇧⌘G), to see the last 200 commits.
-**History** shows the commits on a time line. Type in **Filter messages** to show only the commits whose message has the text, or whose commit ID starts with it. Select a commit. When you scroll it out of view, a copy of it stays at the top or bottom of the list. Click the copy to scroll back to it.
+**History** shows the commits on a time line. Type in **Filter messages** to show only the commits whose message has the text, or whose commit ID starts with it. While **Git** shows, ⌘F moves the keyboard focus to **Filter messages**. If the sidebar has the keyboard focus, ⌘F goes to **Filter** in the sidebar. Select a commit. When you scroll it out of view, a copy of it stays at the top or bottom of the list. Click the copy to scroll back to it.
 Use the keyboard like in a Finder column view. Click a commit or a file first, then ↑ and ↓ select the commit or file above or below, → moves from **History** to **Changed files**, and ← moves back. → in **Changed files** moves into the diff: the arrow keys then scroll the diff up, down and to the side, and Esc moves back to **Changed files**. ↑ on the newest commit selects **Uncommitted changes**. The list with the keyboard focus shows its selection in color, the other list in gray. Click the short commit ID above the diff to copy the full ID.
 **Uncommitted changes** stays above **History** as you scroll. It shows the number of files you have not committed, and the lines they add and remove. All lines of a new text file count as added.
 Select a file in **Changed files**, to the right of **History**. Hold the pointer over its status icon to see what changed.

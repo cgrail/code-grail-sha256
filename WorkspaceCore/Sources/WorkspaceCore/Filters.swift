@@ -18,3 +18,14 @@ extension Commit {
         return filter.isEmpty || subject.localizedStandardContains(filter) || hash.hasPrefix(filter.lowercased())
     }
 }
+
+/// The filter field that **Edit > Find** (⌘F) moves the keyboard focus to.
+public enum FindTarget: Sendable {
+    case sidebar
+    case history
+
+    /// **Filter messages** while **Git** shows, unless the sidebar has the keyboard focus. Else the sidebar filter.
+    public static func of(sidebarFocused: Bool, shownView: WorkView?) -> FindTarget {
+        !sidebarFocused && shownView == .history ? .history : .sidebar
+    }
+}

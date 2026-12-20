@@ -4,6 +4,7 @@ import WorkspaceCore
 /// **History** in **Git**: the commits with a filter for their messages.
 /// When the selected commit scrolls out of view, a copy of it stays at the top or bottom edge. A click on the copy scrolls back to it.
 struct GitHistoryList: View {
+    @Environment(AppModel.self) private var model
     let commits: [Commit]
     /// An error that git gave instead of the commits.
     let message: String?
@@ -30,7 +31,7 @@ struct GitHistoryList: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 Label("History", systemImage: "clock.arrow.circlepath").fixedSize()
-                FilterField(text: $filter, prompt: "Filter messages")
+                FilterField(text: $filter, prompt: "Filter messages", focusRequests: model.findRequests[.history, default: 0])
                     .help("Show only the commits whose message has this text, or whose commit ID starts with it")
             }
             .gitPaneHeader()

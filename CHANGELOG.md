@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- ⌘F (**Edit > Find**) moves the keyboard focus to **Filter messages** while **Git** shows. When the sidebar has the keyboard focus, or **Git** does not show, ⌘F moves it to **Filter** in the sidebar. In VS Code and in the terminal, ⌘F stays with them.
 - Drag the divider between the shells of a split tab to change their sizes. When you add or close a shell, the sizes are equal again. Fish in the container marks its prompt for the terminal, so a resize no longer leaves copies of the prompt.
 - ⌘W in a terminal closes the shell with the keyboard, and its tab with the last shell. Outside the terminal, ⌘W still closes the window. The shells of a split tab have the same size.
 - The terminal has two buttons for a new tab: a box with a plus for the container, and a laptop with a plus for the Mac. The `…` menu next to them holds the other shells, **Split Right**, **Split Down** and **Default Terminal**. With Shift held down, the split button splits down. In a split tab, each shell has a bar with its name and a close button.

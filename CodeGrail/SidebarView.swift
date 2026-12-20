@@ -9,6 +9,7 @@ struct SidebarView: View {
     @State private var worktreeToRemove: EditorTarget?
     @State private var projectToDelete: Project?
     @State private var filter = ""
+    @FocusState private var listFocused: Bool
 
     var body: some View {
         @Bindable var model = model
@@ -24,9 +25,11 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        .focused($listFocused)
+        .onChange(of: listFocused) { model.sidebarFocused = listFocused }
         .safeAreaInset(edge: .top) {
             HStack(spacing: 8) {
-                FilterField(text: $filter)
+                FilterField(text: $filter, focusRequests: model.findRequests[.sidebar, default: 0])
                     .help("Show only the projects, folders and branches whose name has this text")
                 Menu("Add") {
                     Button("Clone from GitHub…", systemImage: "arrow.down.circle") { showsCloneProject = true }

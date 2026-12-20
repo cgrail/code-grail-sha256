@@ -1,11 +1,11 @@
 Todo
 
-- cmd+f should go to filter in git log view or if left tree is selected
-- from repo overview you should be able to go to the git view which shall reuse the view from the branch git view.
-- clone from github should not offer you the repos which are already cloned and available locally
--  project overview should display how much space the repo and the container takes. offer option to cleanup.
-- home view should display space required of repos and container in repos. offer option for cleanup/destroy container
-- add option in worktree/branch/project to enable containerization. if disabled everything should run locally without container also vscode.
-- show files of changed files in git view in label like git (3 files) or something like that
-- show number of changed files in left view of branch view instead of whatever the green dot is.
-- add auto update checkbox in workspace/worktree overview. if checked it will automatically update the branch to the latest version if no files are changed
+- [x] cmd+f should go to filter in git log view or if left tree is selected
+- [ ] from repo overview you should be able to go to the git view which shall reuse the view from the branch git view.
+- [ ] clone from github should not offer you the repos which are already cloned and available locally
+- [ ] project overview should display how much space the repo and the container takes. offer option to cleanup.
+- [ ] home view should display space required of repos and container in repos. offer option for cleanup/destroy container
+- [ ] add option in worktree/branch/project to enable containerization. if disabled everything should run locally without container also vscode.
+- [ ] show files of changed files in git view in label like git (3 files) or something like that
+- [ ] show number of changed files in left view of branch view instead of whatever the green dot is.
+- [ ] add auto update checkbox in workspace/worktree overview. if checked it will automatically update the branch to the latest version if no files are changed

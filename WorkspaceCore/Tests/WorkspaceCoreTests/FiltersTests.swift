@@ -29,4 +29,11 @@ final class FiltersTests: XCTestCase {
         XCTAssertFalse(commit.matches("123"))
         XCTAssertFalse(commit.matches("Ada"))
     }
+
+    func testFindGoesToHistoryWhileGitShowsAndTheSidebarHasNoFocus() {
+        XCTAssertEqual(FindTarget.of(sidebarFocused: false, shownView: .history), .history)
+        XCTAssertEqual(FindTarget.of(sidebarFocused: true, shownView: .history), .sidebar)
+        XCTAssertEqual(FindTarget.of(sidebarFocused: false, shownView: .overview), .sidebar)
+        XCTAssertEqual(FindTarget.of(sidebarFocused: false, shownView: nil), .sidebar)
+    }
 }
