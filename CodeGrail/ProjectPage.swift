@@ -20,22 +20,21 @@ struct ProjectPage: View {
 
     var body: some View {
         CardPage {
-            HStack(alignment: .top, spacing: 16) {
-                PageIcon(systemImage: "folder")
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)
-                    FolderLine(path: project.path)
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top, spacing: 16) {
+                    PageIcon(systemImage: "folder")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)
+                        FolderLine(path: project.path)
+                    }
                 }
-                Spacer(minLength: 16)
-                HStack {
+                HStack(spacing: 12) {
                     ForEach(model.newWorktreeModes(projectPath: project.path)) { mode in
-                        Button(mode.menuTitle) {
+                        ActionCardButton(systemImage: mode.systemImage, title: mode.menuTitle, detail: mode.detail) {
                             model.newWorktreeRequest = NewWorktreeRequest(projectPath: project.path, mode: mode)
                         }
                     }
                 }
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
             }
             .padding(.horizontal, 4)
             .padding(.bottom, 8)
@@ -63,16 +62,21 @@ struct ProjectPage: View {
             CardHeader("Worktrees", systemImage: "arrow.triangle.branch") { EmptyView() }
             ForEach(Array(([project.mainCheckout] + project.worktrees).enumerated()), id: \.element.id) { index, target in
                 if index > 0 { Divider() }
-                HStack(spacing: 12) {
-                    IconBadge(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: theme.accent)
-                    Text(target.name).fontWeight(.medium).lineLimit(1)
-                    Text(target.branch ?? "detached").chip(theme.accent)
-                    if let sync = model.branchSyncs[target.path], !sync.label.isEmpty {
-                        Text(sync.label).monospacedDigit().chip()
+                Button { model.selectedPath = target.path } label: {
+                    HStack(spacing: 12) {
+                        IconBadge(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch", color: theme.accent)
+                        Text(target.name).fontWeight(.medium).lineLimit(1)
+                        Text(target.branch ?? "detached").chip(theme.accent)
+                        if let sync = model.branchSyncs[target.path], !sync.label.isEmpty {
+                            Text(sync.label).monospacedDigit().chip()
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                     }
-                    Spacer()
-                    Button("Open") { model.selectedPath = target.path }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .help("Show the folder \(target.name)")
             }
         }
         .card()

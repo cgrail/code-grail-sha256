@@ -16,6 +16,23 @@ enum NewWorktreeMode: String, CaseIterable, Identifiable {
         case .pullRequest: return "Check Out Pull Request…"
         }
     }
+
+    var systemImage: String {
+        switch self {
+        case .newBranch: return "plus"
+        case .existingBranch: return "arrow.triangle.branch"
+        case .pullRequest: return "arrow.triangle.pull"
+        }
+    }
+
+    /// The line under the button in the header of the project page.
+    var detail: String {
+        switch self {
+        case .newBranch: return "Start a branch in a new worktree"
+        case .existingBranch: return "Open a branch in a new worktree"
+        case .pullRequest: return "Open a pull request in a new worktree"
+        }
+    }
 }
 
 /// Opens **New Worktree** for one project.

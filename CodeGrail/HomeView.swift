@@ -62,26 +62,25 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
-            PageIcon(systemImage: "house")
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 16) {
+                PageIcon(systemImage: "house")
                 Text("Home").font(.largeTitle.weight(.bold))
-                Text("Refresh fetches all projects, and moves each branch without own commits forward to its upstream branch.")
-                    .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 16)
-            if isRefreshing { ProgressView().controlSize(.small).padding(.top, 8) }
-            Button("Refresh", systemImage: "arrow.clockwise") {
-                isRefreshing = true
-                Task {
-                    await model.fetchAll(updatesBranches: true)
-                    reloads += 1
-                    isRefreshing = false
+            HStack(spacing: 12) {
+                ActionCardButton(systemImage: "arrow.clockwise", title: isRefreshing ? "Refreshing…" : "Refresh",
+                                 detail: "Fetch all projects, and update the branches without own commits",
+                                 isBusy: isRefreshing) {
+                    isRefreshing = true
+                    Task {
+                        await model.fetchAll(updatesBranches: true)
+                        reloads += 1
+                        isRefreshing = false
+                    }
                 }
+                .frame(maxWidth: 400)
+                Spacer()
             }
-            .disabled(isRefreshing)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
         }
         .padding(.horizontal, 4)
         .padding(.bottom, 8)

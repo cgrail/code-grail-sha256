@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The headers of **Home**, a project and **Overview** show their actions in the same style, as a row of buttons under the name. On the page of a project, a click on a worktree or a checked out branch shows it, without **Open**. A branch without a worktree has a trash button, and a right-click menu with **New Worktree**, **Reset to main…** and **Delete…**.
 - **Git** at the top of the window shows the commits that are not pushed, for example **Git 1↑**, in orange, next to the number of changed files.
 - The header of **Overview** has one row of buttons in the same style under the name: **Fetch**, **Push** and the button of the main branch. **Fetch** shows the time of the last fetch, for example "Last fetched 3 min. ago". **Update Automatically** is at the top right. A line under **Update Automatically** tells what it does. **Open in VS Code**, **Open Terminal** and the round **Refresh** are gone. The menu of the main branch button has **Reset to origin/main…**, a hard reset that asks first. It now also works when only the commits differ, not only when files changed.
 - **Push** in **Overview** and **Git** is a larger button, like in GitHub Desktop: an arrow, **Push**, a line like **3 commits not pushed** and a badge with the count.

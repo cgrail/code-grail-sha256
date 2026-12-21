@@ -97,16 +97,11 @@ struct OverviewView: View {
             }
             // One row of actions under the name, so the header uses the full width.
             HStack(spacing: 12) {
-                Button { fetch() } label: {
-                    // Counts the time since the last fetch up every second.
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        ActionCardLabel(systemImage: "arrow.clockwise", title: isFetching ? "Fetching…" : "Fetch",
-                                        detail: fetchDetail(now: context.date), isBusy: isFetching)
-                    }
+                // Counts the time since the last fetch up every second.
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    ActionCardButton(systemImage: "arrow.clockwise", title: isFetching ? "Fetching…" : "Fetch",
+                                     detail: fetchDetail(now: context.date), isBusy: isFetching) { fetch() }
                 }
-                .buttonStyle(.plain)
-                .actionCard()
-                .disabled(isFetching)
                 .help("Fetch the project, and count the commits of the branch again")
                 if target.branch != nil { PushButton(target: target) }
                 if let mainStatus {

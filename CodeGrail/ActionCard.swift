@@ -34,6 +34,25 @@ struct ActionCardLabel: View {
     }
 }
 
+/// A button of the header of a page. All pages show their actions as a row of these, under the name.
+struct ActionCardButton: View {
+    let systemImage: String
+    let title: String
+    let detail: String
+    var badge: String?
+    var isBusy = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ActionCardLabel(systemImage: systemImage, title: title, detail: detail, badge: badge, isBusy: isBusy)
+        }
+        .buttonStyle(.plain)
+        .actionCard()
+        .disabled(isBusy)
+    }
+}
+
 extension View {
     /// The tinted box around an action card, which fills the width of its column.
     func actionCard() -> some View {

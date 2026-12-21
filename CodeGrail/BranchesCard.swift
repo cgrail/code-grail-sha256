@@ -1,7 +1,8 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The local branches of a project. A branch without a worktree can be reset to the main branch or deleted.
+/// The local branches of a project. A click on a checked out branch shows its folder. A branch without a worktree
+/// has a trash button, and a context menu that opens it in a new worktree, resets it to the main branch or deletes it.
 struct BranchesCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -44,24 +45,53 @@ struct BranchesCard: View {
         }
     }
 
+    @ViewBuilder
     private func row(_ branch: LocalBranch) -> some View {
-        HStack(spacing: 12) {
+        let label = HStack(spacing: 12) {
             Text(branch.name).chip(theme.accent)
             Text(branch.subject).lineLimit(1).foregroundStyle(.secondary)
             Spacer()
             Text(Age.text(of: branch.date)).font(.caption).foregroundStyle(.secondary)
-            if let target = targets.first(where: { $0.branch == branch.name }) {
-                // Git refuses to change a branch that a folder has checked out.
-                Button("Open") { model.selectedPath = target.path }
-                    .help("Show the folder \(target.name), which has this branch checked out")
-            } else {
-                Menu("Actions") {
-                    if let mainBranch {
-                        Button("Reset to \(mainBranch)…") { request = .reset(branch.name, to: mainBranch) }
-                    }
-                    Button("Delete…") { request = .delete(branch.name) }
+        }
+        if let target = targets.first(where: { $0.branch == branch.name }) {
+            // Git refuses to change a branch that a folder has checked out, so a click only shows the folder.
+            Button { model.selectedPath = target.path } label: {
+                HStack(spacing: 12) {
+                    label
+                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                 }
-                .fixedSize()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Show the folder \(target.name), which has this branch checked out")
+        } else {
+            HStack(spacing: 12) {
+                label
+                Button("Delete…", systemImage: "trash") { request = .delete(branch.name) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .help("Delete the branch \(branch.name)")
+            }
+            .contentShape(Rectangle())
+            .contextMenu {
+                Button("New Worktree") { openInWorktree(branch.name) }
+                if let mainBranch {
+                    Button("Reset to \(mainBranch)…") { request = .reset(branch.name, to: mainBranch) }
+                }
+                Divider()
+                Button("Delete…") { request = .delete(branch.name) }
+            }
+        }
+    }
+
+    /// Checks out the branch in a new worktree and shows it.
+    private func openInWorktree(_ branch: String) {
+        message = nil
+        Task {
+            do {
+                try await model.createWorktree(project: project, branch: branch, createBranch: false, baseRef: nil)
+            } catch {
+                message = error.localizedDescription
             }
         }
     }
