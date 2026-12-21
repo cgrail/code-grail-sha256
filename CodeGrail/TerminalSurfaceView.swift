@@ -15,7 +15,8 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
     private var keyText: [String]?
     private var markedText = NSMutableAttributedString()
 
-    init(command: String, workingDirectory: String? = nil) {
+    /// `input` is text that the terminal types after the start, like a command line with Return.
+    init(command: String, workingDirectory: String? = nil, input: String? = nil) {
         super.init(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
         guard let app = GhosttyRuntime.shared.app else { return }
         var config = ghostty_surface_config_new()
@@ -26,9 +27,12 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
         config.context = GHOSTTY_SURFACE_CONTEXT_WINDOW
         surface = command.withCString { command in
             (workingDirectory ?? NSHomeDirectory()).withCString { folder in
-                config.command = command
-                config.working_directory = folder
-                return ghostty_surface_new(app, &config)
+                (input ?? "").withCString { input in
+                    config.command = command
+                    config.working_directory = folder
+                    config.initial_input = input
+                    return ghostty_surface_new(app, &config)
+                }
             }
         }
         let options: NSTrackingArea.Options = [.mouseMoved, .mouseEnteredAndExited, .inVisibleRect, .activeAlways]

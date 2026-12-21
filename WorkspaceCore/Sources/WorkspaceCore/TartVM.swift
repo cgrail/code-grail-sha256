@@ -17,7 +17,7 @@ public struct TartVM: Sendable {
     public static let user = "admin"
     public static let namePrefix = "cg-"
     /// Installs Tart with Homebrew, in a terminal on the Mac.
-    public static let installCommand = TerminalCommand.onMac("brew install openai/tools/tart")
+    public static let installCommand = "brew trust openai/tools; brew install openai/tools/tart"
     public static let website = URL(string: "https://tart.run")!
     public static let editorPort = 8000
     /// The folder on the Mac with the editor token, which each VM reads. It holds nothing else.

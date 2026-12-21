@@ -45,15 +45,16 @@ public struct Prerequisite: Identifiable, Equatable, Sendable {
         }
     }
 
-    /// A command line that installs or sets up the item in a terminal on the Mac. `nil` when the user must do it.
+    /// A command line that installs or sets up the item. A terminal on the Mac types it into the login shell.
+    /// `nil` when the user must do it.
     public var setupCommand: String? {
         switch item {
         case .containerTool, .gitIdentity: return nil
-        case .git: return TerminalCommand.onMac("xcode-select --install")
-        case .gitHubCLI: return TerminalCommand.onMac("brew install gh && gh auth login")
-        case .gitHubSignIn: return TerminalCommand.onMac("gh auth login")
-        case .gitLFS: return TerminalCommand.onMac("brew install git-lfs")
-        case .claudeCode: return TerminalCommand.onMac("curl -fsSL https://claude.ai/install.sh | bash")
+        case .git: return "xcode-select --install"
+        case .gitHubCLI: return "brew install gh && gh auth login"
+        case .gitHubSignIn: return "gh auth login"
+        case .gitLFS: return "brew install git-lfs"
+        case .claudeCode: return "curl -fsSL https://claude.ai/install.sh | bash"
         case .tart: return TartVM.installCommand
         }
     }

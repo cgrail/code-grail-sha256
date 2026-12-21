@@ -23,8 +23,9 @@ public enum AskClaude {
         return lines.joined(separator: "\n\n")
     }
 
-    /// A terminal command that starts Claude Code on the Mac with `prompt`.
+    /// A command line that starts Claude Code with `prompt`. A terminal on the Mac types it into the login shell.
+    /// shortcut: needs `claude` in the PATH of the login shell; type `~/.local/bin/claude` if it is not.
     public static func command(prompt: String) -> String {
-        TerminalCommand.onMac(findClaude + "; " + TerminalCommand.line(["claude", prompt]))
+        TerminalCommand.line(["claude", prompt])
     }
 }

@@ -32,7 +32,7 @@ The sidebar on the left shows your projects and their worktrees. The right side 
   Commits in the containers use the name of your GitHub profile when the GitHub CLI is signed in, and else `user.name`.
 - Optional: the GitHub CLI `gh`, to clone projects from GitHub.
 - Optional: the VS Code app, to run a folder without a container.
-- Optional: Tart, to run a project in a macOS VM. Install it with `brew install openai/tools/tart`. **Before You Start** checks it, and a VM that cannot start without it shows **Install with Homebrew**.
+- Optional: Tart, to run a project in a macOS VM. Install it with `brew trust openai/tools; brew install openai/tools/tart`. **Before You Start** checks it, and a VM that cannot start without it shows **Install with Homebrew**.
 
 When the app starts the first time, it checks these items and shows the missing ones in the window **Before You Start**.
 Later starts show the window only when a required item is missing.
@@ -166,7 +166,7 @@ Claude Code must be installed on the Mac. The window **Before You Start** can in
 
 ## The terminal of the workspace
 
-**Terminal** at the bottom of the sidebar, next to **Settings** (⌘,), opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Ask Claude…** and **Install with Homebrew** for Tart run in new tabs of it. When such a command ends, the tab shows its exit status and continues with your login shell.
+**Terminal** at the bottom of the sidebar, next to **Settings** (⌘,), opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Ask Claude…** and **Install with Homebrew** for Tart run in new tabs of it. The tab types the command into your login shell, so the shell stays when the command ends, and ↑ gives the command again.
 
 ## VS Code and the terminal
 

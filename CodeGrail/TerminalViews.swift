@@ -127,6 +127,6 @@ struct CommandTerminalSheet: View {
         }
         .padding()
         .frame(width: 720, height: 460)
-        .onAppear { terminal = TerminalSurfaceView(command: command) }
+        .onAppear { terminal = TerminalSurfaceView(typing: command) }
     }
 }

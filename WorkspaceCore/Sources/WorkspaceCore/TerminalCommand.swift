@@ -56,22 +56,12 @@ public enum TerminalCommand {
     }
 
     /// Installs Git LFS on the Mac with Homebrew, then checks out the files of a clone that failed without it.
-    /// One command, because Ghostty runs it after `exec`.
+    /// Like each command for a command terminal, the terminal types it into the login shell of the user.
+    /// So it goes into the history of the shell, and the shell stays when it ends. It works in zsh, bash and fish.
     public static func installGitLFS(checkingOut clonePath: String) -> String {
-        onMac(line(["brew", "install", "git-lfs"]) + " && " + line(["cd", clonePath])
-              + " && " + line(["git", "restore", "--source=HEAD", ":/"]))
+        line(["brew", "install", "git-lfs"]) + " && " + line(["cd", clonePath])
+            + " && " + line(["git", "restore", "--source=HEAD", ":/"])
     }
-
-    /// Runs `script` in `/bin/sh` on the Mac, with the search path of `HostSearchPath`.
-    /// When the script ends, the terminal shows its exit status and continues with the login shell,
-    /// so the user can read the output and try again. One command, because Ghostty runs it after `exec`.
-    public static func onMac(_ script: String) -> String {
-        line(["/bin/sh", "-c", "PATH=\(quoted(HostSearchPath.value)); export PATH; " + script + keepShell])
-    }
-
-    static let keepShell = #"""
-        ; s=$?; printf '\n\033[2mThe command ended with status %s.\033[0m\n' "$s"; exec "${SHELL:-/bin/zsh}" -l
-        """#
 
     /// Joins `words` into one line for `/bin/sh -c`. Words with other characters than letters,
     /// digits and `/._-=:` get single quotes.

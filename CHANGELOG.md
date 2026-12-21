@@ -3,7 +3,7 @@
 ## 0.3.0
 
 - **Settings** fills the main window, with the scroll bar at its right edge. The rows keep their width in the middle.
-- A terminal that runs a command, like **Install with Homebrew** or **Ask Claude…**, shows the exit status when the command ends and continues with your login shell. It does not close.
+- A terminal that runs a command, like **Install with Homebrew** or **Ask Claude…**, types the command into your login shell. The shell stays when the command ends, and ↑ gives the command again. **Install with Homebrew** for Tart trusts the tap `openai/tools` first, because Homebrew asks for it.
 - **Settings** (⌘,) shows in the main window, from the bottom of the sidebar, not in a separate window. **Network Access** shows in place of the page with **Back**, not in a dialog, and saves each change at once.
 - When a start fails, the **Container** or **VM** card of **Overview** says what to do and has the buttons for it: **Install with Homebrew** for Tart, **Download the Container Tool**, or **Show Log** and **Ask Claude…**, and **Try Again**.
 - **Terminal** at the bottom of the sidebar opens shells on the Mac in the workspace folder. **Ask Claude…** runs Claude Code in a new tab of it, not in a window.

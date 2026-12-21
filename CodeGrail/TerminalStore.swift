@@ -60,7 +60,8 @@ final class TerminalStore {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target))
     }
 
-    /// Opens a new tab that runs `command` on the Mac in the folder of `target`, and shows it. `profile` names the tab.
+    /// Opens a new tab with the login shell on the Mac in the folder of `target`, types `command` into it and shows it.
+    /// The shell stays when the command ends, and the command is in its history. `profile` names the tab.
     func run(_ command: String, as profile: TerminalProfile, for target: EditorTarget) {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target, command: command))
     }
@@ -102,8 +103,8 @@ final class TerminalStore {
     private func pane(_ profile: TerminalProfile, for target: EditorTarget, command: String? = nil) -> TerminalPane {
         let profile = command == nil ? profile.on(runtime(target), macShells: macShells) : profile
         let pane = TerminalPane(profile: profile,
-                                view: TerminalSurfaceView(command: command ?? TerminalCommand.shell(profile, for: target),
-                                                          workingDirectory: target.path),
+                                view: command.map { TerminalSurfaceView(typing: $0, in: target.path) }
+                                    ?? TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target), workingDirectory: target.path),
                                 runsCommand: command != nil)
         pane.view.focusWhenAttached = true
         let id = pane.id
@@ -117,6 +118,13 @@ final class TerminalStore {
 
 /// The login shell of the user, like Terminal uses it.
 private let loginShell = getpwuid(getuid()).flatMap { String(validatingCString: $0.pointee.pw_shell) } ?? "/bin/zsh"
+
+extension TerminalSurfaceView {
+    /// The login shell of the user on the Mac in `folder`, with `command` typed into it. The shell stays when the command ends.
+    convenience init(typing command: String, in folder: String? = nil) {
+        self.init(command: TerminalCommand.macShell(loginShell), workingDirectory: folder, input: command + "\n")
+    }
+}
 
 extension AppModel {
     /// The shell that a new terminal tab runs, from the settings.
