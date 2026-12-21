@@ -34,6 +34,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var projectsWithoutAutoStart: [String] = []
     /// The projects whose VMs start when a folder is selected or the app starts, by project path.
     public var projectsWithVMAutoStart: [String] = []
+    /// The ports that the user sets for the container of a folder, by path. See `PortMapping`.
+    public var portMappings: [String: [PortMapping]] = [:]
     /// Hosts that containers can reach in addition to the built-in list: the hosts of **Network Access** of the project,
     /// from `containerSettings(projectPath:)`. Not saved: up to 0.3 the settings had hosts for all projects.
     public var extraAllowedHosts: [String]
@@ -49,7 +51,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var mainSyncDefault = MainSyncAction.rebase
     /// When the app starts, it starts the editors of this many of the last used targets. 0 turns it off.
     public var warmStartCount = 3
-    /// Ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
+    /// Not read: up to 0.3 the settings had forwarded ports for all containers. `portMappings` of each container replace them.
     public var forwardedPorts: [Int] = []
     public var editorAssistant = EditorAssistant.claude
     /// The accent color of the app.
@@ -176,6 +178,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case projectMemoryGB
         case projectsWithoutAutoStart
         case projectsWithVMAutoStart
+        case portMappings
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -197,7 +200,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
             ?? fallback.autoUpdateBranches
         warmStartCount = try container.decodeIfPresent(Int.self, forKey: .warmStartCount) ?? fallback.warmStartCount
         recentTargetPaths = try container.decodeIfPresent([String].self, forKey: .recentTargetPaths) ?? []
-        forwardedPorts = try container.decodeIfPresent([Int].self, forKey: .forwardedPorts) ?? fallback.forwardedPorts
+        forwardedPorts = fallback.forwardedPorts
         // An unknown value from a newer version gets the default.
         mainSyncDefault = (try? container.decodeIfPresent(MainSyncAction.self, forKey: .mainSyncDefault)) ?? fallback.mainSyncDefault
         editorAssistant = (try? container.decodeIfPresent(EditorAssistant.self, forKey: .editorAssistant)) ?? fallback.editorAssistant
@@ -221,6 +224,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         projectMemoryGB = try container.decodeIfPresent([String: Int].self, forKey: .projectMemoryGB) ?? [:]
         projectsWithoutAutoStart = try container.decodeIfPresent([String].self, forKey: .projectsWithoutAutoStart) ?? []
         projectsWithVMAutoStart = try container.decodeIfPresent([String].self, forKey: .projectsWithVMAutoStart) ?? []
+        portMappings = try container.decodeIfPresent([String: [PortMapping]].self, forKey: .portMappings) ?? [:]
     }
 }
 

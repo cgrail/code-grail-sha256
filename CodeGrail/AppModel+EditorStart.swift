@@ -14,14 +14,9 @@ extension AppModel {
                 throw CocoaError(.featureUnsupported, userInfo: [NSLocalizedDescriptionKey: "No free port found."])
             }
             let identity = await gitIdentity()
-            let ports = PortForwarding.plan(
-                ports: PortForwarding.ports(in: target.path, settings: settings.forwardedPorts,
-                                            read: { try? String(contentsOfFile: $0, encoding: .utf8) }),
-                isFree: EditorSupport.isFree, freePort: EditorSupport.freePort)
-            sessions[target.path]?.ports = ports
             let spec = ContainerSpec(target: target, settings: settings.containerSettings(projectPath: target.projectPath), hostPort: port, token: editorToken,
                                      gitIdentity: identity, gitToken: await gitToken(),
-                                     hostClaude: try EditorSupport.hostClaude(), proxyPort: Int(EditorProxy.standardPort), ports: ports)
+                                     hostClaude: try EditorSupport.hostClaude(), proxyPort: Int(EditorProxy.standardPort))
             proxy.setRoute(spec.containerName, port: port)
             try await containers.start(spec, report: report)
 

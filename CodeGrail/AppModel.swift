@@ -68,6 +68,10 @@ final class AppModel {
     var vms: TartVM { TartVM(runner: runner) }
     /// The firewall proxy of each VM with the host-only network, by VM name.
     @ObservationIgnored var vmProxies: [String: HostFilterProxy] = [:]
+    /// The listeners on the Mac for the servers in the containers.
+    let portForwarders = PortForwarders()
+    /// The pages that programs in a container asked to open before their server was forwarded, by path, with the tries left.
+    @ObservationIgnored var waitingPages: [String: [String: Int]] = [:]
     /// The recent stats and the data of the day of each container. `watchUsage` fills it.
     var usage = ContainerUsage.load()
     /// The folders whose Claude Code in VS Code waits for the user, by path. See `checkEditorAttention`.
@@ -90,6 +94,7 @@ final class AppModel {
         }
         Task { await checkPrerequisites(showsWhenMissing: true) }
         watchUsage()
+        watchPorts()
         watchChangedFiles()
         Task { [weak self] in
             while true {
@@ -245,6 +250,7 @@ final class AppModel {
         idle.forget(path)
         guard let session = sessions[path] else { return }
         sessions[path] = nil
+        portForwarders.set([], address: "", owner: path)
         webViews.remove(path: path)
         terminals.closeContainerTerminals(path: path)
         if session.containerName == LocalEditor.routeName {

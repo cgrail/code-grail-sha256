@@ -29,12 +29,10 @@ public struct ContainerSpec: Equatable, Sendable {
     public let proxyPort: Int?
     /// Folders on the Mac that all containers share, for example the Claude Code sign-in.
     public let sharedFolders: SharedFolders
-    /// Ports of servers in the container that the Mac can reach.
-    public let ports: [PortForward]
 
     public init(target: EditorTarget, settings: AppSettings, hostPort: Int, token: String,
                 gitIdentity: GitIdentity?, gitToken: String? = nil, hostClaude: HostClaude? = nil,
-                proxyPort: Int? = nil, sharedFolders: SharedFolders = .standard, ports: [PortForward] = []) {
+                proxyPort: Int? = nil, sharedFolders: SharedFolders = .standard) {
         self.target = target
         self.settings = settings
         self.hostPort = hostPort
@@ -44,7 +42,6 @@ public struct ContainerSpec: Equatable, Sendable {
         self.hostClaude = hostClaude
         self.proxyPort = proxyPort
         self.sharedFolders = sharedFolders
-        self.ports = ports
     }
 
     /// A stable container name for the target, for example `ww-project1-main-3f9a01`.
@@ -102,11 +99,7 @@ public struct ContainerSpec: Equatable, Sendable {
                  "--env", "WW_FIREWALL=\(settings.firewallEnabled ? "on" : "off")",
                  "--env", "WW_EDITOR_SETTINGS=" + EditorSettings.json(settings.editorSettings),
                  // The firewall of the container finds the addresses of exact host names only: it skips `*.example.com`.
-                 "--env", "WW_EXTRA_HOSTS=\(extraAllowedHosts.filter { !$0.hasPrefix("*.") }.joined(separator: ","))",
-                 "--env", "WW_PORTS=" + ports.map { "\($0.relayPort):\($0.containerPort)" }.joined(separator: ",")]
-        for port in ports {
-            args += ["--publish", "127.0.0.1:\(port.hostPort):\(port.relayPort)"]
-        }
+                 "--env", "WW_EXTRA_HOSTS=\(extraAllowedHosts.filter { !$0.hasPrefix("*.") }.joined(separator: ","))"]
         if let gitIdentity {
             for key in ["GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"] {
                 args += ["--env", "\(key)=\(gitIdentity.name)"]

@@ -46,7 +46,7 @@ struct OverviewView: View {
                     // On the Mac, the app sees no network of the folder: the firewall is in the container.
                     if model.settings.usesContainer(target) {
                         ContainerCard(target: target)
-                        NetworkCard(connections: model.settings.containerSettings(projectPath: target.projectPath).firewallEnabled ? connections : nil, ports: session?.ports ?? []) {
+                        NetworkCard(path: target.path, connections: model.settings.containerSettings(projectPath: target.projectPath).firewallEnabled ? connections : nil, ports: session?.ports ?? []) {
                             model.terminals.showNetwork(path: target.path, default: model.settings.defaultView)
                         }
                         .frame(width: 400)

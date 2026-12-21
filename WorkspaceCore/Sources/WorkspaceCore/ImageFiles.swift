@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 28
+    public static let version = 29
     public static let imageTag = "code-grail:\(version)"
 
     public static let all: [String: String] = [
@@ -17,6 +17,7 @@ public enum ImageFiles {
         "fish_prompt.fish": fishPrompt,
         "ls.fish": fishLs,
         "port-relay.js": portRelay,
+        "xdg-open": xdgOpen,
         "machine-settings.js": machineSettings,
         "managed-settings.json": EditorAttention.managedSettings
     ]
@@ -51,6 +52,10 @@ public enum ImageFiles {
 
     COPY entrypoint.sh init-firewall.sh git-credential-token.sh disable-trust.js allowed-hosts.txt port-relay.js machine-settings.js /usr/local/share/code-grail/
     RUN chmod 755 /usr/local/share/code-grail/*.sh
+
+    # Programs that open a web page, like a dev server, ask the app on the Mac to open it.
+    COPY xdg-open /usr/local/bin/
+    RUN chmod 755 /usr/local/bin/xdg-open
 
     # A short prompt: the container shows only one worktree, so the full path tells nothing.
     # ls shows one entry per line, with readable sizes and a mark for folders.
@@ -133,11 +138,9 @@ public enum ImageFiles {
       done
     fi
 
-    # Forwarded ports: a relay as dev, so that servers that listen only on localhost are reachable from the Mac.
-    if [ -n "${WW_PORTS:-}" ]; then
-      setpriv --reuid=dev --regid=dev --init-groups --inh-caps=-all --bounding-set=-all --no-new-privs \
-        node /usr/local/share/code-grail/port-relay.js &
-    fi
+    # Forwarded ports: a relay as dev finds the servers, and makes the servers on localhost reachable from the Mac.
+    setpriv --reuid=dev --regid=dev --init-groups --inh-caps=-all --bounding-set=-all --no-new-privs \
+      node /usr/local/share/code-grail/port-relay.js &
 
     # The VS Code settings of the app, like the assistant and Retro. They come after the user settings in the browser.
     setpriv --reuid=dev --regid=dev --init-groups node /usr/local/share/code-grail/machine-settings.js "${WW_EDITOR_SETTINGS:-null}" \
@@ -219,11 +222,9 @@ public enum ImageFiles {
 
     # The app on the host connects to the editor port.
     iptables -A INPUT -p tcp --dport 8000 -j ACCEPT
-    # The relay ports of the forwarded ports, for example "40000:3000".
-    IFS=',' read -r -a ports <<< "${WW_PORTS:-}"
-    for pair in "${ports[@]}"; do
-      [ -n "$pair" ] && iptables -A INPUT -p tcp --dport "${pair%%:*}" -j ACCEPT
-    done
+    # The forwarded ports: the Mac connects from the address of the gateway. Other containers stay out.
+    gateway="$(ip route | awk '/^default/ {print $3; exit}')"
+    [ -n "$gateway" ] && iptables -A INPUT -p tcp -s "$gateway" -j ACCEPT
     iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
     iptables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
     # The network log of the app: each new outgoing connection, allowed or blocked.
@@ -241,21 +242,6 @@ public enum ImageFiles {
       exit 1
     fi
     echo "Firewall is active."
-    """#
-
-    /// Forwards each `relay:target` pair of `WW_PORTS` from all addresses to the target port on localhost.
-    /// The target can listen on 127.0.0.1 or ::1, so the relay tries both.
-    static let portRelay = #"""
-    const net = require("net");
-    for (const pair of (process.env.WW_PORTS || "").split(",").filter(Boolean)) {
-      const [listen, target] = pair.split(":").map(Number);
-      net.createServer((client) => {
-        const server = net.connect({ port: target, host: "localhost", autoSelectFamily: true });
-        client.pipe(server).pipe(client);
-        server.on("error", () => client.destroy());
-        client.on("error", () => server.destroy());
-      }).listen(listen, "0.0.0.0");
-    }
     """#
 
     /// Hosts that every container can reach when the firewall is on.

@@ -11,37 +11,42 @@ final class PortForwardingTests: XCTestCase {
               "forwardPorts": [3000, "5173", "localhost:8080", "db:5432",],
             }
             """
-        let ports = PortForwarding.ports(in: "/w", settings: [3000, 9000, 0]) { path in
+        let mappings = [PortMapping(containerPort: 3000, hostPort: 4000), PortMapping(containerPort: 9000), PortMapping(containerPort: 0)]
+        let pinned = PortForwarding.pinned(in: "/w", mappings: mappings) { path in
             path == "/w/.devcontainer/devcontainer.json" ? file : nil
         }
-        XCTAssertEqual(ports, [3000, 5173, 8080, 9000])
+        XCTAssertEqual(pinned, [PortMapping(containerPort: 3000, hostPort: 4000), PortMapping(containerPort: 9000),
+                                PortMapping(containerPort: 5173), PortMapping(containerPort: 8080)])
     }
 
     func testUsesTheFileInTheProjectFolderAndNoFile() {
-        XCTAssertEqual(PortForwarding.ports(in: "/w", settings: []) { $0 == "/w/.devcontainer.json" ? #"{"forwardPorts":[4000]}"# : nil },
-                       [4000])
-        XCTAssertEqual(PortForwarding.ports(in: "/w", settings: [1]) { _ in "not json" }, [1])
+        XCTAssertEqual(PortForwarding.pinned(in: "/w", mappings: []) { $0 == "/w/.devcontainer.json" ? #"{"forwardPorts":[4000]}"# : nil },
+                       [PortMapping(containerPort: 4000)])
+        XCTAssertEqual(PortForwarding.pinned(in: "/w", mappings: [PortMapping(containerPort: 1)]) { _ in "not json" },
+                       [PortMapping(containerPort: 1)])
     }
 
-    func testPlanKeepsFreePortsAndMovesUsedOnes() {
+    func testMappingsReadAPortOrAPortAndItsPortOnTheMac() {
+        let mappings = PortMapping.parse(" 3000:4000, 5173 ,x, 1:2:3, 0, 8080:70000")
+        XCTAssertEqual(mappings, [PortMapping(containerPort: 3000, hostPort: 4000), PortMapping(containerPort: 5173)])
+        XCTAssertEqual(PortMapping.text(mappings), "3000:4000, 5173")
+    }
+
+    func testPlanForwardsFoundAndPinnedPortsAndKeepsTheirPortsOnTheMac() {
         var next = 50000
-        let plan = PortForwarding.plan(ports: [3000, 5432], isFree: { $0 == 3000 }, freePort: {
+        let freePort = { () -> Int? in
             next += 1
             return next
-        })
-        XCTAssertEqual(plan, [
-            PortForward(containerPort: 3000, hostPort: 3000, relayPort: 40000),
-            PortForward(containerPort: 5432, hostPort: 50001, relayPort: 40001),
-        ])
-        XCTAssertEqual(PortForwarding.plan(ports: [1], isFree: { _ in false }, freePort: { nil }), [])
-    }
-
-    func testRunArgumentsPublishTheRelayPorts() {
-        let spec = ContainerSpec(target: Sample.worktree("project1-main", project: "project1"), settings: .defaults,
-                                 hostPort: 1, token: "t", gitIdentity: nil,
-                                 ports: [PortForward(containerPort: 3000, hostPort: 3001, relayPort: 40000)])
-        let args = spec.runArguments
-        XCTAssertTrue(args.contains("127.0.0.1:3001:40000"))
-        XCTAssertTrue(args.contains("WW_PORTS=40000:3000"))
+        }
+        let plan = PortForwarding.plan(pinned: [PortMapping(containerPort: 3000, hostPort: 4000)], found: [5173, 5432, 3000],
+                                       current: [], isFree: { $0 != 5432 }, freePort: freePort)
+        XCTAssertEqual(plan, [PortForward(containerPort: 3000, hostPort: 4000), PortForward(containerPort: 5173, hostPort: 5173),
+                              PortForward(containerPort: 5432, hostPort: 50001)])
+        // The app listens on the current ports, so they are not free, and they stay. A stopped server loses its port.
+        let again = PortForwarding.plan(pinned: [PortMapping(containerPort: 3000)], found: [5432],
+                                        current: plan, isFree: { _ in false }, freePort: freePort)
+        XCTAssertEqual(again, [PortForward(containerPort: 3000, hostPort: 4000), PortForward(containerPort: 5432, hostPort: 50001)],
+                       "a mapping without its own port keeps the port on the Mac")
+        XCTAssertEqual(PortForwarding.plan(pinned: [], found: [1], current: [], isFree: { _ in false }, freePort: { nil }), [])
     }
 }

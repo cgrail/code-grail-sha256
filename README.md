@@ -254,16 +254,26 @@ Select **macOS VM** in the **Sandbox** card on the page of a project to run its 
 
 ## Open servers of the container on the Mac
 
-The Mac can reach servers in the container, for example a web app on port 3000.
+The Mac can reach servers in the container, for example a web app on port 3000. The app finds them itself.
 
-1. List the ports in `forwardPorts` of `.devcontainer/devcontainer.json` in the project, or in **Forwarded ports** in the settings.
-2. Start the editor again.
-3. Start the server in the container.
-4. Click **Ports** in the toolbar and select the port. The browser opens `http://localhost:<port>`.
+1. Start the server in the container, for example `npm run dev`.
+2. Within some seconds, the app forwards its port to the same port on the Mac.
+3. Click **Ports** in the toolbar and select the port, or click its link in the **Network** card of **Overview**. The browser opens `http://localhost:<port>`.
 
-The server can listen only on `localhost`: a relay in the container forwards to it.
+A relay in the container finds the servers of the user `dev` each second. VS Code and its extensions stay out.
+The server can listen only on `localhost`: the relay makes it reachable on the address of the container.
+When the server stops, the app stops the forward and the port on the Mac is free again.
 If another program on the Mac uses the port, the app selects a free port. The **Ports** menu shows it.
-`forwardPorts` entries of other containers, such as `db:5432`, stay out.
+
+**Ports** in the **Network** card sets ports of this container only. Press Return to apply them, without a restart:
+
+- `3000` forwards port 3000 also before a server listens on it.
+- `3000:4000` forwards port 3000 of the container to port 4000 on the Mac.
+
+The ports in `forwardPorts` of `.devcontainer/devcontainer.json` stay forwarded too. Entries of other containers, such as `db:5432`, stay out.
+
+When a program in the container opens a page with `xdg-open`, like `vite --open`, the browser on the Mac opens it with the port on the Mac.
+The app opens only pages of servers in the container, like `http://localhost:3000`. It does not open other addresses, because a program in the container sends them.
 
 ## Open Quickly
 
@@ -432,7 +442,7 @@ Install the Claude Code extension one time from the Extensions view of any edito
 | User | The editor and Claude Code run as the user `dev`, with no Linux capabilities. |
 | Root file system | Read-only when this setting is on. |
 | Resources | CPUs from the settings, memory of the project. |
-| Forwarded ports | Only on `127.0.0.1`, and only the ports from `devcontainer.json` and the settings. |
+| Forwarded ports | Only on `127.0.0.1` of the Mac. The firewall of the container lets in connections from the Mac only, not from other containers. Ports from 1024 up. |
 | Editor port | Only on `127.0.0.1`. The app connects through port 47800, with a random token for each app start. |
 | Workspace trust | Off. The container is the sandbox, so the editor has no restricted mode. |
 | Git push | Over HTTPS to the git host from the settings, with the git token from the settings or else the token of the GitHub CLI sign-in. The container has no SSH keys. |
@@ -469,7 +479,7 @@ Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settin
 
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
 - **Network Access…** in the **Sandbox** card shows the network rules of the containers and VMs of a project in place of the page. **Back** (⌘[) returns. Each change saves at once. **Limited** allows the hosts of the list, one host per line. Up to version 0.3 the settings had **Firewall** and **More allowed hosts** for all projects. They do not apply anymore: add such hosts to the list of each project. To turn the firewall off, select **Full**. A host does not include its subdomains. In a VM, `*.example.com` allows all subdomains of `example.com`. The firewall of a container skips these lines, because it allows exact host names only. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
-- **Forwarded ports**: ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
+- **Forwarded ports** is gone: each container finds its servers, and the **Network** card of a folder sets its ports. The ports of this setting up to version 0.3 do not apply anymore.
 - **Views**: turn off **VS Code**, **Git** or **GitHub** if you do not use them. A view that is off has no place at the top of the window and no shortcut, and the shortcuts of the views after it move one number down. A link in a card, like **Show All** in the history, still opens it.
 - **Theme**: **System** (the default, follows macOS), **Light**, **Dark** or **Retro**, for the app, VS Code and the terminal. **Retro** is blue and light blue, like the start screen of an 8-bit home computer. VS Code changes between light and dark at once. **Retro** applies to VS Code when an editor starts again.
 - **Accent color**: the color of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**. **Retro** has its own colors.

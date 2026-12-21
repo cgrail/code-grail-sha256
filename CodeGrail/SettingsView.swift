@@ -23,14 +23,10 @@ struct SettingsView: View {
                 Stepper("CPUs: \(model.settings.cpus)", value: $model.settings.cpus, in: 1...16)
                 Stepper("Memory: \(model.settings.memoryGB) GB", value: $model.settings.memoryGB, in: AppSettings.memoryRangeGB)
                     .help("The memory of each container and VM. The Sandbox card of a project can give the project a different value.")
-                TextField("Forwarded ports", text: Binding(
-                    get: { model.settings.forwardedPorts.map(String.init).joined(separator: ", ") },
-                    set: { model.settings.forwardedPorts = $0.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) } }
-                ), prompt: Text("3000, 5173"))
             } header: {
                 Text("Containers")
             } footer: {
-                Text("Changes apply when an editor starts again. Network Access in the Sandbox card of a project sets the hosts that its containers and VMs can reach. The forwarded ports add to forwardPorts in .devcontainer/devcontainer.json.")
+                Text("Changes apply when an editor starts again. Network Access in the Sandbox card of a project sets the hosts that its containers and VMs can reach. The Network card of each folder shows and sets its forwarded ports.")
             }
 
             Section {
