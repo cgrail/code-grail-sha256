@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The start of a VM shows the download size of the image of the project, like "The first download of macOS 27 Golden Gate with Homebrew is 34 GB", not "some 50 GB".
 - A folder in a macOS VM has the tab **VM** after **VS Code**. **Open Screen** shows the desktop of the VM in Screen Sharing.
 - The **VM** card of **Overview** shows graphs of the CPU use and the memory use of the VM, the data it received and sent today, and the space of its disk, like the **Container** card.
 - A VM with its firewall does not start when the firewall of the Mac blocks incoming connections to Code Grail, because the VM could not reach the proxy of the app. The app says so and offers **Allow in the Terminal**, **Firewall Settings**, **Turn Off the VM Firewall** and **Try Again**.

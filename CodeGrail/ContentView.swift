@@ -173,7 +173,7 @@ struct EditorArea: View {
             let session = model.sessions[target.path]
             switch session?.state {
             case .starting(let step):
-                if let session { StartingView(step: step, session: session) }
+                if let session { StartingView(step: step, session: session, image: model.settings.vmImage(projectPath: target.projectPath)) }
             case .failed(let message):
                 if let session {
                     StartFailedView(message: message, session: session) { model.restartEditor(for: target) }

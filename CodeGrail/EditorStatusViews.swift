@@ -6,6 +6,7 @@ import WorkspaceCore
 struct StartingView: View {
     let step: StartStep
     let session: EditorSession
+    var image = VMImage.standard
     @AppStorage("expandsStartLog") private var isExpanded = false
     private var isVM: Bool { TartVM.isVM(session.containerName) }
 
@@ -18,7 +19,7 @@ struct StartingView: View {
                     .foregroundStyle(.tint)
                     .symbolEffect(.pulse)
                 Text(isVM ? "Setting Up the VM" : "Setting Up the Container").font(.title2.weight(.semibold))
-                StartStepList(current: step, vm: isVM)
+                StartStepList(current: step, vm: isVM, image: image)
             }
             HStack(spacing: 12) {
                 if isExpanded { Text(step.label(vm: isVM)).font(.headline) }
@@ -59,6 +60,7 @@ private struct StartStepList: View {
     @Environment(\.theme) private var theme
     let current: StartStep
     let vm: Bool
+    let image: VMImage
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -76,8 +78,8 @@ private struct StartStepList: View {
                     .frame(width: 18)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(step.title(vm: vm)).fontWeight(step == current ? .semibold : .regular)
-                        if step == current, !step.detail(vm: vm).isEmpty {
-                            Text(step.detail(vm: vm)).font(.caption).foregroundStyle(.secondary)
+                        if step == current, !step.detail(vm: vm, image: image).isEmpty {
+                            Text(step.detail(vm: vm, image: image)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 }

@@ -66,7 +66,7 @@ struct SandboxCard: View {
                 if let pendingImage { model.setVMImage(pendingImage, projectPath: projectPath) }
             }
         } message: {
-            Text("The app deletes the VMs of the project, with the tools that you installed in them. Your folders stay. The next start downloads about \(pendingImage?.downloadGB ?? 0) GB.")
+            Text("The app deletes the VMs of the project, with the tools that you installed in them. Your folders stay. The next start downloads \(pendingImage?.downloadGB ?? 0) GB.")
         }
     }
 
@@ -135,7 +135,7 @@ struct SandboxCard: View {
                            model.settings.vmFirewall(projectPath: projectPath)
                                ? (true, "The firewall on the Mac lets it reach only the hosts of its environment.")
                                : (false, "No firewall: it can reach any host and your local network."),
-                           (false, "The first start downloads some \(image.downloadGB) GB. Each VM needs more memory than a container.")])
+                           (false, "The first start downloads \(image.downloadGB) GB. Each VM needs more memory than a container.")])
         case .mac:
             Facts(icon: "laptopcomputer", title: "Mac", rating: "Not secure", color: theme.danger,
                   system: "Your macOS, without a sandbox",

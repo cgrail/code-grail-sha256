@@ -17,11 +17,11 @@ public enum StartStep: Int, CaseIterable, Sendable {
         }
     }
 
-    /// What can take long in this step. Empty when nothing takes long.
-    public func detail(vm: Bool = false) -> String {
+    /// What can take long in this step. Empty when nothing takes long. `image` is the image of the VM.
+    public func detail(vm: Bool = false, image: VMImage = .standard) -> String {
         switch self {
         case .services: return vm ? "" : "The first start installs the Linux kernel of the container tool."
-        case .image: return vm ? "The first download of the macOS image with Xcode is some 50 GB." : "The first build takes some minutes."
+        case .image: return vm ? "The first download of \(image.title) is \(image.downloadGB) GB." : "The first build takes some minutes."
         case .container: return vm ? "macOS starts in the VM." : ""
         case .editor: return vm ? "The first start downloads VS Code into the VM." : "The first start downloads the VS Code server."
         }

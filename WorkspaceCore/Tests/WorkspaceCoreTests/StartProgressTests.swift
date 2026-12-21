@@ -6,6 +6,8 @@ final class StartProgressTests: XCTestCase {
         XCTAssertEqual(StartStep.services.label(), "Step 1 of 4: Starting the container services")
         XCTAssertEqual(StartStep.editor.label(), "Step 4 of 4: Waiting for the editor")
         XCTAssertTrue(StartStep.image.detail().contains("minutes"))
+        XCTAssertEqual(StartStep.image.detail(vm: true, image: VMImage(version: .tahoe, edition: .xcode)),
+                       "The first download of macOS 26 Tahoe with Xcode is 71 GB.")
         XCTAssertEqual(StartStep.container.detail(), "")
         XCTAssertFalse(StartStep.services.detail().isEmpty)
         XCTAssertFalse(StartStep.editor.detail().isEmpty)
