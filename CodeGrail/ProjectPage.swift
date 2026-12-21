@@ -49,10 +49,36 @@ struct ProjectPage: View {
             }, showAll: {
                 model.terminals.showProjectGit(path: project.path, commit: nil)
             })
+            sandboxCard
             DiskSpaceCard(projects: [project])
         }
         .readsHistory(of: project.path, runner: model.runner, into: $commits, message: $historyMessage)
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }
+    }
+
+    /// Only the choice for all folders. The **Sandbox** card in the overview of a folder has the details.
+    private var sandboxCard: some View {
+        let runtime = model.settings.runtime(projectPath: project.path)
+        return VStack(alignment: .leading, spacing: 12) {
+            CardHeader("Sandbox", systemImage: "lock.shield") {
+                Picker("Sandbox", selection: Binding(get: { runtime }, set: { model.setRuntime($0, for: project) })) {
+                    Text("Container").tag(FolderRuntime.container)
+                    Text("macOS VM").tag(FolderRuntime.vm)
+                    Text("Mac").tag(FolderRuntime.mac)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
+            Text("Where the folders of the project run, also new worktrees. A folder with its own sandbox keeps it.")
+                .foregroundStyle(.secondary)
+            if runtime == .mac {
+                Label("VS Code, the terminal and all programs in them can read and change all your files.",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(theme.warning)
+            }
+        }
+        .card()
     }
 
     private var worktreesCard: some View {

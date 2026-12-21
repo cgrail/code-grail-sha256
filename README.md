@@ -122,7 +122,7 @@ The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the s
    - **Memory** of each container or VM of the project. The default is **Memory** of **Settings**.
    - **Update Automatically**: after each fetch, the main checkout moves forward to its upstream branch when no file is changed. It is on by default.
 
-   The app sets the options before it opens the project. Change them later in the **Overview** of each folder. A change of **Sandbox** there applies only to that folder.
+   The app sets the options before it opens the project. Change them later in the **Overview** of each folder. The **Sandbox** card on the page of the project changes the place of all folders.
 
 The app clones the repository to `<workspace>/<repository name>` and selects it.
 **Clone from GitHub** shows in place of the content, with **Back** (⌘[) at the top. While the clone runs, the page shows the progress in percent and the time. Click **Show Log** to see all output of git.
@@ -230,7 +230,7 @@ VS Code and the terminal run in the container of the selected project or worktre
 The **Sandbox** card in the **Overview** of a folder selects where VS Code and the terminal of the folder run: **Container**, **macOS VM** or **Mac**. **New Worktree** has the same options for the new worktree. Each option shows how secure it is and its system. **Show More** below the options shows the disk, memory, overhead and start time of each option, and what it protects. A container is the most secure: it sees only its folder, its firewall limits the hosts, and the tools that a project installs, like Python packages, Node runtimes or Java compilers, stay in it. On the **Mac**, agents can read, change and delete all your files.
 **Start the container when you select a folder** in the card sets if the containers of the project start when you select a folder or when the app starts. It is on by default. For a VM, the switch is **Start the VM when you select a folder** and off by default, because a VM needs more memory and time. If it is off, a folder whose container or VM does not run shows **Overview**, which has **Start**. If you select **VS Code** or **Terminal**, they also show **Start**. While the container, the VM or VS Code on the Mac starts, and after a failed start, a folder also shows **Overview**. When VS Code is ready, the folder shows the view of the setting **Open projects in**, if you did not select another view.
 **Memory** in the card sets the memory of each container and VM of the project. A project without its own value gets **Memory** of **Settings**. A container or VM gets the new value when it starts again.
-The tag **Project** marks the place of the project, from **Clone from GitHub**. A project that you did not clone with the app runs in containers. Select the place with the tag to follow the project. The other folders of the project stay where they are.
+The **Sandbox** card on the page of a project selects the place of all its folders, also of the worktrees that you add later. A folder with its own place keeps it. In the **Overview** of a folder, the tag **Project** marks the place of the project. Select it to follow the project. The other folders of the project stay where they are.
 The **Overview** of a folder on the Mac then shows a warning in place of the graphs, and has no **Network** card.
 An editor that runs or is selected starts again the other way.
 
@@ -245,7 +245,7 @@ An editor that runs or is selected starts again the other way.
 
 ### Run a folder in a macOS VM
 
-Select **macOS VM** in the **Sandbox** card in the **Overview** of a folder, or in **New Worktree**, to run the folder in a macOS VM of [Tart](https://github.com/openai/tart), for example for Xcode builds.
+Select **macOS VM** in the **Sandbox** card on the page of a project, in the **Overview** of a folder or in **New Worktree** to use macOS VMs of [Tart](https://github.com/openai/tart), for example for Xcode builds.
 
 - Each folder gets its own VM, with the name `cg-` and the name of the folder. The first start downloads the image of the project, and each new VM is a copy of it.
 - Select the image in **macOS** of the **Sandbox** card: macOS 27 Golden Gate or macOS 26 Tahoe, each with Homebrew (some 34 or 27 GB) or with Xcode (some 70 GB). The default is macOS 27 Golden Gate with Homebrew. Select the edition with Xcode for builds of apps for Apple devices. The images without Homebrew are missing, because they have no guest agent of Tart, and the app needs it.

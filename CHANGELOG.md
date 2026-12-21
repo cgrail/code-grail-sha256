@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The page of a project has no **Sandbox** card anymore. The **Overview** of each folder keeps it, with **Network Access…**, **Memory** and the other settings of the project.
+- **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The **Sandbox** card on the page of a project only selects the place of all folders. The card in the **Overview** of each folder has the details, with **Network Access…** and **Memory**.
 - Drag the row of a project in the sidebar to change the order of the projects. **Home** and the lists of projects use the same order. A new project comes last.
 - **Terminal**, **Claude** and **Settings** are on top of each other at the bottom of the sidebar, so their names always fit.
 - **Claude** in **Chat** has tabs, like the terminal. **+** opens a new chat, and each tab keeps its own questions. **Ask Claude…** opens a new tab. A tab gets the first question as its name.
