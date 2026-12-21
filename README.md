@@ -274,13 +274,10 @@ The Mac can reach servers in the container, for example a web app on port 3000. 
 A relay in the container finds the servers of the user `dev` each second. VS Code and its extensions stay out.
 The server can listen only on `localhost`: the relay makes it reachable on the address of the container.
 When the server stops, the app stops the forward and the port on the Mac is free again.
-If another program on the Mac uses the port, the app selects a free port. The **Ports** menu shows it.
+If another program on the Mac uses the port, the app selects a free port. When the port is free again, the app moves the forward back to it. The **Ports** menu shows the port on the Mac.
 A click on a link to a port that is not forwarded shows a bar with **Forward Port**. It adds the port to **Port Forwarding** of this container and opens the link.
 
-The field under **Port Forwarding** in the **Sandbox** card of a folder sets ports of this container only. Press Return to apply them, without a restart:
-
-- `3000` forwards port 3000 also before a server listens on it.
-- `3000:4000` forwards port 3000 of the container to port 4000 on the Mac.
+**Port Forwarding** in the **Sandbox** card of a folder is a table. Each row shows a port of the container and its port on the Mac. A click on the port on the Mac opens it in the browser. To forward a port also before a server listens on it, type the port of the container in the last row, and click **Add**. To use another port on the Mac, for example 4000 for port 3000 of the container, type it in the second field. The change applies without a restart, and only to this container. A row that you added has a trash button.
 
 The ports in `forwardPorts` of `.devcontainer/devcontainer.json` stay forwarded too. Entries of other containers, such as `db:5432`, stay out.
 

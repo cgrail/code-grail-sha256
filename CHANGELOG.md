@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Port Forwarding** is a table with the port of the container and the port on the Mac. Add a port in its last row, and remove it with the trash button. Before, it was a text field like `3000, 3000:4000`. When the port on the Mac was busy for some seconds, for example after a restart of the container, the app forwarded to a random port like 51807 and kept it. Now the forward moves back to the same port when it is free.
 - **New Group…** in **Add** opens folders of different projects in one container, one VS Code window and one terminal. Select a main checkout or a worktree of each project. A group has its own **Overview** with its folders, its own **Sandbox** and its own **Network Access**, and no **Git**. Commits stay in the folder of each project.
 - **Push** next to the commit button in **Git** pushes the branch after each commit. The button then shows **Commit and Push**. The setting applies to all folders and stays after a restart.
 - **Update Automatically** is on by default, in the **Overview** of each folder and in **Clone from GitHub**. A folder updates only when no file is changed and the branch has no own commits. Clear the switch to stop the updates of a folder.

@@ -37,10 +37,33 @@ public struct PortMapping: Codable, Hashable, Sendable {
         }
     }
 
-    /// The text that `parse` reads.
-    public static func text(_ mappings: [PortMapping]) -> String {
-        mappings.map { mapping in mapping.hostPort.map { "\(mapping.containerPort):\($0)" } ?? String(mapping.containerPort) }
-            .joined(separator: ", ")
+    /// The mapping of the fields of **Port Forwarding**: a port of the container, and a port on the Mac or an empty field
+    /// for the same port. `nil` when a field has no valid port.
+    public static func from(container: String, mac: String) -> PortMapping? {
+        let mac = mac.trimmingCharacters(in: .whitespaces)
+        guard !container.contains(":"), !container.contains(","), !mac.contains(":"), !mac.contains(",") else { return nil }
+        let mappings = parse(mac.isEmpty ? container : container + ":" + mac)
+        return mappings.count == 1 ? mappings[0] : nil
+    }
+}
+
+/// A row of the table **Port Forwarding**: a port of the container, its port on the Mac, and the mapping of the user.
+public struct PortRow: Equatable, Identifiable, Sendable {
+    public let containerPort: Int
+    /// The port on the Mac that the app listens on, or `nil` while it does not listen yet.
+    public let hostPort: Int?
+    /// The mapping that the user set, or `nil` for a server that the app found or a port of the dev container file.
+    public let mapping: PortMapping?
+
+    public var id: Int { containerPort }
+
+    /// The forwards that listen, then the mappings of the user that do not listen yet, like before the container runs.
+    public static func rows(forwards: [PortForward], mappings: [PortMapping]) -> [PortRow] {
+        forwards.map { forward in
+            PortRow(containerPort: forward.containerPort, hostPort: forward.hostPort,
+                    mapping: mappings.first { $0.containerPort == forward.containerPort })
+        } + mappings.filter { mapping in !forwards.contains { $0.containerPort == mapping.containerPort } }
+            .map { PortRow(containerPort: $0.containerPort, hostPort: nil, mapping: $0) }
     }
 }
 
@@ -59,7 +82,8 @@ public enum PortForwarding {
     }
 
     /// Gives each pinned and each found port a port on the Mac. A port that is forwarded already keeps its port on the Mac,
-    /// unless its mapping asks for another one.
+    /// unless its mapping asks for another one, or the port that it wants is free again. A port that was busy only
+    /// for some seconds, for example after a restart of the container, so does not keep a random port.
     /// - Parameters:
     ///   - isFree: tells if a port on the Mac is free. The ports of `current` are not free: the app listens on them.
     ///   - freePort: a free port on the Mac, for a port that another program uses.
@@ -72,8 +96,9 @@ public enum PortForwarding {
         var used: Set<Int> = []
         var kept: [Int: PortForward] = [:]
         for mapping in wanted {
+            let port = mapping.hostPort ?? mapping.containerPort
             guard let forward = current.first(where: { $0.containerPort == mapping.containerPort }),
-                  mapping.hostPort == nil || mapping.hostPort == forward.hostPort else { continue }
+                  forward.hostPort == port || (mapping.hostPort == nil && !isFree(port)) else { continue }
             kept[mapping.containerPort] = forward
             used.insert(forward.hostPort)
         }
