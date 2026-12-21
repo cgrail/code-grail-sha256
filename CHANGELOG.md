@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Folder Sizes** in the **Overview** of a folder shows what uses its disk space, like `node_modules`. The largest files and folders come first in a list. A map shows each file as a rectangle, and its area shows the size. Click a folder to show its content.
 - **Network Access** of a folder has **Port Forwarding**, where you add and remove ports. The **Sandbox** card in **Overview** only shows the ports, like `3000 → localhost:4000`.
 - **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The page of a project has **Default Sandbox for New Worktrees** in place of its **Sandbox** card. A new default does not move the folders that the project has now. The **Sandbox** card in the **Overview** of each folder has **Network Access…** and **Memory**.
 - The names of **Terminal**, **Claude** and **Settings** at the bottom of the sidebar align.

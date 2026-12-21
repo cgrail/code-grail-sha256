@@ -31,6 +31,8 @@ final class AppModel {
     var errorMessage: String?
     /// The project whose **Network Access** shows as a sub view, or `nil`.
     var networkAccessPath: String?
+    /// The folder whose **Folder Sizes** shows as a sub view, or `nil`.
+    var folderSizesPath: String?
     /// `true` while **Open Quickly** (⌘G) shows.
     var showsQuickOpen = false
     /// The action of **Open Quickly** that runs when its sheet closes, so that the action can open a sub view.
@@ -135,17 +137,6 @@ final class AppModel {
     }
 
     // MARK: Workspace
-
-    func chooseWorkspaceRoot() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.prompt = "Use as Workspace"
-        panel.message = "Select the folder that holds your projects and the worktrees folder."
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        settings.workspaceRootPath = url.path
-        Task { await refresh() }
-    }
 
     func refresh() async {
         guard let root = settings.workspaceRootPath else { return }

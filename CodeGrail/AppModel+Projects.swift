@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import WorkspaceCore
 
 /// Worktrees and projects: create, check out and remove them.
@@ -104,5 +104,16 @@ extension AppModel {
             errorMessage = error.localizedDescription
         }
         await refresh()
+    }
+
+    func chooseWorkspaceRoot() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Use as Workspace"
+        panel.message = "Select the folder that holds your projects and the worktrees folder."
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        settings.workspaceRootPath = url.path
+        Task { await refresh() }
     }
 }

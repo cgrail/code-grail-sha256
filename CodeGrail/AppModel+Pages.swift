@@ -17,9 +17,17 @@ extension AppModel {
         return nil
     }
 
+    /// The folder of **Folder Sizes** when it shows on the overview of the folder.
+    var shownFolderSizesPath: String? {
+        guard let path = folderSizesPath, path == selectedPath,
+              terminals.shownView(for: path, default: defaultView(for: path)) == .overview else { return nil }
+        return path
+    }
+
     /// `true` while a sub view shows in place of the content, with **Back** at the top.
     var showsSubView: Bool {
-        showsPrerequisites || newWorktreeRequest != nil || showsCloneProject || editedGroup != nil || shownNetworkAccessPath != nil
+        showsPrerequisites || newWorktreeRequest != nil || showsCloneProject || editedGroup != nil
+            || shownNetworkAccessPath != nil || shownFolderSizesPath != nil
     }
 
     /// **Back**: closes the sub view that shows. Its order is the order of the views in `EditorArea`.
@@ -28,7 +36,8 @@ extension AppModel {
         else if newWorktreeRequest != nil { newWorktreeRequest = nil }
         else if showsCloneProject { showsCloneProject = false; pendingClone = nil }
         else if editedGroup != nil { editedGroup = nil }
-        else { networkAccessPath = nil }
+        else if shownNetworkAccessPath != nil { networkAccessPath = nil }
+        else { folderSizesPath = nil }
     }
 
     /// A new selection in the sidebar closes all sub views.
@@ -39,5 +48,6 @@ extension AppModel {
         pendingClone = nil
         editedGroup = nil
         networkAccessPath = nil
+        folderSizesPath = nil
     }
 }

@@ -24,8 +24,12 @@ struct Theme {
     var warning = Color.orange
     /// Errors, a failed editor and a blocked connection.
     var danger = Color.red
+    /// The largest items of **Folder Sizes**, in the order of their size. The items after them are gray.
+    var map: [Color] = [.blue, .orange, .green, .purple, .pink, .teal]
     /// The background of a page with cards or a form, like **Overview** and **Settings**.
     var page = Color(nsColor: .underPageBackgroundColor)
+
+    func mapColor(_ index: Int) -> Color { index < map.count ? map[index] : .gray }
 
     /// **Retro** replaces the accent color: light blue on blue.
     static let retro = Theme(accent: Color(hex: Retro.text), second: Color(hex: Retro.lightBlue),

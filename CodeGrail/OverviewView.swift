@@ -101,6 +101,9 @@ struct OverviewView: View {
                 if let mainStatus {
                     MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
                 }
+                ActionCardButton(systemImage: "square.grid.3x3.square", title: "Folder Sizes", detail: "See what uses the disk space") {
+                    model.folderSizesPath = target.path
+                }
             }
         }
         .padding(.horizontal, 4)

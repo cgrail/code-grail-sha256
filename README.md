@@ -359,6 +359,14 @@ The gear menu next to them has two options:
 
 The app keeps your choices.
 
+## See what uses the disk space
+
+Click **Folder Sizes** in the **Overview** of a folder, for example to see how large `node_modules` is.
+The list at the left shows the files and folders, the largest first. In the map, each file is a rectangle, and its area shows its space on disk. The six largest items have the same color in the list and in the map. The other items are gray.
+Hold the pointer over the map to see the path and the size of a file. Click a folder in the list or in the map to show its content. The path above the list goes back to a folder above.
+The app measures the files each time you open **Folder Sizes**. The data of the container is not in it: see **Disk Space** on the page of the project.
+To return to **Overview**, click **Back** at the top left or press ⌘[.
+
 ## See the GitHub page
 
 Click **GitHub** at the top of the window, after **Git**, or select **View > Show GitHub** (⌘5).
