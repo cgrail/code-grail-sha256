@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Open with GitHub Desktop opens** in **Settings** selects the app that opens the links of **Open with GitHub Desktop** on github.com: Code Grail, GitHub Desktop or another app that can open them.
 - The app opens the links of **Open with GitHub Desktop** on github.com. It selects the folder on the branch of the link, or the page of the project. For a repository without a clone, a bar asks to clone it.
 - **Home** shows **Recent Branches and Pull Requests** below the projects. If there are no branches and no pull requests, the card does not show. **Projects on GitHub** is at the top.
 - The app works without Apple's container tool. **Before You Start** lists it as optional and no longer shows at each start when it is missing. When **Container** is selected and the tool is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show **Download the Container Tool**, **Check Again** and **Ask Claude…**, like for Tart. **Check Again** starts the containers that waited for the tool.

@@ -131,6 +131,14 @@ struct SettingsView: View {
             }
 
             Section {
+                RepositoryLinkSetting()
+            } header: {
+                Text("Links from GitHub")
+            } footer: {
+                Text("Select Code Grail to open the links of Open with GitHub Desktop on github.com in this app. The browser then asks to open Code Grail.")
+            }
+
+            Section {
                 Button("Rebuild Image") { model.rebuildImage() }
             } footer: {
                 Text("Stops all editors and builds the container image again, for example to get a new Claude Code version.")

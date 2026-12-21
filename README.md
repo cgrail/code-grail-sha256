@@ -125,7 +125,7 @@ The owner list shows your GitHub account and its organizations. Your account sho
 The app opens the links of **Open with GitHub Desktop** on github.com, like `x-github-client://openRepo/https://github.com/owner/name?branch=main`.
 If the workspace folder has a clone of the repository, the app selects the folder on the branch of the link, else the page of the project.
 If it has no clone, a bar at the top asks to clone it. Click **Clone** to clone it to `<workspace>/<repository name>`.
-If GitHub Desktop is installed too, macOS sends the link to one of the two apps.
+If GitHub Desktop is installed too, macOS sends the link to one of the two apps. To select the app, open **Settings** and set **Open with GitHub Desktop opens** in **Links from GitHub** to **Code Grail**. The list shows each app that can open the links, so you can select GitHub Desktop again.
 
 ## Fetch and update branches
 
