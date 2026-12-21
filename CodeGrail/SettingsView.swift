@@ -8,6 +8,7 @@ struct SettingsView: View {
 
     var body: some View {
         @Bindable var model = model
+        GeometryReader { geometry in
         Form {
             Section("Workspace") {
                 LabeledContent("Folder") {
@@ -105,8 +106,9 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(maxWidth: 680)
-        .frame(maxWidth: .infinity)
+        // The form fills the page, so the scroll bar is at its edge. The margins keep the rows 680 points wide.
+        .contentMargins(.horizontal, max(0, (geometry.size.width - 680) / 2), for: .scrollContent)
+        }
         .background(Color(nsColor: .underPageBackgroundColor))
     }
 }
