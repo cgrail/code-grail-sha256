@@ -38,7 +38,7 @@ final class WorkingChangesTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).path
         try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
         let write = { (name: String, text: String) in
-            FileManager.default.createFile(atPath: folder + "/" + name, contents: Data(text.utf8))
+            _ = FileManager.default.createFile(atPath: folder + "/" + name, contents: Data(text.utf8))
         }
         write("a.txt", "one\ntwo\n")
         write("b.txt", "one\ntwo")

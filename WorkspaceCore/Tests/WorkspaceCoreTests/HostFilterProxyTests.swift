@@ -23,10 +23,9 @@ final class HostFilterProxyTests: XCTestCase {
 
     func testForwardsOnlyTheAllowedHosts() async throws {
         let server = try OneAnswerServer()
-        var requests: [String] = []
-        let lock = NSLock()
+        let requests = Locked<[String]>([])
         let proxy = try HostFilterProxy(address: "127.0.0.1", allowedHosts: ["127.0.0.1"]) { host, allowed in
-            lock.withLock { requests.append("\(host) \(allowed)") }
+            requests.change { $0.append("\(host) \(allowed)") }
         }
         defer { proxy.stop() }
         XCTAssertTrue(proxy.allows("127.0.0.1"))
@@ -41,7 +40,7 @@ final class HostFilterProxyTests: XCTestCase {
 
         let (_, blocked) = try await session.data(from: URL(string: "http://localhost:\(server.port)/page")!)
         XCTAssertEqual((blocked as? HTTPURLResponse)?.statusCode, 403)
-        XCTAssertEqual(lock.withLock { requests }, ["127.0.0.1 true", "localhost false"])
+        XCTAssertEqual(requests.current, ["127.0.0.1 true", "localhost false"])
     }
 
     func testTunnelsToAnAllowedHostAndRefusesBadRequests() async throws {

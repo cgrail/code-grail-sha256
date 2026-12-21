@@ -16,6 +16,7 @@ Run both before each commit. Both must be green.
 1. Tests with coverage: `cd WorkspaceCore && swift test --enable-code-coverage`. Each logic file keeps 90% or more line coverage. To see it per file:
    `xcrun llvm-cov report "$(swift build --show-bin-path)/WorkspaceCoreTests.xctest/Contents/MacOS/WorkspaceCoreTests" -instr-profile "$(swift build --show-bin-path)/codecov/default.profdata"`
 2. App build: build the scheme `CodeGrail` with the Xcode tools. The build needs `Vendor/GhosttyKit/GhosttyKit.xcframework`. If it is missing, run `scripts/build-ghostty.sh`.
+3. No errors and no warnings in the app build and in `swift build` of `WorkspaceCore`. Read the warnings in the build log, also in files that the change did not touch, and fix them in the same change without a question. An incremental build shows only the warnings of the files it compiles.
 
 A new or changed behavior gets one test that fails without the change. Git and container calls go through `FakeRunner` in the tests.
 

@@ -26,9 +26,10 @@ final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     func run(_ tool: String, _ arguments: [String]) async throws -> CommandResult {
         let words = [tool] + arguments
-        lock.lock(); defer { lock.unlock() }
-        recorded.append(words)
-        return rules.first(where: { $0.matches(words) })?.result ?? CommandResult(status: 0, output: "")
+        return lock.withLock {
+            recorded.append(words)
+            return rules.first(where: { $0.matches(words) })?.result ?? CommandResult(status: 0, output: "")
+        }
     }
 }
 
@@ -40,12 +41,21 @@ struct FakeFolders: FolderReader {
     func isFolder(_ path: String) -> Bool { folders.contains(path) }
 }
 
+/// A value that closures on other threads change, behind a lock.
+final class Locked<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value
+
+    init(_ value: Value) { self.value = value }
+
+    func change(_ body: (inout Value) -> Void) { lock.withLock { body(&value) } }
+    var current: Value { lock.withLock { value } }
+}
+
 /// A report that records the events, and a function that returns them.
 func eventRecorder() -> (StartReport, () -> [StartEvent]) {
-    let lock = NSLock()
-    var events: [StartEvent] = []
-    let report: StartReport = { event in lock.lock(); events.append(event); lock.unlock() }
-    return (report, { lock.lock(); defer { lock.unlock() }; return events })
+    let events = Locked<[StartEvent]>([])
+    return ({ event in events.change { $0.append(event) } }, { events.current })
 }
 
 enum Sample {
