@@ -26,6 +26,18 @@ public enum QuickOpen {
     // shortcut: larger folders show only their first files; read them in pages if people ask.
     static let fileLimit = 20_000
 
+    /// A suggestion of the search field in the toolbar can only put text into the field.
+    /// This text names the result at `index`: an invisible mark that nobody types, then the number.
+    public static func completion(index: Int) -> String { completionMark + String(index) }
+
+    /// The index of the result that the user picked in the suggestions of the toolbar, or `nil` for typed text.
+    public static func pickedIndex(_ text: String) -> Int? {
+        guard text.hasPrefix(completionMark) else { return nil }
+        return Int(text.dropFirst(completionMark.count))
+    }
+
+    static let completionMark = "\u{2063}"
+
     /// The projects and their folders.
     public static func items(of snapshot: WorkspaceSnapshot) -> [QuickOpenItem] {
         snapshot.projects.flatMap { project in

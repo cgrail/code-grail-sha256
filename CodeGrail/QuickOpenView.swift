@@ -3,19 +3,16 @@ import WorkspaceCore
 
 /// **Open Quickly** (⌘G): type to find a project, a folder or a file of all projects. ↑ and ↓ select, ↩ opens.
 /// It shows the projects and folders at once. Git reads the files when you start to type. After `>`, it finds actions.
-/// ⌘G shows it in the middle of the window. A click on the search field of the toolbar shows it smaller, below the field.
+/// The search field of the toolbar shows the same results, from `QuickOpenSearch`.
 struct QuickOpenView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
-    @State private var results: [QuickOpenItem] = []
-    /// Reads the files of all folders once, at the first key.
-    @State private var files: Task<[QuickOpenItem], Never>?
-    @State private var searching = false
+    @State private var search = QuickOpenSearch()
+    private var results: [QuickOpenItem] { search.results }
     @State private var selected = 0
     @FocusState private var focused: Bool
-    var size = CGSize(width: 620, height: 420)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -26,7 +23,7 @@ struct QuickOpenView: View {
                     .font(.title3)
                     .focused($focused)
                     .onSubmit(openSelected)
-                if searching { ProgressView().controlSize(.small).help("Git reads the files of all folders") }
+                if search.searching { ProgressView().controlSize(.small).help("Git reads the files of all folders") }
             }
             .padding(14)
             Divider()
@@ -41,55 +38,31 @@ struct QuickOpenView: View {
                 .onChange(of: selected) { proxy.scrollTo(selected) }
             }
             .overlay {
-                if results.isEmpty, !query.isEmpty, !searching {
+                if results.isEmpty, !query.isEmpty, !search.searching {
                     Text("Nothing matches.").foregroundStyle(.secondary)
                 }
             }
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: 620, height: 420)
         .onAppear { focused = true }
         .onKeyPress(.downArrow) { move(1) }
         .onKeyPress(.upArrow) { move(-1) }
         .onExitCommand { dismiss() }
         // A new key cancels the search of the key before, so an old result never replaces a newer one.
-        .task(id: query) { await search(query) }
+        .task(id: query) {
+            await search.search(query, model: model)
+            selected = 0
+        }
         .onDisappear {
-            files?.cancel()
+            search.reset()
             // So that the next ⌘G shows the list again, also when something else closed it.
             model.showsQuickOpen = false
         }
     }
 
-    private func search(_ query: String) async {
-        if let actionQuery = QuickOpen.actionQuery(query) {
-            results = QuickOpen.matches(QuickOpen.items(of: model.quickActions), query: actionQuery)
-            selected = 0
-            searching = false
-            return
-        }
-        let folders = model.snapshot.map(QuickOpen.items(of:)) ?? []
-        results = QuickOpen.matches(folders, query: query)
-        selected = 0
-        guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
-            searching = false
-            return
-        }
-        searching = true
-        // Waits for a pause in typing before it reads and searches the files.
-        try? await Task.sleep(for: .milliseconds(120))
-        if files == nil { files = Task { await model.quickOpenFiles() } }
-        guard let files, !Task.isCancelled else { return }
-        let all = folders + (await files.value)
-        let found = await Task.detached(priority: .userInitiated) { QuickOpen.matches(all, query: query) }.value
-        guard !Task.isCancelled else { return }
-        results = found
-        selected = 0
-        searching = false
-    }
-
     private func row(_ item: QuickOpenItem, selected: Bool) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon(item.kind))
+            Image(systemName: Self.icon(item.kind))
                 .foregroundStyle(selected ? theme.onSelection : .secondary)
                 .frame(width: 18)
             Text(item.title).fontWeight(.medium).lineLimit(1)
@@ -103,7 +76,7 @@ struct QuickOpenView: View {
         .background(selected ? theme.selection : .clear, in: RoundedRectangle(cornerRadius: 5))
     }
 
-    private func icon(_ kind: QuickOpenItem.Kind) -> String {
+    static func icon(_ kind: QuickOpenItem.Kind) -> String {
         switch kind {
         case .project: return "book.closed"
         case .folder: return "arrow.triangle.branch"
