@@ -41,6 +41,7 @@ struct SandboxCard: View {
             }
             if selected == .vm {
                 Divider()
+                if model.tartMissing { TartMissingNotice() }
                 vmFirewall
             }
         }

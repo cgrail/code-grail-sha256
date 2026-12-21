@@ -187,14 +187,9 @@ struct EditorArea: View {
                 ContentUnavailableView {
                     Label("Install Tart", systemImage: "macwindow")
                 } description: {
-                    Text("This folder runs in a macOS VM, and the VMs run with Tart. Install Tart with Homebrew, then try again. Or select Container or Mac in the Sandbox card of the Overview.")
+                    Text(TartMissingNotice.text)
                 } actions: {
-                    Button("Install with Homebrew") { model.runInWorkspaceTerminal(TartVM.installCommand, name: "Install Tart") }
-                        .buttonStyle(.borderedProminent)
-                        .help("Run brew install openai/tools/tart in the terminal of the workspace")
-                    Link("Tart Website", destination: TartVM.website)
-                    Button("Try Again") { model.restartEditor(for: target) }
-                    Button("Ask Claude…") { model.askClaude(problem: "Tart is not installed, so a macOS VM cannot start.") }
+                    TartMissingNotice.Actions()
                 }
                 .background(.background)
             case .running, .none:

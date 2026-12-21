@@ -32,7 +32,7 @@ The sidebar on the left shows your projects and their worktrees. The right side 
   Commits in the containers use the name of your GitHub profile when the GitHub CLI is signed in, and else `user.name`.
 - Optional: the GitHub CLI `gh`, to clone projects from GitHub.
 - Optional: the VS Code app, to run a folder without a container.
-- Optional: Tart, to run a project in a macOS VM. Install it with `brew trust openai/tools; brew install openai/tools/tart`. **Before You Start** checks it, and a VM that cannot start without it shows **Install with Homebrew**.
+- Optional: Tart, to run a project in a macOS VM. Install it with `brew trust openai/tools; brew install openai/tools/tart`. **Before You Start** checks it. When **macOS VM** is selected and Tart is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show the same help: **Install with Homebrew**, **Tart Website**, **Check Again** and **Ask Claude…**. **Check Again** starts the VMs that waited for Tart.
 
 When the app starts the first time, it checks these items and shows the missing ones on the page **Before You Start**.
 Later starts show the page only when a required item is missing. **Install** runs the install in a terminal on the page. **Back** (⌘[) or **Continue** closes the page.

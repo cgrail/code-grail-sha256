@@ -19,4 +19,17 @@ extension AppModel {
             showsPrerequisites = true
         }
     }
+
+    /// `true` when the last check found no Tart, or a VM did not start without it.
+    var tartMissing: Bool {
+        prerequisites.contains { $0.item == .tart && !$0.isMet } || sessions.values.contains { $0.state == .missingTart }
+    }
+
+    /// **Check Again** after an install of Tart: checks the Mac again and starts the VMs that could not start without it.
+    func checkTartAgain() async {
+        await checkPrerequisites()
+        for (path, session) in sessions where session.state == .missingTart {
+            if let target = snapshot?.target(withPath: path) { restartEditor(for: target) }
+        }
+    }
 }
