@@ -36,10 +36,12 @@ final class ArrowKeyView: NSView {
         monitor = nil
         guard window != nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            MainActor.assumeIsolated {
-                guard let self, let key = self.key(for: event) else { return event }
-                return self.handle(key) ? nil : event
+            // assumeIsolated returns only Sendable values, and NSEvent is not Sendable.
+            let handled = MainActor.assumeIsolated {
+                guard let self, let key = self.key(for: event) else { return false }
+                return self.handle(key)
             }
+            return handled ? nil : event
         }
     }
 
