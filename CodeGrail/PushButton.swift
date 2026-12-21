@@ -7,6 +7,8 @@ import WorkspaceCore
 struct PushButton: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
+    /// Fills the width of its pane, with the badge at the right edge.
+    var fillsWidth = false
     @State private var isPushing = false
 
     var body: some View {
@@ -29,6 +31,7 @@ struct PushButton: View {
                         Text(isPushing ? "Pushing…" : "Push").font(.headline)
                         Text(detail).font(.caption).foregroundStyle(.secondary)
                     }
+                    if fillsWidth { Spacer(minLength: 0) }
                     if let sync {
                         Text("\(sync.ahead) ↑")
                             .font(.caption.weight(.semibold).monospacedDigit())
@@ -38,6 +41,7 @@ struct PushButton: View {
                     }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
+                .frame(maxWidth: fillsWidth ? .infinity : nil)
                 .background(.tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.tint.opacity(0.35)))
                 .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
