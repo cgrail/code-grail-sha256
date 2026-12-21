@@ -14,12 +14,16 @@ struct GroupOverview: View {
             HStack(alignment: .top, spacing: 16) {
                 PageIcon(systemImage: "square.stack.3d.up")
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
-                    FolderLine(path: target.path)
-                    ActionCardButton(systemImage: "pencil", title: "Edit Group", detail: "Change the name and the folders") {
-                        model.editGroup(target)
+                    // The name and the folders open the same Edit Group.
+                    HStack(spacing: 10) {
+                        Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
+                        Button { model.editGroup(target) } label: { Image(systemName: "pencil") }
+                            .buttonStyle(.borderless)
+                            .font(.title2)
+                            .help("Rename the group")
+                            .accessibilityLabel("Edit Group")
                     }
-                    .help("Rename the group, and add or remove folders")
+                    FolderLine(path: target.path)
                 }
                 Spacer(minLength: 0)
             }
@@ -58,7 +62,11 @@ struct GroupOverview: View {
     /// The folders of the group. A click shows the folder, with its commits and changes.
     private var folders: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CardHeader("Folders", systemImage: "folder", count: target.members.count) { EmptyView() }
+            CardHeader("Folders", systemImage: "folder", count: target.members.count) {
+                Button("Edit") { model.editGroup(target) }
+                    .buttonStyle(.link)
+                    .help("Add or remove folders of the group")
+            }
             Text("The folder of the group has a link to each folder. Commit the changes in the folder of each project.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
