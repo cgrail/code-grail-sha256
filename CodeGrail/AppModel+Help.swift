@@ -25,6 +25,11 @@ extension AppModel {
         prerequisites.contains { $0.item == .tart && !$0.isMet } || sessions.values.contains { $0.state == .missingTart }
     }
 
+    /// `true` when the last check found no container tool, or a container did not start without it.
+    var containerToolMissing: Bool {
+        prerequisites.contains { $0.item == .containerTool && !$0.isMet } || sessions.values.contains { $0.state == .missingContainerTool }
+    }
+
     /// `true` when a VM of the project could not start, because the firewall of the Mac blocks the app.
     func macFirewallBlocks(projectPath: String) -> Bool {
         sessions.contains { path, session in
@@ -39,10 +44,11 @@ extension AppModel {
         }
     }
 
-    /// **Check Again** after an install of Tart: checks the Mac again and starts the VMs that could not start without it.
-    func checkTartAgain() async {
+    /// **Check Again** after an install of Tart or the container tool: checks the Mac again,
+    /// and starts the VMs and containers that could not start without it.
+    func checkToolsAgain() async {
         await checkPrerequisites()
-        for (path, session) in sessions where session.state == .missingTart {
+        for (path, session) in sessions where session.state == .missingTart || session.state == .missingContainerTool {
             if let target = snapshot?.target(withPath: path) { restartEditor(for: target) }
         }
     }

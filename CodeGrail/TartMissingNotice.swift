@@ -25,7 +25,7 @@ struct TartMissingNotice: View {
                 .buttonStyle(.borderedProminent)
                 .help("Run the install in the terminal of the workspace")
             Link("Tart Website", destination: TartVM.website)
-            Button("Check Again", systemImage: "arrow.clockwise") { Task { await model.checkTartAgain() } }
+            Button("Check Again", systemImage: "arrow.clockwise") { Task { await model.checkToolsAgain() } }
             Button("Ask Claude…") { model.askClaude(problem: "Tart is not installed, so a macOS VM cannot start.") }
         }
     }

@@ -51,7 +51,7 @@ final class PrerequisitesTests: XCTestCase {
             XCTAssertTrue(prerequisite.setupCommand != nil || prerequisite.downloadURL != nil || item == .gitIdentity, "\(item)")
         }
         XCTAssertEqual(Prerequisite.Item.allCases.filter { Prerequisite(item: $0, isMet: false).isRequired },
-                       [.containerTool, .git, .gitIdentity])
+                       [.git, .gitIdentity], "the app also works without containers")
         XCTAssertEqual(Prerequisite(item: .gitLFS, isMet: false).setupCommand, "brew install git-lfs")
         XCTAssertEqual(Prerequisite(item: .tart, isMet: false).setupCommand, "brew trust openai/tools; brew install openai/tools/tart")
         XCTAssertFalse(Prerequisite(item: .tart, isMet: false).isRequired)

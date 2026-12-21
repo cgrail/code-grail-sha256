@@ -27,9 +27,9 @@ The sidebar on the left shows your projects and their worktrees. The right side 
 ## Requirements
 
 - A Mac with Apple silicon and macOS 26 or later.
-- Apple's `container` tool, installed from <https://github.com/apple/container/releases>.
 - Git, with `user.name` and `user.email` set in the global git config.
   Commits in the containers use the name of your GitHub profile when the GitHub CLI is signed in, and else `user.name`.
+- Optional: Apple's `container` tool, to run a project in a Linux container. Install it from <https://github.com/apple/container/releases>. The app works without it, for example with projects on the Mac or in a VM. When **Container** is selected and the tool is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show **Download the Container Tool**, **Check Again** and **Ask Claude…**. **Check Again** starts the containers that waited for the tool.
 - Optional: the GitHub CLI `gh`, to clone projects from GitHub.
 - Optional: the VS Code app, to run a folder without a container.
 - Optional: Tart, to run a project in a macOS VM. Install it with `brew trust openai/tools; brew install openai/tools/tart`. **Before You Start** checks it. When **macOS VM** is selected and Tart is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show the same help: **Install with Homebrew**, **Tart Website**, **Check Again** and **Ask Claude…**. **Check Again** starts the VMs that waited for Tart.

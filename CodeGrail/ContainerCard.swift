@@ -139,11 +139,6 @@ struct ContainerCard: View {
     /// What the user can do when the start failed: a short text and buttons that fix it or show more.
     @ViewBuilder private func problem(_ session: EditorSession) -> some View {
         switch session.state {
-        case .missingContainerTool:
-            fix("A container runs with Apple's container tool, and it is not installed on this Mac. Install its signed package, then click Try Again.") {
-                Link("Download the Container Tool", destination: ContainerManager.downloadURL)
-                    .buttonStyle(.borderedProminent)
-            }
         case .failed(let message):
             fix(message) {
                 Button("Show Log") { model.terminals.pickedViews[target.path] = .editor }
@@ -152,8 +147,8 @@ struct ContainerCard: View {
                     model.askClaude(problem: "The editor did not start: " + message, logPath: session.logPath)
                 }
             }
-        case .starting, .running, .missingTart, .macFirewallBlocks:
-            // For a missing Tart, the Sandbox card above shows what to do, like on the page of the project.
+        case .starting, .running, .missingContainerTool, .missingTart, .macFirewallBlocks:
+            // For a missing tool, the Sandbox card above shows what to do, like on the page of the project.
             EmptyView()
         }
     }

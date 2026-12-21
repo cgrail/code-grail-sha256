@@ -28,13 +28,14 @@ public struct Prerequisite: Identifiable, Equatable, Sendable {
         }
     }
 
-    /// The editors cannot start without a required item. The others are for some features only.
-    public var isRequired: Bool { [.containerTool, .git, .gitIdentity].contains(item) }
+    /// The app cannot show the projects without a required item. The others are for some features only.
+    /// Without the container tool, the projects that select **Container** do not start.
+    public var isRequired: Bool { [.git, .gitIdentity].contains(item) }
 
     /// What the item is for and how to get it.
     public var help: String {
         switch item {
-        case .containerTool: return "Runs the editors in Linux containers. Install the signed package."
+        case .containerTool: return "Runs projects in Linux containers. Only for the projects that select Container. Install the signed package."
         case .git: return "Lists and adds worktrees. Install the command line tools of Xcode."
         case .gitIdentity: return "Signs the commits in the containers. Run in Terminal: git config --global user.name \"Your Name\" and git config --global user.email you@example.com"
         case .gitHubCLI: return "Clones projects from GitHub and fetches branches. Needs Homebrew."

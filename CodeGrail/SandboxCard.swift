@@ -39,6 +39,7 @@ struct SandboxCard: View {
             .help("Show or hide the disk, memory and start time of each option, and what it protects.")
             if selected == .container {
                 Divider()
+                if model.containerToolMissing { ContainerToolMissingNotice() }
                 NetworkAccessRow(projectPath: projectPath)
             }
             if selected == .vm {
