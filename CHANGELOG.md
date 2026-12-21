@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Git** shows **Fetch** and the card of the main branch in one row. The card has a short title, like **Update**, and shows only when the main branch has new commits. **Overview** always shows it, with **Reset** in its menu.
 - **Terminal** without an open tab fills the window. It shows a card for a new terminal in the container or VM and one for a new terminal on the Mac, with their shortcuts, and the **Commands** of the folder. The tab bar stays at the top.
 - **Folder Sizes** in the **Overview** of a folder shows what uses its disk space, like `node_modules`. The largest files and folders come first in a list. A map shows each file as a rectangle, and its area shows the size. Click a folder to show its content.
 - **Network Access** of a folder has **Port Forwarding**, where you add and remove ports. The **Sandbox** card in **Overview** only shows the ports, like `3000 → localhost:4000`.

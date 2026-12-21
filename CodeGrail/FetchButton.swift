@@ -41,7 +41,8 @@ struct FetchButton: View {
 }
 
 /// **Fetch**, the card of the main branch and **Push** in **Git**, between the changes that are not committed
-/// and the last commit, like in the header of **Overview**.
+/// and the last commit. The card of the main branch shows only when the main branch has new commits:
+/// **Overview** always shows it, with **Reset**.
 struct GitSyncRow: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
@@ -52,9 +53,9 @@ struct GitSyncRow: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            // Side by side when the titles fit, else one under the other.
+            // One row from 300 points up, else one under the other. The ideal width makes long lines truncate, not wrap the row.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { buttons }
+                HStack(spacing: 8) { buttons }.frame(idealWidth: 300, maxWidth: .infinity)
                 VStack(spacing: 8) { buttons }
             }
             PushButton(target: target)
@@ -70,8 +71,8 @@ struct GitSyncRow: View {
 
     @ViewBuilder private var buttons: some View {
         FetchButton(target: target) { await readAll() }
-        if let mainStatus {
-            MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await readAll() }
+        if let mainStatus, mainStatus.sync.behind > 0 {
+            MainSyncButtons(target: target, status: mainStatus, isCompact: true, isSyncing: $isSyncing) { await readAll() }
         }
     }
 

@@ -42,6 +42,8 @@ struct MainSyncButtons: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     let status: MainStatus
+    /// Shows a short title, like **Update**, and the main branch in the line under it.
+    var isCompact = false
     @Binding var isSyncing: Bool
     /// Reads the status again after an action.
     let reload: () async -> Void
@@ -52,11 +54,11 @@ struct MainSyncButtons: View {
         let primary = status.sync.ahead == 0 ? MainSyncAction.update : model.settings.mainSyncDefault
         HStack(spacing: 0) {
             Button { run(primary) } label: {
-                ActionCardLabel(systemImage: "arrow.triangle.pull", title: primary.title(main: status.main),
-                                detail: status.sync.summary, isBusy: isSyncing)
+                ActionCardLabel(systemImage: "arrow.triangle.pull", title: isCompact ? primary.rawValue.capitalized : primary.title(main: status.main),
+                                detail: status.sync.summary + (isCompact ? " " + status.main : ""), isBusy: isSyncing)
             }
             .buttonStyle(.plain)
-            .syncHelp(status.blocker(for: primary), isSyncing: isSyncing)
+            .syncHelp(status.blocker(for: primary), title: primary.title(main: status.main), isSyncing: isSyncing)
             Menu {
                 ForEach([MainSyncAction.update, .rebase, .merge], id: \.self) { action in
                     Button(action.title(main: status.main)) { run(action) }
@@ -110,8 +112,8 @@ struct MainSyncButtons: View {
 }
 
 private extension View {
-    /// Dims a main branch control that cannot run, and tells why when the pointer is over it.
-    func syncHelp(_ blocker: String?, isSyncing: Bool) -> some View {
-        disabled(blocker != nil || isSyncing).help(blocker ?? "")
+    /// Dims a main branch control that cannot run. The help tells why, or else has the full title.
+    func syncHelp(_ blocker: String?, title: String, isSyncing: Bool) -> some View {
+        disabled(blocker != nil || isSyncing).help(blocker ?? title)
     }
 }

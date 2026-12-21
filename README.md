@@ -387,7 +387,7 @@ The form stays when you select a commit, so you keep the message that you typed.
 Select a file to see its diff.
 Type a message and click **Commit 13 Files** (⌘↩). The app stages all changes and new files, and commits them.
 
-Under the form, **Git** has the buttons of the header of **Overview**: **Fetch**, the card that updates the branch from the main branch, and **Push** when the branch has commits to push.
+Under the form, **Git** has **Fetch**. When the main branch has new commits, the card that updates the branch is next to it, for example **Update** with "3 behind origin/main". In a very narrow column, it is below **Fetch**. **Push** shows under them when the branch has commits to push. **Overview** always shows the button of the main branch, with **Reset** in its menu.
 To push the branch after each commit, select **Push** next to the button. The button becomes **Commit and Push 13 Files**. The app keeps this setting for all folders. A folder without a branch does not show **Push**.
 To take back all changes, click the trash button in the title of **Uncommitted changes** or of **Changed files**. **Discard All Changes…** asks first, then puts all files back to the last commit and deletes the new files that git does not know. The files that git ignores stay.
 Right-click a file in **Changed files** to take back its changes. **Discard Changes…** asks first, then puts the file back to the last commit. A new file that git does not know is deleted and does not go to the Trash. For a new file, **Add to .gitignore** adds a line for the file to `.gitignore` in the worktree, and **Add All Files Named …** adds a line for the files with its name in all folders.
