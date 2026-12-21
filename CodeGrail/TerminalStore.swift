@@ -28,8 +28,20 @@ final class TerminalStore {
     var runtime: (EditorTarget) -> FolderRuntime = { _ in .container }
     /// The views that the settings hide.
     var hiddenViews: () -> [WorkView] = { [] }
+    /// The panes whose program asked for attention, like a question of Claude Code, by pane ID.
+    var attention: Set<String> = []
     /// A shell of a target reported a command that succeeded: the command and the path of the target.
     var commandRan: (String, String) -> Void = { _, _ in }
+
+    /// `true` when a pane of `tab` asks for attention.
+    func asksForAttention(_ tab: TerminalTabs<TerminalPane>.Tab) -> Bool {
+        tab.panes.contains { attention.contains($0.id) }
+    }
+
+    /// `true` when a pane of the target in `path` asks for attention.
+    func asksForAttention(path: String) -> Bool {
+        tabs[path]?.tabs.contains(where: asksForAttention) ?? false
+    }
 
     func shownView(for path: String, default defaultView: WorkView?) -> WorkView {
         WorkView.shown(picked: pickedViews[path], default: defaultView, isProject: false, hidden: hiddenViews())
@@ -126,9 +138,12 @@ final class TerminalStore {
                                     ?? TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target), workingDirectory: target.path,
                                                            input: input),
                                 runsCommand: command != nil)
-        pane.view.onCommand = { [weak self] in self?.commandRan($0, target.path) }
         pane.view.focusWhenAttached = true
         let id = pane.id
+        pane.view.onCommand = { [weak self] in self?.commandRan($0, target.path) }
+        pane.view.onAttention = { [weak self] asks in
+            if asks { self?.attention.insert(id) } else { self?.attention.remove(id) }
+        }
         pane.view.onClose = { [weak self] in
             _ = self?.tabs[target.path]?.removePanes { $0.id == id }
         }

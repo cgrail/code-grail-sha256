@@ -11,6 +11,9 @@ final class TerminalCommandTests: XCTestCase {
         XCTAssertEqual(Array(words.prefix(4)), ["/usr/bin/env", "PATH=\(HostSearchPath.value)", "container", "exec"])
         XCTAssertTrue(line.contains("--user dev --workdir \(target.path)"))
         XCTAssertTrue(words.contains("CLAUDE_CONFIG_DIR=/data/claude"))
+        // Like on the Mac, where Ghostty sets it, so that Claude Code sends its notifications.
+        XCTAssertTrue(words.contains("TERM_PROGRAM=ghostty"))
+        XCTAssertTrue(try shellWords(TerminalCommand.vmShell(for: target)).contains("TERM_PROGRAM=ghostty"))
         XCTAssertEqual(Array(words.suffix(8)),
                        [ContainerSpec.containerName(for: target), "env", "-u", "WW_TOKEN", "fish", "--login",
                         "--init-command", TerminalCommand.fishInit])

@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- A terminal tab, its folder in the sidebar and **Terminal** at the bottom of the sidebar show a bell when a program waits for you, for example when Claude Code asks a question. Claude Code in a container or VM now sends these notifications too.
 - **Terminal tabs on the left** in **Settings**, or **Tabs on the Left** in the `…` menu of the terminal, shows the terminal tabs in a column on the left.
 - **Overview** and **Git** show **Push 3 Commits** when the branch has commits that the remote does not have, and **Push Branch** for a branch that is not on the remote yet. The count updates with each commit, not only after a fetch.
 - **Settings** has no **Firewall** switch and no **More allowed hosts** anymore. **Network Access** of each project sets its hosts, and the old values do not apply. **Allow** and **Block** in the network log change **Network Access** of the project.

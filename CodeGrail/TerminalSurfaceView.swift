@@ -12,6 +12,8 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
     var onCloseRequest: (() -> Void)?
     /// The shell reported a command that succeeded (`TerminalCommand.reportedCommand`).
     var onCommand: ((String) -> Void)?
+    /// A program asked for attention while the user did not look at this terminal, or the user looks at it again (`false`).
+    var onAttention: ((Bool) -> Void)?
 
     /// Text that the input method gave during the current `keyDown`.
     private var keyText: [String]?
@@ -69,7 +71,14 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
 
     override var acceptsFirstResponder: Bool { true }
 
+    /// A notification or a bell, for example when Claude Code asks a question. It counts only when the user does not look.
+    func askForAttention() {
+        guard window?.firstResponder !== self || !NSApp.isActive else { return }
+        onAttention?(true)
+    }
+
     override func becomeFirstResponder() -> Bool {
+        onAttention?(false)
         if let surface { ghostty_surface_set_focus(surface, true) }
         return super.becomeFirstResponder()
     }

@@ -47,6 +47,9 @@ struct SidebarView: View {
                 HStack {
                     Button { model.selectedPath = AppModel.workspaceTerminalSelection } label: {
                         Label("Terminal", systemImage: "terminal")
+                        if model.terminals.asksForAttention(path: model.workspaceTerminalTarget.path) {
+                            Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning)
+                        }
                     }
                     .foregroundStyle(model.showsWorkspaceTerminal ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     .help("Open shells on the Mac in the workspace folder. Ask Claude and installs run here too.")
@@ -178,6 +181,10 @@ struct SidebarView: View {
                     .padding(.horizontal, 6).padding(.vertical, 1)
                     .background(.secondary.opacity(0.15), in: Capsule())
                     .help("\(count) changed files are not committed")
+            }
+            if model.terminals.asksForAttention(path: target.path) {
+                Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning)
+                    .help("A program in the terminal waits for you, for example a question of Claude Code")
             }
             statusDot(for: target)
         }

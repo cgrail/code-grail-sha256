@@ -5,6 +5,7 @@ import WorkspaceCore
 /// The `…` menu opens other shells and selects the default terminal.
 /// With `vertical`, the tabs are a column for the left side, with the buttons at its bottom.
 struct TerminalTabBar: View {
+    @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     let tabs: TerminalTabs<TerminalPane>
@@ -92,6 +93,10 @@ struct TerminalTabBar: View {
         let profile = tab.panes.first?.profile ?? .container
         return HStack(spacing: 6) {
             Label(profile.title, systemImage: profile.symbol).lineLimit(1)
+            if model.terminals.asksForAttention(tab) {
+                Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning)
+                    .help("A program in this tab waits for you, for example a question of Claude Code")
+            }
             if tab.panes.count > 1 {
                 Text("+\(tab.panes.count - 1)").foregroundStyle(.secondary)
             }

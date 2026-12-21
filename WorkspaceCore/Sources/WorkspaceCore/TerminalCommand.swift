@@ -8,8 +8,8 @@ public enum TerminalCommand {
               "--interactive", "--tty", "--user", "dev", "--workdir", target.path,
               // The same variables as the editor, so that Claude Code finds its sign-in.
               "--env", "HOME=/home/dev", "--env", "CLAUDE_CONFIG_DIR=/data/claude", "--env", "DISABLE_AUTOUPDATER=1",
-              // The container has no terminfo for Ghostty.
-              "--env", "TERM=xterm-256color", "--env", "COLORTERM=truecolor",
+              // The container has no terminfo for Ghostty. TERM_PROGRAM tells Claude Code that the terminal shows notifications.
+              "--env", "TERM=xterm-256color", "--env", "COLORTERM=truecolor", "--env", "TERM_PROGRAM=ghostty",
               ContainerSpec.containerName(for: target),
               // The editor token stays with the editor.
               "env", "-u", "WW_TOKEN", "fish", "--login", "--init-command", fishInit])
@@ -18,7 +18,7 @@ public enum TerminalCommand {
     /// The login shell of the VM user, in the folder of `target`. The folder has the same path as on the Mac.
     public static func vmShell(for target: EditorTarget) -> String {
         line(["/usr/bin/env", "PATH=\(HostSearchPath.value)", TartVM.tool, "exec", "-i", "-t", TartVM.name(for: target),
-              "sudo", "-u", TartVM.user, "-H", "/usr/bin/env", "TERM=xterm-256color", "COLORTERM=truecolor",
+              "sudo", "-u", TartVM.user, "-H", "/usr/bin/env", "TERM=xterm-256color", "COLORTERM=truecolor", "TERM_PROGRAM=ghostty",
               "/bin/sh", "-c", #"cd "$1" && exec /bin/zsh -l"#, "sh", target.path])
     }
 

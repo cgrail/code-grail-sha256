@@ -24,14 +24,23 @@ final class GhosttyRuntime {
             wakeup_cb: { _ in
                 DispatchQueue.main.async { MainActor.assumeIsolated { GhosttyRuntime.shared.tick() } }
             },
-            // The app has no windows, tabs or splits of Ghostty. It handles only the commands that its shells report in the title.
+            // The app has no windows, tabs or splits of Ghostty. It handles only the commands that its shells report
+            // in the title, and the notifications and bells that ask for attention, like a question of Claude Code.
             action_cb: { _, target, action in
-                guard action.tag == GHOSTTY_ACTION_SET_TITLE, target.tag == GHOSTTY_TARGET_SURFACE,
-                      let title = action.action.set_title.title,
-                      let command = TerminalCommand.reportedCommand(title: String(cString: title)) else { return false }
+                guard target.tag == GHOSTTY_TARGET_SURFACE else { return false }
                 let userdata = ghostty_surface_userdata(target.target.surface)
-                DispatchQueue.main.async { MainActor.assumeIsolated { TerminalSurfaceView.from(userdata)?.onCommand?(command) } }
-                return true
+                switch action.tag {
+                case GHOSTTY_ACTION_SET_TITLE:
+                    guard let title = action.action.set_title.title,
+                          let command = TerminalCommand.reportedCommand(title: String(cString: title)) else { return false }
+                    DispatchQueue.main.async { MainActor.assumeIsolated { TerminalSurfaceView.from(userdata)?.onCommand?(command) } }
+                    return true
+                case GHOSTTY_ACTION_DESKTOP_NOTIFICATION, GHOSTTY_ACTION_RING_BELL:
+                    DispatchQueue.main.async { MainActor.assumeIsolated { TerminalSurfaceView.from(userdata)?.askForAttention() } }
+                    return true
+                default:
+                    return false
+                }
             },
             read_clipboard_cb: { userdata, location, state, _, _, _ in
                 MainActor.assumeIsolated { GhosttyRuntime.readClipboard(userdata, location: location, state: state) }
