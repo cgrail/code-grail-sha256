@@ -47,7 +47,7 @@ struct OverviewView: View {
                     if model.settings.usesContainer(target) {
                         ContainerCard(target: target)
                         NetworkCard(connections: model.settings.containerSettings(projectPath: target.projectPath).firewallEnabled ? connections : nil) {
-                            model.terminals.showNetwork(path: target.path, default: model.settings.defaultView)
+                            model.terminals.showNetwork(path: target.path, default: model.defaultView(for: target.path))
                         }
                         .frame(width: 400)
                     } else {

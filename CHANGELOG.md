@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- A folder whose container, VM or VS Code on the Mac does not run shows **Overview**, which has **Start**. Before, it showed a page with only **Start**. A tab that you select stays.
 - **Port Forwarding** is in the **Sandbox** card of a folder, below **Network**. It shows a link for each forwarded port and the field for the ports of this container. The **Network** card shows only the connections.
 - The app forwards the servers of a container again. Before, it did not find the address of the container, so it forwarded no port. A click on a link in a container terminal to a port that is not forwarded shows a bar with **Forward Port**: it adds the port to **Port Forwarding** of the container and opens the link.
 - A command button runs its command in a container or VM shell at once. In a shell on the Mac, it still only types the command, because a program in the container can make up a command.

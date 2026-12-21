@@ -14,7 +14,7 @@ extension AppModel {
         guard let path = networkAccessPath else { return nil }
         if let project = selectedProject, project.path == path, shownView != .history { return path }
         if let target = selectedTarget, target.projectPath == path,
-           terminals.shownView(for: target.path, default: settings.defaultView) == .overview { return path }
+           terminals.shownView(for: target.path, default: defaultView(for: target.path)) == .overview { return path }
         return nil
     }
 

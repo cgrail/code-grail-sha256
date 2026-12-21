@@ -99,7 +99,7 @@ struct WorkViewPicker: View {
 
     var body: some View {
         WorkViewTabs(selection: Binding(
-            get: { model.terminals.shownView(for: path, default: model.settings.defaultView) },
+            get: { model.terminals.shownView(for: path, default: model.defaultView(for: path)) },
             set: { model.terminals.pickedViews[path] = $0 }), path: path) { view in
             view == .editor ? model.editorAttention.contains(path)
                 : view == .terminal && model.terminals.asksForAttention(path: path)

@@ -10,9 +10,14 @@ extension AppModel {
 
     /// The view of the selected target, or **Overview** or **Git** of the selected project. `nil` on **Home**.
     var shownView: WorkView? {
-        if let target = selectedTarget { return terminals.shownView(for: target.path, default: settings.defaultView) }
+        if let target = selectedTarget { return terminals.shownView(for: target.path, default: defaultView(for: target.path)) }
         guard let selectedPath, selectedProject != nil else { return nil }
         return WorkView.shown(picked: terminals.pickedViews[selectedPath], default: nil, isProject: true)
+    }
+
+    /// The view of the folder in `path` when the user picked none. A folder that does not run shows **Overview**.
+    func defaultView(for path: String) -> WorkView? {
+        WorkView.defaultView(setting: settings.defaultView, runs: sessions[path] != nil)
     }
 
     /// `true` when the selected folder runs in a VM, so it has the **VM** tab.

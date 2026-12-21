@@ -196,6 +196,12 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(WorkView.shown(picked: nil, default: nil, isProject: false), .editor)
     }
 
+    func testAFolderThatDoesNotRunShowsOverview() {
+        XCTAssertEqual(WorkView.defaultView(setting: .terminal, runs: false), .overview)
+        XCTAssertEqual(WorkView.defaultView(setting: .terminal, runs: true), .terminal)
+        XCTAssertNil(WorkView.defaultView(setting: nil, runs: true))
+    }
+
     func testTabsOfAWorktreeAndOfAProject() {
         XCTAssertEqual(WorkView.tabs(isProject: false), [.overview, .editor, .terminal, .history, .github])
         XCTAssertEqual(WorkView.tabs(isProject: true), [.overview, .history])

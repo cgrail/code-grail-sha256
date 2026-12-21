@@ -57,7 +57,7 @@ struct CodeGrailApp: App {
                     .disabled(model.snapshot == nil)
                 Divider()
                 Button("Show Network") {
-                    if let path = model.selectedTarget?.path { model.terminals.showNetwork(path: path, default: model.settings.defaultView) }
+                    if let path = model.selectedTarget?.path { model.terminals.showNetwork(path: path, default: model.defaultView(for: path)) }
                 }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
                 .disabled(model.selectedTarget == nil)

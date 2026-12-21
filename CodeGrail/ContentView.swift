@@ -31,7 +31,7 @@ struct ContentView: View {
                     .keyboardShortcut("[", modifiers: .command)
                     .help("Go back to the page before")
                 } else if let path = model.selectedTarget?.path,
-                   model.terminals.shownView(for: path, default: model.settings.defaultView) == .network {
+                   model.terminals.shownView(for: path, default: model.defaultView(for: path)) == .network {
                     Button { model.terminals.leaveNetwork(path: path) } label: {
                         Label("Back", systemImage: "chevron.backward")
                     }
@@ -87,7 +87,7 @@ struct EditorArea: View {
         ZStack {
             ForEach(runningEditors, id: \.path) { editor in
                 let isSelected = editor.path == model.selectedPath && !model.showsSubView
-                let shown = model.terminals.shownView(for: editor.path, default: model.settings.defaultView)
+                let shown = model.terminals.shownView(for: editor.path, default: model.defaultView(for: editor.path))
                 KeptAliveView(view: model.webViews.webView(path: editor.path, url: editor.url))
                     .opacity(isSelected && shown == .editor ? 1 : 0)
                     .allowsHitTesting(isSelected && shown == .editor)
@@ -99,7 +99,7 @@ struct EditorArea: View {
             let workspace = model.workspaceTerminalTarget.path
             let paths = Set(runningEditors.map(\.path)).union(model.terminals.tabs.keys).union(model.showsWorkspaceTerminal ? [workspace] : [])
             ForEach(paths.sorted(), id: \.self) { path in
-                let shown = model.terminals.shownView(for: path, default: model.settings.defaultView)
+                let shown = model.terminals.shownView(for: path, default: model.defaultView(for: path))
                 TerminalLayer(path: path, isShown: !model.showsSubView && (model.showsWorkspaceTerminal ? path == workspace
                                                                                 : path == model.selectedPath && shown == .terminal))
             }
@@ -155,16 +155,16 @@ struct EditorArea: View {
                 ProjectPage(project: project).id(project.path)
             }
         } else if let target = model.selectedTarget,
-                  model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .overview {
+                  model.terminals.shownView(for: target.path, default: model.defaultView(for: target.path)) == .overview {
             OverviewView(target: target).id(target.path)
         } else if let target = model.selectedTarget,
-                  model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .history {
+                  model.terminals.shownView(for: target.path, default: model.defaultView(for: target.path)) == .history {
             GitHistoryView(path: target.path).id(target.path)
         } else if let target = model.selectedTarget,
-                  model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .github {
+                  model.terminals.shownView(for: target.path, default: model.defaultView(for: target.path)) == .github {
             GitHubView(target: target).id(target.path)
         } else if let target = model.selectedTarget,
-                  model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .vm {
+                  model.terminals.shownView(for: target.path, default: model.defaultView(for: target.path)) == .vm {
             VMScreenView(target: target).id(target.path)
         } else if let target = model.selectedTarget {
             let session = model.sessions[target.path]

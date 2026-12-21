@@ -50,6 +50,11 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
+    /// The default view of a folder: **Overview** while its container, VM or local editor does not run, else the view of the settings.
+    public static func defaultView(setting: WorkView?, runs: Bool) -> WorkView? {
+        runs ? setting : .overview
+    }
+
     /// The view of a selection. A project page has only **Overview** and **Git**, of its main checkout.
     /// A target shows the view that the user picked, else the default view, else VS Code.
     /// In place of a default view in `hidden`, it shows the first view that a project can open in, else **Overview**.
