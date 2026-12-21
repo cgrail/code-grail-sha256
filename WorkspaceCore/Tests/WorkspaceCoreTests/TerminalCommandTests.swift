@@ -71,6 +71,11 @@ final class TerminalCommandTests: XCTestCase {
         XCTAssertEqual(Array(words.prefix(2)), ["/bin/sh", "-c"])
         XCTAssertEqual(words.count, 3)
         XCTAssertEqual(words[2], "PATH=\(HostSearchPath.value); export PATH; brew install git-lfs && cd '/ws/my repo'"
-                       + " && git restore --source=HEAD :/")
+                       + " && git restore --source=HEAD :/" + TerminalCommand.keepShell)
+    }
+
+    func testOnMacContinuesWithTheLoginShellAfterTheCommand() throws {
+        let words = try shellWords(TerminalCommand.onMac("false"))
+        XCTAssertTrue(words[2].hasSuffix(#"false; s=$?; printf '\n\033[2mThe command ended with status %s.\033[0m\n' "$s"; exec "${SHELL:-/bin/zsh}" -l"#))
     }
 }

@@ -17,6 +17,6 @@ final class AskClaudeTests: XCTestCase {
     func testCommandStartsClaudeWithThePrompt() throws {
         let words = try shellWords(AskClaude.command(prompt: "it's broken"))
         XCTAssertEqual(Array(words.prefix(2)), ["/bin/sh", "-c"])
-        XCTAssertTrue(words[2].hasSuffix(#"PATH="$HOME/.local/bin:$PATH"; claude 'it'\''s broken'"#), words[2])
+        XCTAssertTrue(words[2].hasSuffix(#"PATH="$HOME/.local/bin:$PATH"; claude 'it'\''s broken'"# + TerminalCommand.keepShell), words[2])
     }
 }

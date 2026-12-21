@@ -36,6 +36,7 @@ The developer runs the app and judges how it looks and feels. End each change wi
 
 - Show information and settings as a view in the main window. A main view gets a place in the sidebar, like **Terminal** and **Settings** at its bottom. A sub view replaces the content of its parent view and has **Back** at the top (toolbar, ⌘[), like **Network Access** and the network log.
 - Use a dialog (alert, confirmation, sheet) only to approve an action, like a delete.
+- A terminal that runs a command, like an install or **Ask Claude…**, continues with a shell when the command ends. The user can read the output and run the next command. `TerminalCommand.onMac` does this.
 
 ## Words
 
