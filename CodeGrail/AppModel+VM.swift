@@ -12,6 +12,9 @@ extension AppModel {
             try TartVM.writeToken(editorToken)
             let resources = settings.containerSettings(projectPath: target.projectPath)
             let firewall = settings.vmFirewall(projectPath: target.projectPath)
+            if firewall, await MacFirewall.blocksIncoming(appPath: Bundle.main.bundlePath, runner: runner) {
+                return setState(.macFirewallBlocks, for: target)
+            }
             let ip = try await vms.boot(target, image: settings.vmImage(projectPath: target.projectPath), cpus: resources.cpus, memoryGB: resources.memoryGB, hostOnly: firewall,
                                         logPath: sessions[target.path]?.logPath ?? "/dev/null", report: report)
             vmProxies.removeValue(forKey: name)?.stop()

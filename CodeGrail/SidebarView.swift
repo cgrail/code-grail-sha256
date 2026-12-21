@@ -206,7 +206,7 @@ struct SidebarView: View {
         switch model.sessions[target.path]?.state {
         case .starting:
             ProgressView().controlSize(.mini).help("Editor is starting")
-        case .failed, .missingContainerTool, .missingTart:
+        case .failed, .missingContainerTool, .missingTart, .macFirewallBlocks:
             Circle().fill(theme.danger).frame(width: 7, height: 7).help("Editor did not start")
         case .running, .none:
             EmptyView()

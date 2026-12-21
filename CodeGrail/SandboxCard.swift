@@ -44,6 +44,7 @@ struct SandboxCard: View {
             if selected == .vm {
                 Divider()
                 if model.tartMissing { TartMissingNotice() }
+                if model.macFirewallBlocks(projectPath: projectPath) { MacFirewallNotice(projectPath: projectPath) }
                 vmImage
                 vmFirewall
             }

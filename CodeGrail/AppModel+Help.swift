@@ -25,6 +25,20 @@ extension AppModel {
         prerequisites.contains { $0.item == .tart && !$0.isMet } || sessions.values.contains { $0.state == .missingTart }
     }
 
+    /// `true` when a VM of the project could not start, because the firewall of the Mac blocks the app.
+    func macFirewallBlocks(projectPath: String) -> Bool {
+        sessions.contains { path, session in
+            session.state == .macFirewallBlocks && snapshot?.target(withPath: path)?.projectPath == projectPath
+        }
+    }
+
+    /// **Try Again** after a change of the firewall of the Mac: starts the VMs that it blocked.
+    func retryMacFirewall() {
+        for (path, session) in sessions where session.state == .macFirewallBlocks {
+            if let target = snapshot?.target(withPath: path) { restartEditor(for: target) }
+        }
+    }
+
     /// **Check Again** after an install of Tart: checks the Mac again and starts the VMs that could not start without it.
     func checkTartAgain() async {
         await checkPrerequisites()

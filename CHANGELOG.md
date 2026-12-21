@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- A VM with its firewall does not start when the firewall of the Mac blocks incoming connections to Code Grail, because the VM could not reach the proxy of the app. The app says so and offers **Allow in the Terminal**, **Firewall Settings**, **Turn Off the VM Firewall** and **Try Again**.
 - **macOS** in the **Sandbox** card selects the image of the VMs of a project: macOS 27 Golden Gate or macOS 26 Tahoe, with Homebrew (some 34 GB) or with Xcode (some 70 GB). The default is macOS 27 Golden Gate with Homebrew, not macOS 26 Tahoe with Xcode.
 - **Search** at the right of the toolbar is a search field: type in it, and the results of **Open Quickly** show below it. ⌘G still shows the search in the middle of the window.
 - When Tart is missing, the **Sandbox** card shows the same help on the page of a project and on the overview of a folder: **Install with Homebrew**, **Tart Website**, **Check Again** and **Ask Claude…**. **Check Again** starts the VMs that waited for Tart.

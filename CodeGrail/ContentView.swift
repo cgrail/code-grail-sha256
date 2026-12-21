@@ -194,6 +194,15 @@ struct EditorArea: View {
                     TartMissingNotice.Actions()
                 }
                 .background(.background)
+            case .macFirewallBlocks:
+                ContentUnavailableView {
+                    Label("Allow Code Grail in the Firewall", systemImage: "network.badge.shield.half.filled")
+                } description: {
+                    Text(MacFirewallNotice.text)
+                } actions: {
+                    MacFirewallNotice.Actions(projectPath: target.projectPath)
+                }
+                .background(.background)
             case .running, .none:
                 EmptyView()
             }

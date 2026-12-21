@@ -10,6 +10,8 @@ enum EditorState: Equatable {
     case missingContainerTool
     /// Tart is not installed on the Mac, so a VM cannot start.
     case missingTart
+    /// The firewall of the Mac blocks incoming connections to the app, so a VM with its firewall cannot reach the proxy of the app.
+    case macFirewallBlocks
 }
 
 struct EditorSession: Equatable {

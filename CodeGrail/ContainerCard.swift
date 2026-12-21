@@ -123,7 +123,7 @@ struct ContainerCard: View {
                     model.askClaude(problem: "The editor did not start: " + message, logPath: session.logPath)
                 }
             }
-        case .starting, .running, .missingTart:
+        case .starting, .running, .missingTart, .macFirewallBlocks:
             // For a missing Tart, the Sandbox card above shows what to do, like on the page of the project.
             EmptyView()
         }
@@ -150,6 +150,7 @@ struct ContainerCard: View {
         case .failed(let message): ("Failed: " + message, "exclamationmark.triangle.fill", theme.danger)
         case .missingContainerTool: ("The container tool is missing", "exclamationmark.triangle.fill", theme.danger)
         case .missingTart: ("Tart is missing", "exclamationmark.triangle.fill", theme.danger)
+        case .macFirewallBlocks: ("The firewall of the Mac blocks the VM", "exclamationmark.triangle.fill", theme.danger)
         case nil: ("Stopped", "stop.fill", .secondary)
         }
         return Label { Text(text).lineLimit(1).help(text) } icon: { Image(systemName: icon).imageScale(.small) }
