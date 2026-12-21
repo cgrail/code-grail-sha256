@@ -43,22 +43,26 @@ final class FolderCommandsTests: XCTestCase {
         guard let fish = ["/opt/homebrew/bin/fish", "/usr/local/bin/fish"].first(where: FileManager.default.isExecutableFile) else {
             throw XCTSkip("fish is not installed")
         }
-        let events = "true; emit fish_postexec 'npm install'; false; emit fish_postexec 'npm test'; true; emit fish_postexec \\a\\nb"
+        let events = "true; emit fish_postexec 'npm install'; false; emit fish_postexec 'npm test'; true; emit fish_postexec \\a\\nb; "
+            + "sh -c 'exit 130'; emit fish_postexec 'npm start'"
         XCTAssertEqual(try output(fish, ["--no-config", "--init-command", TerminalCommand.fishCommandReport, "-c", events]),
-                       "\u{1B}]2;code-grail-command:npm install\u{07}")
+                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}")
     }
 
     func testZshReportsOnlyTheCommandsThatSucceed() throws {
         let script = TerminalCommand.zshCommandReport + "\n"
-            + "__grail_preexec 'npm install'; true; __grail_precmd; __grail_preexec 'npm test'; false; __grail_precmd; __grail_precmd"
-        XCTAssertEqual(try output("/bin/zsh", ["-f", "-c", script]), "\u{1B}]2;code-grail-command:npm install\u{07}")
+            + "__grail_preexec 'npm install'; true; __grail_precmd; __grail_preexec 'npm test'; false; __grail_precmd; __grail_precmd; "
+            + "__grail_preexec 'npm start'; (exit 130); __grail_precmd"
+        XCTAssertEqual(try output("/bin/zsh", ["-f", "-c", script]),
+                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}", "Ctrl-C ends a server")
     }
 
     func testBashReportsOnlyTheCommandsThatSucceed() throws {
         let script = "history -s old; " + TerminalCommand.bashCommandReport + "\n__grail_precmd; history -s 'npm install'; "
-            + "true; __grail_precmd; __grail_precmd; history -s 'npm test'; false; __grail_precmd; history -s $'a\\nb'; __grail_precmd"
+            + "true; __grail_precmd; __grail_precmd; history -s 'npm test'; false; __grail_precmd; history -s $'a\\nb'; __grail_precmd; "
+            + "history -s 'npm start'; (exit 130); __grail_precmd"
         XCTAssertEqual(try output("/bin/bash", ["--norc", "--noprofile", "-c", script]),
-                       "\u{1B}]2;code-grail-command:npm install\u{07}")
+                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}")
     }
 
     func testZshAndBashOnTheMacReadTheStartFilesOfTheUserAndReport() throws {

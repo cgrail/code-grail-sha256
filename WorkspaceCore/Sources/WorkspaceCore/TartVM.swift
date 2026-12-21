@@ -107,7 +107,8 @@ public struct TartVM: Sendable {
         let settings = EditorAttention.vmSettingsFolder
         lines.append("sudo mkdir -p \(q(settings)) && printf '%s' \(q(EditorAttention.managedSettings)) | sudo tee \(q(settings + "/managed-settings.json")) > /dev/null")
         // Each interactive zsh reads /etc/zshrc, also the terminal of the app. The echo of macOS would change the backslashes.
-        lines.append("grep -q __grail_command /etc/zshrc 2> /dev/null || printf '%s\\n' \(q(TerminalCommand.zshCommandReport)) | sudo tee -a /etc/zshrc > /dev/null")
+        // The report is one line. A VM of an older version has an old line, so the new line replaces it.
+        lines.append("sudo sed -i '' '/__grail_precmd/d' /etc/zshrc 2> /dev/null; printf '%s\\n' \(q(TerminalCommand.zshCommandReport)) | sudo tee -a /etc/zshrc > /dev/null")
         // No line of the script has the text `.code-grail/`, so that `pkill` does not end the script itself.
         let editor = [
             "[ -f \(proxyFile) ] && . \(proxyFile)",

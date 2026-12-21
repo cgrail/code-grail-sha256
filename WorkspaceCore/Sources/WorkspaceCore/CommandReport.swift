@@ -1,6 +1,7 @@
 import Foundation
 
 /// The shells of the app report each command that succeeds, so that the app can show the commands that a folder uses most.
+/// A command that the user stops with Ctrl-C (status 130) counts too, because a server like `npm start` ends only so.
 /// A shell sends the command as the title of the terminal, after `mark`. The title of Ghostty holds at most 255 bytes,
 /// so longer commands and commands with control characters stay out.
 extension TerminalCommand {
@@ -13,7 +14,7 @@ extension TerminalCommand {
 
     /// For the init command of fish. `$status` is the status of the command in the first line of the handler.
     public static let fishCommandReport = "function __grail_command --on-event fish_postexec; "
-        + "test $status -eq 0; and test (string length -- \"$argv[1]\") -le 200; "
+        + "test $status -eq 0 -o $status -eq 130; and test (string length -- \"$argv[1]\") -le 200; "
         + "and not string match -qr '[[:cntrl:]]' -- \"$argv[1]\"; and printf '\\e]2;\(mark)%s\\a' \"$argv[1]\"; end"
 
     /// The init command of fish in the terminals of the app: the prompt marks and the command report.
@@ -22,7 +23,7 @@ extension TerminalCommand {
     /// For the start files of zsh, like `/etc/zshrc` in the VM and `.zshenv` on the Mac.
     /// `precmd` gets the status of the command that `preexec` saw.
     public static let zshCommandReport = "__grail_preexec() { __grail_command=$1; }; "
-        + "__grail_precmd() { local s=$?; [ $s -eq 0 ] && [ -n \"$__grail_command\" ] && [ ${#__grail_command} -le 200 ] "
+        + "__grail_precmd() { local s=$?; [ $s -eq 0 -o $s -eq 130 ] && [ -n \"$__grail_command\" ] && [ ${#__grail_command} -le 200 ] "
         + "&& [[ $__grail_command != *[[:cntrl:]]* ]] && printf '\\e]2;\(mark)%s\\a' \"$__grail_command\"; __grail_command=; }; "
         + "autoload -Uz add-zsh-hook; add-zsh-hook preexec __grail_preexec; add-zsh-hook precmd __grail_precmd"
 
@@ -30,7 +31,7 @@ extension TerminalCommand {
     /// shortcut: a command that does not go into the history, like a repeat with `HISTCONTROL=ignoredups`, stays out.
     static let bashCommandReport = #"__grail_history() { local h; h=$(HISTTIMEFORMAT= builtin history 1); "#
         + #"h=${h#"${h%%[![:space:]]*}"}; __grail_number=${h%%[!0-9]*}; __grail_command=${h#*[0-9]  }; }; "#
-        + #"__grail_precmd() { local s=$? n=$__grail_number; __grail_history; [ $s -eq 0 ] && [ "$__grail_number" != "$n" ] "#
+        + #"__grail_precmd() { local s=$? n=$__grail_number; __grail_history; [ $s -eq 0 -o $s -eq 130 ] && [ "$__grail_number" != "$n" ] "#
         + #"&& [ ${#__grail_command} -le 200 ] && [[ $__grail_command != *[[:cntrl:]]* ]] "#
         + #"&& printf '\e]2;\#(mark)%s\a' "$__grail_command"; }; "#
         + #"__grail_history; PROMPT_COMMAND="__grail_precmd${PROMPT_COMMAND:+; $PROMPT_COMMAND}""#
