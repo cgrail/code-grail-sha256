@@ -10,7 +10,7 @@ public final class EditorProxy: @unchecked Sendable {
     private let requestedPort: UInt16
     private let queue = DispatchQueue(label: "CodeGrail.EditorProxy")
     private let lock = NSLock()
-    private var routes: [String: UInt16] = [:]
+    private var routes: [String: (host: NWEndpoint.Host, port: NWEndpoint.Port)] = [:]
     private var listener: NWListener?
 
     /// `port` 0 lets the system select a free port.
@@ -56,9 +56,13 @@ public final class EditorProxy: @unchecked Sendable {
         }
     }
 
-    /// Sends the requests for `/<name>/…` to the editor on `port`. `nil` removes the route.
-    public func setRoute(_ name: String, port: Int?) {
-        lock.withLock { routes[name] = port.flatMap { UInt16(exactly: $0) } }
+    /// Sends the requests for `/<name>/…` to the editor on `port` of `host`, for example the IP address of a VM.
+    /// `nil` removes the route.
+    public func setRoute(_ name: String, port: Int?, host: String = "127.0.0.1") {
+        lock.withLock {
+            routes[name] = port.flatMap { UInt16(exactly: $0) }.flatMap(NWEndpoint.Port.init(rawValue:))
+                .map { (NWEndpoint.Host(host), $0) }
+        }
     }
 
     private func accept(_ client: NWConnection) {
@@ -80,13 +84,13 @@ public final class EditorProxy: @unchecked Sendable {
                 return
             }
             let head = String(decoding: buffer[..<end.lowerBound], as: UTF8.self)
-            let port = ProxyHead.routeName(of: head).flatMap { name in self.lock.withLock { self.routes[name] } }
-            guard let port, let backendPort = NWEndpoint.Port(rawValue: port) else {
+            let route = ProxyHead.routeName(of: head).flatMap { name in self.lock.withLock { self.routes[name] } }
+            guard let route else {
                 client.send(content: Data(ProxyHead.notFound.utf8), contentContext: .finalMessage, isComplete: true,
                             completion: .contentProcessed { _ in client.cancel() })
                 return
             }
-            let backend = NWConnection(host: .ipv4(.loopback), port: backendPort, using: .tcp)
+            let backend = NWConnection(host: route.host, port: route.port, using: .tcp)
             let first = Data(ProxyHead.forwarded(head).utf8) + buffer[end.upperBound...]
             Bridge(client: client, backend: backend).start(sending: first, queue: self.queue)
         }

@@ -11,27 +11,29 @@ struct ContainerCard: View {
 
     var body: some View {
         let session = model.sessions[target.path]
-        let usesContainer = model.settings.usesContainer(target)
-        let projectUsesContainers = model.settings.usesContainers(projectPath: target.projectPath)
+        let runtime = model.settings.runtime(target)
+        let usesContainer = runtime == .container
+        let projectRuntime = model.settings.runtime(projectPath: target.projectPath)
+        let sandbox = projectRuntime == .vm ? "VM" : "Container"
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                Image(systemName: usesContainer ? "shippingbox" : "laptopcomputer").foregroundStyle(.secondary)
-                Text(usesContainer ? "Container" : "On the Mac").font(.title3.weight(.semibold))
-                status(session?.state)
-                if let session, usesContainer {
+                Image(systemName: TerminalProfile.sandbox(runtime, macShells: []).symbol).foregroundStyle(.secondary)
+                Text(runtime == .mac ? "On the Mac" : runtime.title).font(.title3.weight(.semibold))
+                status(session?.state, vm: runtime == .vm)
+                if let session, runtime != .mac {
                     Text(session.containerName).font(.callout.monospaced()).foregroundStyle(.secondary)
                         .lineLimit(1).textSelection(.enabled)
                 }
                 Spacer()
-                Toggle("Use a Container", isOn: Binding(get: { usesContainer },
-                                                        set: { model.setUsesContainer($0, for: target) }))
+                Toggle("Use a \(sandbox)", isOn: Binding(get: { runtime != .mac },
+                                                          set: { model.setUsesContainer($0, for: target) }))
                     .toggleStyle(.switch)
-                    .disabled(!projectUsesContainers)
-                    .help(!projectUsesContainers
-                          ? "The switch of the project runs all its folders without a container. Turn it on in the page of the project."
-                          : usesContainer
-                          ? "Turn off to run VS Code and the terminal on the Mac. Then the firewall and the sandbox of the container do not protect your Mac."
-                          : "VS Code and the terminal run on the Mac, without the firewall and the sandbox of a container.")
+                    .disabled(projectRuntime == .mac)
+                    .help(projectRuntime == .mac
+                          ? "The project runs all its folders on the Mac. Select Container or VM in the page of the project."
+                          : runtime != .mac
+                          ? "Turn off to run VS Code and the terminal on the Mac. Then the sandbox of the \(sandbox.lowercased()) does not protect your Mac."
+                          : "VS Code and the terminal run on the Mac, without the sandbox of a \(sandbox.lowercased()).")
                 Button(session == nil ? "Start" : "Restart", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
                     .controlSize(.large)
             }
@@ -53,7 +55,14 @@ struct ContainerCard: View {
                 Divider()
                 usage(name)
             }
-            if !usesContainer {
+            if runtime == .vm {
+                Divider()
+                Label("macOS with Xcode runs in a VM of Tart. The VM sees only this folder, but it has no firewall: it can reach any host.",
+                      systemImage: "info.circle")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if runtime == .mac {
                 Divider()
                 Label("VS Code, the terminal and all programs in them run on the Mac without a container. They can read and change all your files, and use the network without the firewall.",
                       systemImage: "exclamationmark.triangle.fill")
@@ -128,9 +137,9 @@ struct ContainerCard: View {
         .frame(height: 56)
     }
 
-    private func status(_ state: EditorState?) -> some View {
+    private func status(_ state: EditorState?, vm: Bool) -> some View {
         let (text, icon, color): (String, String, Color) = switch state {
-        case .starting(let step): (step.label, "hourglass", theme.warning)
+        case .starting(let step): (step.label(vm: vm), "hourglass", theme.warning)
         case .running: ("Running", "play.fill", theme.success)
         case .failed(let message): ("Failed: " + message, "exclamationmark.triangle.fill", theme.danger)
         case .missingContainerTool: ("The container tool is missing", "exclamationmark.triangle.fill", theme.danger)

@@ -60,6 +60,7 @@ final class AppModel {
     let runner = ProcessRunner()
     private let settingsStore = SettingsStore.standard()
     let containers: ContainerManager
+    var vms: TartVM { TartVM(runner: runner) }
     /// The recent stats and the data of the day of each container. `watchUsage` fills it.
     var usage = ContainerUsage.load()
     @ObservationIgnored private var idle = IdleTracker()
@@ -68,7 +69,7 @@ final class AppModel {
     init() {
         settings = settingsStore.load()
         containers = ContainerManager(runner: runner)
-        terminals.usesContainer = { [weak self] in self?.settings.usesContainer($0) ?? true }
+        terminals.runtime = { [weak self] in self?.settings.runtime($0) ?? .container }
         Task {
             await localEditor.stop()
             await refresh()
@@ -167,11 +168,21 @@ final class AppModel {
 
     func openEditor(for target: EditorTarget) {
         if let session = sessions[target.path], !isFailed(session.state) { return }
-        let local = !settings.usesContainer(target)
-        let name = local ? LocalEditor.routeName : ContainerSpec.containerName(for: target)
+        let runtime = settings.runtime(target)
+        let name = switch runtime {
+        case .mac: LocalEditor.routeName
+        case .container: ContainerSpec.containerName(for: target)
+        case .vm: TartVM.name(for: target)
+        }
         sessions[target.path] = EditorSession(containerName: name, state: .starting(.services),
                                                     logPath: LogFile.create(name: name))
-        Task { await local ? startLocal(target) : start(target) }
+        Task {
+            switch runtime {
+            case .mac: await startLocal(target)
+            case .container: await start(target)
+            case .vm: await startVM(target)
+            }
+        }
     }
 
     func restartEditor(for target: EditorTarget) {
@@ -194,6 +205,7 @@ final class AppModel {
         idle = IdleTracker()
         await localEditor.stop()
         await containers.stopAll()
+        await vms.stopAll()
     }
 
     /// Reloads the editors that were hidden for 15 minutes, so that they use the newest VS Code server
@@ -220,6 +232,9 @@ final class AppModel {
         terminals.closeContainerTerminals(path: path)
         if session.containerName == LocalEditor.routeName {
             await stopLocalEditorIfUnused()
+        } else if TartVM.isVM(session.containerName) {
+            proxy.setRoute(session.containerName, port: nil)
+            await vms.stop(name: session.containerName)
         } else {
             proxy.setRoute(session.containerName, port: nil)
             await containers.stop(containerName: session.containerName)

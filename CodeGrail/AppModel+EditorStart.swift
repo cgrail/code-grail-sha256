@@ -2,6 +2,7 @@ import Foundation
 import WorkspaceCore
 
 /// The start of an editor: in its container, or with VS Code on the Mac for a folder without a container.
+/// The start in a VM is in `AppModel+VM.swift`.
 extension AppModel {
     func start(_ target: EditorTarget) async {
         let report = reporter(for: target.path)
@@ -99,21 +100,25 @@ extension AppModel {
             let url = ContainerSpec.editorURL(port: Int(EditorProxy.standardPort), basePath: "/" + LocalEditor.routeName,
                                               token: editorToken, folder: target.path)
             report(.step(.editor))
-            // The first start downloads the VS Code server, so the wait is 5 minutes.
-            let deadline = Date().addingTimeInterval(300)
-            while !(await EditorSupport.isReachable(url)) {
-                guard localEditor.isRunning else {
-                    return setState(.failed("VS Code on the Mac stopped. The log shows its output."), for: target)
-                }
-                guard Date() < deadline, sessions[target.path] != nil else {
-                    return setState(.failed("VS Code on the Mac did not answer in 5 minutes. The log shows its output."), for: target)
-                }
-                try? await Task.sleep(for: .seconds(1))
-            }
-            setState(.running(url), for: target)
+            await waitForEditor(url, of: target, name: "VS Code on the Mac") { [localEditor] in localEditor.isRunning }
         } catch {
             setState(.failed(error.localizedDescription), for: target)
         }
+    }
+
+    /// Waits for the editor page of `target`, then shows it. The first start downloads the VS Code server, so the wait is 5 minutes.
+    func waitForEditor(_ url: URL, of target: EditorTarget, name: String, isRunning: () async -> Bool) async {
+        let deadline = Date().addingTimeInterval(300)
+        while !(await EditorSupport.isReachable(url)) {
+            guard await isRunning() else {
+                return setState(.failed("\(name) stopped. The log shows its output."), for: target)
+            }
+            guard Date() < deadline, sessions[target.path] != nil else {
+                return setState(.failed("\(name) did not answer in 5 minutes. The log shows its output."), for: target)
+            }
+            try? await Task.sleep(for: .seconds(1))
+        }
+        setState(.running(url), for: target)
     }
 
     /// Stops VS Code on the Mac when no folder without a container is open.
@@ -128,16 +133,16 @@ extension AppModel {
         changeContainers(of: [target]) { $0.setUsesContainer(uses, path: target.path) }
     }
 
-    /// Turns the containers of all folders of `project` on or off.
-    func setUsesContainers(_ uses: Bool, for project: Project) {
-        changeContainers(of: [project.mainCheckout] + project.worktrees) { $0.setUsesContainers(uses, projectPath: project.path) }
+    /// Runs all folders of `project` on the Mac, in containers or in VMs.
+    func setRuntime(_ runtime: FolderRuntime, for project: Project) {
+        changeContainers(of: [project.mainCheckout] + project.worktrees) { $0.setRuntime(runtime, projectPath: project.path) }
     }
 
     /// Changes the settings, then starts the editors of `targets` again the other way, when they ran or are selected.
     private func changeContainers(of targets: [EditorTarget], _ change: (inout AppSettings) -> Void) {
-        let before = targets.map(settings.usesContainer)
+        let before = targets.map(settings.runtime)
         change(&settings)
-        for (target, used) in zip(targets, before) where settings.usesContainer(target) != used {
+        for (target, used) in zip(targets, before) where settings.runtime(target) != used {
             let reopens = sessions[target.path] != nil || selectedPath == target.path
             Task {
                 await stopEditor(for: target)

@@ -1,40 +1,55 @@
 import Foundation
 
-/// The shell that a terminal pane runs: fish in the container, or a shell on the Mac.
+/// The shell that a terminal pane runs: fish in the container, zsh in the VM, or a shell on the Mac.
 public enum TerminalProfile: Hashable, Sendable {
     case container
+    case vm
     case mac(shell: String)
 
     /// The value in `AppSettings.defaultTerminal`: `container` or the path of the shell on the Mac.
     public var id: String {
         switch self {
         case .container: "container"
+        case .vm: "vm"
         case .mac(let shell): shell
         }
     }
 
     public init(id: String) {
-        self = id == "container" ? .container : .mac(shell: id)
+        self = id == "container" ? .container : id == "vm" ? .vm : .mac(shell: id)
     }
 
     /// For example `fish · Container` or `zsh · Mac`.
     public var title: String {
         switch self {
         case .container: "fish · Container"
+        case .vm: "zsh · VM"
         case .mac(let shell): (shell as NSString).lastPathComponent + " · Mac"
         }
     }
 
     public var isContainer: Bool { self == .container }
 
-    /// The profile for a folder without a container: the first shell on the Mac in place of the container.
-    public func withoutContainer(macShells: [String]) -> TerminalProfile {
-        isContainer ? macShells.first.map { .mac(shell: $0) } ?? .mac(shell: "/bin/zsh") : self
+    /// `true` for the container and the VM: the shells that end when the editor of the folder stops.
+    public var isSandbox: Bool { self == .container || self == .vm }
+
+    /// The sandbox shell of a folder of `runtime`: the container, the VM, or the first shell on the Mac.
+    public static func sandbox(_ runtime: FolderRuntime, macShells: [String]) -> TerminalProfile {
+        switch runtime {
+        case .container: .container
+        case .vm: .vm
+        case .mac: macShells.first.map { .mac(shell: $0) } ?? .mac(shell: "/bin/zsh")
+        }
     }
 
-    /// The container and the shells on the Mac, for the menu of the terminal. A folder without a container has only the shells on the Mac.
-    public static func all(macShells: [String], usesContainer: Bool = true) -> [TerminalProfile] {
-        (usesContainer ? [.container] : []) + macShells.map { .mac(shell: $0) }
+    /// The profile for a folder of `runtime`: a sandbox shell becomes the one of the folder.
+    public func on(_ runtime: FolderRuntime, macShells: [String]) -> TerminalProfile {
+        isSandbox ? Self.sandbox(runtime, macShells: macShells) : self
+    }
+
+    /// The sandbox of the folder and the shells on the Mac, for the menu of the terminal. A folder on the Mac has only the shells on the Mac.
+    public static func all(macShells: [String], runtime: FolderRuntime = .container) -> [TerminalProfile] {
+        (runtime == .mac ? [] : [sandbox(runtime, macShells: macShells)]) + macShells.map { .mac(shell: $0) }
     }
 
     /// The shell on the Mac for the Mac button: the default terminal if it is on the Mac, else the first shell.

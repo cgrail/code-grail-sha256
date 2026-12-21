@@ -3,13 +3,14 @@ import XCTest
 
 final class StartProgressTests: XCTestCase {
     func testStepLabelsCountAllSteps() {
-        XCTAssertEqual(StartStep.services.label, "Step 1 of 4: Starting the container services")
-        XCTAssertEqual(StartStep.editor.label, "Step 4 of 4: Waiting for the editor")
-        XCTAssertTrue(StartStep.image.detail.contains("minutes"))
-        XCTAssertEqual(StartStep.container.detail, "")
-        XCTAssertFalse(StartStep.services.detail.isEmpty)
-        XCTAssertFalse(StartStep.editor.detail.isEmpty)
-        XCTAssertEqual(StartStep.container.title, "Starting the container")
+        XCTAssertEqual(StartStep.services.label(), "Step 1 of 4: Starting the container services")
+        XCTAssertEqual(StartStep.editor.label(), "Step 4 of 4: Waiting for the editor")
+        XCTAssertTrue(StartStep.image.detail().contains("minutes"))
+        XCTAssertEqual(StartStep.container.detail(), "")
+        XCTAssertFalse(StartStep.services.detail().isEmpty)
+        XCTAssertFalse(StartStep.editor.detail().isEmpty)
+        XCTAssertEqual(StartStep.container.title(), "Starting the container")
+        XCTAssertEqual(StartStep.image.label(vm: true), "Step 2 of 4: Downloading the VM image")
     }
 
     func testLogJoinsPartsOfLines() {

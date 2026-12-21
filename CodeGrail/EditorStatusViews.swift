@@ -7,20 +7,21 @@ struct StartingView: View {
     let step: StartStep
     let session: EditorSession
     @AppStorage("expandsStartLog") private var isExpanded = false
+    private var isVM: Bool { TartVM.isVM(session.containerName) }
 
     var body: some View {
         VStack(spacing: 16) {
             if !isExpanded {
                 Spacer(minLength: 0)
-                Image(systemName: "shippingbox")
+                Image(systemName: isVM ? "macwindow" : "shippingbox")
                     .font(.system(size: 44))
                     .foregroundStyle(.tint)
                     .symbolEffect(.pulse)
-                Text("Setting Up the Container").font(.title2.weight(.semibold))
-                StartStepList(current: step)
+                Text(isVM ? "Setting Up the VM" : "Setting Up the Container").font(.title2.weight(.semibold))
+                StartStepList(current: step, vm: isVM)
             }
             HStack(spacing: 12) {
-                if isExpanded { Text(step.label).font(.headline) }
+                if isExpanded { Text(step.label(vm: isVM)).font(.headline) }
                 TimelineView(.periodic(from: session.startedAt, by: 1)) { context in
                     Text(StartLog.elapsedText(seconds: context.date.timeIntervalSince(session.startedAt)))
                         .monospacedDigit()
@@ -57,6 +58,7 @@ struct StartingView: View {
 private struct StartStepList: View {
     @Environment(\.theme) private var theme
     let current: StartStep
+    let vm: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -73,9 +75,9 @@ private struct StartStepList: View {
                     }
                     .frame(width: 18)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(step.title).fontWeight(step == current ? .semibold : .regular)
-                        if step == current, !step.detail.isEmpty {
-                            Text(step.detail).font(.caption).foregroundStyle(.secondary)
+                        Text(step.title(vm: vm)).fontWeight(step == current ? .semibold : .regular)
+                        if step == current, !step.detail(vm: vm).isEmpty {
+                            Text(step.detail(vm: vm)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 }

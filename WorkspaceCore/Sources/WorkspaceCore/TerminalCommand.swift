@@ -15,6 +15,13 @@ public enum TerminalCommand {
               "env", "-u", "WW_TOKEN", "fish", "--login", "--init-command", fishPromptMarksBefore4])
     }
 
+    /// The login shell of the VM user, in the folder of `target`. The folder has the same path as on the Mac.
+    public static func vmShell(for target: EditorTarget) -> String {
+        line(["/usr/bin/env", "PATH=\(HostSearchPath.value)", TartVM.tool, "exec", "-i", "-t", TartVM.name(for: target),
+              "sudo", "-u", TartVM.user, "-H", "/usr/bin/env", "TERM=xterm-256color", "COLORTERM=truecolor",
+              "/bin/sh", "-c", #"cd "$1" && exec /bin/zsh -l"#, "sh", target.path])
+    }
+
     /// `fishPromptMarks` for fish before version 4, like fish 3.6 in the container. Fish 4 sends the marks itself.
     public static let fishPromptMarksBefore4 = "if test (string split . -- $version)[1] -lt 4; \(fishPromptMarks); end"
 
@@ -29,6 +36,7 @@ public enum TerminalCommand {
     public static func shell(_ profile: TerminalProfile, for target: EditorTarget) -> String {
         switch profile {
         case .container: containerShell(for: target)
+        case .vm: vmShell(for: target)
         case .mac(let shell): macShell(shell)
         }
     }

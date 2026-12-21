@@ -7,28 +7,29 @@ public enum StartStep: Int, CaseIterable, Sendable {
     case container
     case editor
 
-    public var title: String {
+    /// The title of the step. `vm` gives the steps of a start in a VM of Tart.
+    public func title(vm: Bool = false) -> String {
         switch self {
-        case .services: return "Starting the container services"
-        case .image: return "Building the container image"
-        case .container: return "Starting the container"
+        case .services: return vm ? "Checking the VMs of Tart" : "Starting the container services"
+        case .image: return vm ? "Downloading the VM image" : "Building the container image"
+        case .container: return vm ? "Starting the VM" : "Starting the container"
         case .editor: return "Waiting for the editor"
         }
     }
 
     /// What can take long in this step. Empty when nothing takes long.
-    public var detail: String {
+    public func detail(vm: Bool = false) -> String {
         switch self {
-        case .services: return "The first start installs the Linux kernel of the container tool."
-        case .image: return "The first build takes some minutes."
-        case .container: return ""
-        case .editor: return "The first start downloads the VS Code server."
+        case .services: return vm ? "" : "The first start installs the Linux kernel of the container tool."
+        case .image: return vm ? "The first download of the macOS image with Xcode is some 50 GB." : "The first build takes some minutes."
+        case .container: return vm ? "macOS starts in the VM." : ""
+        case .editor: return vm ? "The first start downloads VS Code into the VM." : "The first start downloads the VS Code server."
         }
     }
 
     /// For example `Step 2 of 4: Building the container image`.
-    public var label: String {
-        "Step \(rawValue) of \(Self.allCases.count): \(title)"
+    public func label(vm: Bool = false) -> String {
+        "Step \(rawValue) of \(Self.allCases.count): \(title(vm: vm))"
     }
 }
 

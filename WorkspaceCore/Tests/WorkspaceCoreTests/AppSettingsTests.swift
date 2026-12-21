@@ -93,7 +93,7 @@ final class AppSettingsTests: XCTestCase {
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
-                                   "environments", "environmentIDs"])
+                                   "projectsInVM", "environments", "environmentIDs"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {
@@ -112,13 +112,28 @@ final class AppSettingsTests: XCTestCase {
         let project = Sample.project("app", worktrees: [Sample.worktree("a", project: "app")])
         let other = Sample.worktree("b", project: "other")
         var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
-        settings.setUsesContainers(false, projectPath: project.path)
-        XCTAssertFalse(settings.usesContainers(projectPath: project.path))
+        settings.setRuntime(.mac, projectPath: project.path)
+        XCTAssertEqual(settings.runtime(projectPath: project.path), .mac)
         XCTAssertFalse(settings.usesContainer(project.mainCheckout))
         XCTAssertFalse(settings.usesContainer(project.worktrees[0]))
         XCTAssertTrue(settings.usesContainer(other))
-        settings.setUsesContainers(true, projectPath: project.path)
+        settings.setRuntime(.container, projectPath: project.path)
         XCTAssertTrue(settings.usesContainer(project.worktrees[0]))
+    }
+
+    func testAProjectCanRunInAVMAndAFolderOfItOnTheMac() throws {
+        let worktree = Sample.worktree("a", project: "app")
+        let project = Sample.project("app", worktrees: [worktree])
+        var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        settings.setRuntime(.mac, projectPath: project.path)
+        settings.setRuntime(.vm, projectPath: project.path)
+        XCTAssertEqual(settings.projectsWithoutContainer, [])
+        XCTAssertEqual(settings.runtime(project.mainCheckout), .vm)
+        XCTAssertFalse(settings.usesContainer(worktree))
+        settings.setUsesContainer(false, path: worktree.path)
+        XCTAssertEqual(settings.runtime(worktree), .mac)
+        XCTAssertEqual(settings.runtime(projectPath: project.path), .vm)
+        XCTAssertEqual(FolderRuntime.allCases.map(\.title), ["Mac", "Container", "VM"])
     }
 
     func testAFolderUpdatesAfterAFetchOnlyWithoutChangedFiles() throws {

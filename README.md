@@ -32,6 +32,7 @@ The sidebar on the left shows your projects and their worktrees. The right side 
   Commits in the containers use the name of your GitHub profile when the GitHub CLI is signed in, and else `user.name`.
 - Optional: the GitHub CLI `gh`, to clone projects from GitHub.
 - Optional: the VS Code app, to run a folder without a container.
+- Optional: Tart, to run a project in a macOS VM. Install it with `brew install openai/tools/tart`.
 
 When the app starts the first time, it checks these items and shows the missing ones in the window **Before You Start**.
 Later starts show the window only when a required item is missing.
@@ -191,8 +192,9 @@ VS Code and the terminal run in the container of the selected project or worktre
 
 ### Run a folder without a container
 
-Turn off **Use Containers** on the page of a project to run VS Code and the terminal of all its folders on the Mac, also of the worktrees that you add later.
-To run only one folder on the Mac, turn off **Use a Container** in the **Container** card of its **Overview**. While the switch of the project is off, the switch of a folder is off too.
+The **Sandbox** card on the page of a project selects where VS Code and the terminal of all its folders run, also of the worktrees that you add later: **Container**, **macOS VM** or **Mac**. Each option tells what it protects.
+Select **Mac** to run them on the Mac.
+To run only one folder on the Mac, turn off **Use a Container** or **Use a VM** in the card of its **Overview**. While the project runs on the **Mac**, the switch of a folder is off.
 The **Overview** of a folder on the Mac then shows a warning in place of the graphs, and has no **Network** card.
 An editor that runs or is selected starts again the other way.
 
@@ -204,6 +206,20 @@ An editor that runs or is selected starts again the other way.
 - The firewall, the network log, the forwarded ports and the usage graphs need a container. Without one, they do not apply.
 
 > **Warning:** Without a container, VS Code, its extensions, Claude Code and the scripts of the project run as your user on the Mac. They can read and change all your files and reach any host.
+
+### Run a project in a macOS VM
+
+Select **macOS VM** in the **Sandbox** card on the page of a project to run its folders in macOS VMs of [Tart](https://github.com/openai/tart), for example for Xcode builds.
+
+- Each folder gets its own VM, with the name `cg-` and the name of the folder. The first start downloads the image `ghcr.io/cirruslabs/macos-tahoe-xcode:latest` with Xcode, some 50 GB. Each new VM is a copy of it.
+- The VM gets the CPUs and the memory of the container settings.
+- The VM sees the folder at the same path as on the Mac. A worktree also sees the `.git` folder of its project. It sees no other files of the Mac.
+- VS Code runs in the VM with `code serve-web`. The first start downloads the VS Code CLI into the VM.
+- The terminal opens **zsh · VM** as the user `admin` in place of **fish · Container**. ⌘T opens it.
+- The VM has no firewall and no network log: it can reach any host. It has no git token and no Claude Code. Install the tools that you need in the terminal of the VM. They stay in the VM.
+- When the editor stops, the app stops the VM. When the app quits, it stops all its VMs.
+- macOS runs at most 2 macOS VMs at the same time.
+- To delete a VM and its data, run `tart delete <name>` in a Mac terminal.
 
 ## Open servers of the container on the Mac
 

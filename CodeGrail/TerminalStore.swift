@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import WorkspaceCore
 
-/// One shell of the terminal view, in the container or on the Mac.
+/// One shell of the terminal view, in the container, in the VM or on the Mac.
 struct TerminalPane: Identifiable {
     let id = UUID().uuidString
     let profile: TerminalProfile
@@ -22,8 +22,8 @@ final class TerminalStore {
     var tabs: [String: TerminalTabs<TerminalPane>] = [:]
     /// The shells on the Mac, fish first.
     let macShells = MacShells.available(loginShell: loginShell)
-    /// Tells if the target in a path runs in a container. Without one, a container shell opens on the Mac.
-    var usesContainer: (EditorTarget) -> Bool = { _ in true }
+    /// Where the target runs. A container shell opens in the VM or on the Mac when the target runs there.
+    var runtime: (EditorTarget) -> FolderRuntime = { _ in .container }
 
     func shownView(for path: String, default defaultView: WorkView?) -> WorkView {
         WorkView.shown(picked: pickedViews[path], default: defaultView, isProject: false)
@@ -85,14 +85,14 @@ final class TerminalStore {
         DispatchQueue.main.async { view.window?.makeFirstResponder(view) }
     }
 
-    /// Ends the container shells of `path`, because its container stops. The shells on the Mac stay open.
+    /// Ends the container and VM shells of `path`, because its container or VM stops. The shells on the Mac stay open.
     func closeContainerTerminals(path: String) {
-        tabs[path]?.removePanes { $0.profile.isContainer }.forEach { $0.view.close() }
+        tabs[path]?.removePanes { $0.profile.isSandbox }.forEach { $0.view.close() }
         if tabs[path]?.tabs.isEmpty == true { tabs[path] = nil }
     }
 
     private func pane(_ profile: TerminalProfile, for target: EditorTarget) -> TerminalPane {
-        let profile = usesContainer(target) ? profile : profile.withoutContainer(macShells: macShells)
+        let profile = profile.on(runtime(target), macShells: macShells)
         let pane = TerminalPane(profile: profile,
                                 view: TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target),
                                                           workingDirectory: target.path))

@@ -11,20 +11,21 @@ struct TerminalTabBar: View {
     var body: some View {
         let terminals = model.terminals
         let profiles = TerminalProfile.all(macShells: terminals.macShells)
-        let usesContainer = model.settings.usesContainer(target)
-        // A folder without a container opens only shells on the Mac.
-        let shells = TerminalProfile.all(macShells: terminals.macShells, usesContainer: usesContainer)
+        let runtime = model.settings.runtime(target)
+        // A folder on the Mac opens only shells on the Mac.
+        let shells = TerminalProfile.all(macShells: terminals.macShells, runtime: runtime)
         let mac = model.macTerminal
         HStack(spacing: 2) {
             ForEach(tabs.tabs) { tab in
                 tabLabel(tab, isSelected: tab.id == tabs.selectedID)
             }
             Spacer()
-            if usesContainer {
-                Button { terminals.open(.container, for: target) } label: {
-                    NewTerminalIcon(profile: .container)
+            if runtime != .mac {
+                let sandbox = TerminalProfile.sandbox(runtime, macShells: terminals.macShells)
+                Button { terminals.open(sandbox, for: target) } label: {
+                    NewTerminalIcon(profile: sandbox)
                 }
-                .help("Open a new terminal in the container (⌘T).")
+                .help("Open a new terminal in the \(runtime == .vm ? "VM" : "container") (⌘T).")
             }
             if let mac {
                 Button { terminals.open(mac, for: target) } label: {
@@ -143,5 +144,11 @@ struct NewTerminalIcon: View {
 }
 
 extension TerminalProfile {
-    var symbol: String { isContainer ? "shippingbox" : "laptopcomputer" }
+    var symbol: String {
+        switch self {
+        case .container: "shippingbox"
+        case .vm: "macwindow"
+        case .mac: "laptopcomputer"
+        }
+    }
 }

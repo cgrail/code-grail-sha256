@@ -30,9 +30,17 @@ final class LocalEditorTests: XCTestCase {
     }
 
     func testAFolderWithoutContainerOpensAShellOnTheMac() {
-        XCTAssertEqual(TerminalProfile.container.withoutContainer(macShells: ["/bin/fish", "/bin/zsh"]), .mac(shell: "/bin/fish"))
-        XCTAssertEqual(TerminalProfile.container.withoutContainer(macShells: []), .mac(shell: "/bin/zsh"))
-        XCTAssertEqual(TerminalProfile.all(macShells: ["/bin/zsh"], usesContainer: false), [.mac(shell: "/bin/zsh")])
-        XCTAssertEqual(TerminalProfile.mac(shell: "/bin/zsh").withoutContainer(macShells: ["/bin/fish"]), .mac(shell: "/bin/zsh"))
+        XCTAssertEqual(TerminalProfile.container.on(.mac, macShells: ["/bin/fish", "/bin/zsh"]), .mac(shell: "/bin/fish"))
+        XCTAssertEqual(TerminalProfile.container.on(.mac, macShells: []), .mac(shell: "/bin/zsh"))
+        XCTAssertEqual(TerminalProfile.all(macShells: ["/bin/zsh"], runtime: .mac), [.mac(shell: "/bin/zsh")])
+        XCTAssertEqual(TerminalProfile.mac(shell: "/bin/zsh").on(.mac, macShells: ["/bin/fish"]), .mac(shell: "/bin/zsh"))
+    }
+
+    func testAFolderInAVMOpensTheShellOfTheVM() {
+        XCTAssertEqual(TerminalProfile.container.on(.vm, macShells: ["/bin/zsh"]), .vm)
+        XCTAssertEqual(TerminalProfile.all(macShells: ["/bin/zsh"], runtime: .vm), [.vm, .mac(shell: "/bin/zsh")])
+        XCTAssertEqual(TerminalProfile(id: TerminalProfile.vm.id), .vm)
+        XCTAssertTrue(TerminalProfile.vm.isSandbox)
+        XCTAssertFalse(TerminalProfile.vm.isContainer)
     }
 }

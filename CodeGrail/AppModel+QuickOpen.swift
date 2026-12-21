@@ -26,7 +26,10 @@ extension AppModel {
         }
         Task {
             do {
-                if session.containerName == LocalEditor.routeName {
+                if TartVM.isVM(session.containerName) {
+                    // The VM has no `container exec`: the editor loads again with the file.
+                    webViews.open(file: file, path: path)
+                } else if session.containerName == LocalEditor.routeName {
                     try await EditorOpen.onMac(file, editorURL: url, storagePath: LocalEditorServer.workspaceStoragePath, runner: runner)
                 } else {
                     try await EditorOpen.inContainer(file, editorURL: url, container: session.containerName, runner: runner)
@@ -42,7 +45,7 @@ extension AppModel {
         QuickAction.available(views: WorkView.tabs(isProject: selectedTarget == nil).filter(canShow),
                               hasProjects: !(snapshot?.projects.isEmpty ?? true),
                               hasPullRequests: !(newWorktreeProjectPath.flatMap { openPullRequests[$0] } ?? []).isEmpty,
-                              containerTerminal: selectedTarget.map(settings.usesContainer) ?? false,
+                              containerTerminal: selectedTarget.map { settings.runtime($0) != .mac } ?? false,
                               macTerminal: selectedTarget != nil && macTerminal != nil)
     }
 

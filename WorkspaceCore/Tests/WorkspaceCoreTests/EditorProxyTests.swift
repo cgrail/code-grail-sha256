@@ -31,6 +31,11 @@ final class EditorProxyTests: XCTestCase {
         XCTAssertTrue(echoed.hasPrefix("GET /ww-a/page?x=1 HTTP/1.1"), echoed)
         XCTAssertTrue(echoed.contains("Connection: close"), echoed)
 
+        // A VM has its own address.
+        proxy.setRoute("cg-b", port: Int(editor.port), host: "localhost")
+        let (vmBody, _) = try await URLSession.shared.data(from: URL(string: base + "/cg-b/page")!)
+        XCTAssertTrue(String(decoding: vmBody, as: UTF8.self).hasPrefix("GET /cg-b/page HTTP/1.1"))
+
         proxy.setRoute("ww-a", port: nil)
         let (_, response) = try await URLSession.shared.data(from: URL(string: base + "/ww-a/page")!)
         XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 404)
