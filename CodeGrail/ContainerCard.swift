@@ -78,28 +78,35 @@ struct ContainerCard: View {
                     }
                 }
                 graph(samples.map { Double($0.memoryBytes) }, maximum: Double(max(stats?.memoryLimitBytes ?? 1, 1)), color: theme.second)
-                memory
             }
             .help("Memory use in the last minutes")
         }
         .monospacedDigit()
         if stats?.memoryIsNearlyFull == true { moreMemory(sandbox: sandbox) }
         let today = model.usage.today[name] ?? ContainerUsage.Traffic()
-        HStack(spacing: 16) {
-            Text("Today").foregroundStyle(.secondary)
-            Label(today.received.formatted(.byteCount(style: .file)), systemImage: "arrow.down")
-            Label(today.sent.formatted(.byteCount(style: .file)), systemImage: "arrow.up")
-            if let disk {
-                Spacer()
-                Text("Disk").foregroundStyle(.secondary)
-                Text(disk.usedBytes.formatted(.byteCount(style: .file))).fontWeight(.medium)
-                    .help("Space that the disk of the VM uses on the Mac")
-                Text("of " + disk.sizeBytes.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
-                    .help("Size of the disk in the VM")
+        // The same two columns as the graphs: 41 is the two gaps and the divider between them.
+        HStack(alignment: .firstTextBaseline, spacing: 41) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 16) {
+                    Text("Today").foregroundStyle(.secondary)
+                    Label(today.received.formatted(.byteCount(style: .file)), systemImage: "arrow.down")
+                    Label(today.sent.formatted(.byteCount(style: .file)), systemImage: "arrow.up")
+                }
+                .help("Data that the \(sandbox) received and sent today")
+                if let disk {
+                    HStack(spacing: 16) {
+                        Text("Disk").foregroundStyle(.secondary)
+                        Text(disk.usedBytes.formatted(.byteCount(style: .file))).fontWeight(.medium)
+                            .help("Space that the disk of the VM uses on the Mac")
+                        Text("of " + disk.sizeBytes.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
+                            .help("Size of the disk in the VM")
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            memory.frame(maxWidth: .infinity)
         }
         .monospacedDigit()
-        .help("Data that the \(sandbox) received and sent today")
     }
 
     /// The memory of the containers and VMs of the project.
