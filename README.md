@@ -192,7 +192,7 @@ VS Code and the terminal run in the container of the selected project or worktre
 
 ### Run a folder without a container
 
-The **Sandbox** card on the page of a project selects where VS Code and the terminal of all its folders run, also of the worktrees that you add later: **Container**, **macOS VM** or **Mac**. Each option shows how secure it is, its system, and its disk, memory, overhead and start time. **Show More** shows what each option protects. A container is the most secure: it sees only its folder, its firewall limits the hosts, and the tools that a project installs, like Python packages, Node runtimes or Java compilers, stay in it. On the **Mac**, agents can read, change and delete all your files.
+The **Sandbox** card on the page of a project selects where VS Code and the terminal of all its folders run, also of the worktrees that you add later: **Container**, **macOS VM** or **Mac**. Each option shows how secure it is and its system. **Show More** below the options shows the disk, memory, overhead and start time of each option, and what it protects. A container is the most secure: it sees only its folder, its firewall limits the hosts, and the tools that a project installs, like Python packages, Node runtimes or Java compilers, stay in it. On the **Mac**, agents can read, change and delete all your files.
 Select **Mac** to run them on the Mac.
 To run only one folder in another place, select it in the **Sandbox** card of the **Overview** of the folder. The tag **Project** marks the place of the project. Select it again to follow the project. The other folders of the project stay where they are.
 The **Overview** of a folder on the Mac then shows a warning in place of the graphs, and has no **Network** card.
@@ -216,7 +216,7 @@ Select **macOS VM** in the **Sandbox** card on the page of a project to run its 
 - The VM sees the folder at the same path as on the Mac. A worktree also sees the `.git` folder of its project. It sees no other files of the Mac.
 - VS Code runs in the VM with `code serve-web`. The first start downloads the VS Code CLI into the VM.
 - The terminal opens **zsh · VM** as the user `admin` in place of **fish · Container**. ⌘T opens it.
-- **Firewall for the VMs of the project** under the options of the **Sandbox** card is on by default. The VM then gets the host-only network of Tart (`--net-host`): it reaches only your Mac. A proxy in the app lets it reach only the hosts of the **Environment** of the project, like a container. The VM uses the proxy for the system and in its shells. The proxy runs on the Mac, so the agent in the VM cannot turn it off, also with sudo. A tool that does not use the proxy cannot reach the internet. The log of the editor shows the hosts that the firewall blocks. Add them to the environment if the project needs them.
+- **Firewall for the VMs of the project** under the options of the **Sandbox** card is on by default. The VM then gets the host-only network of Tart (`--net-host`): it reaches only your Mac. A proxy in the app lets it reach only the hosts of **Network Access** of the project, like a container. The VM uses the proxy for the system and in its shells. The proxy runs on the Mac, so the agent in the VM cannot turn it off, also with sudo. A tool that does not use the proxy cannot reach the internet. The log of the editor shows the hosts that the firewall blocks. Add them in **Network Access…** if the project needs them.
 - Turn off the firewall to let the VM reach any host and your local network. A VM that runs starts again, because Tart sets the network at the boot.
 - The VM has no git token and no Claude Code. Install the tools that you need in the terminal of the VM. They stay in the VM.
 - When the editor stops, the app stops the VM. When the app quits, it stops all its VMs.
@@ -391,7 +391,7 @@ Install the Claude Code extension one time from the Extensions view of any edito
 | --- | --- |
 | Files | The worktree, and the `.git` folder of its project. A main checkout mounts only its own folder. |
 | Claude Code setup | Read-only: `~/.claude/skills` and `~/.claude/plugins`. A copy of `~/.claude/settings.json`, with its `env` values. |
-| Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from the settings and the environment, and the git host when the container has a git token. |
+| Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from the settings and from **Network Access** of the project, and the git host when the container has a git token. |
 | User | The editor and Claude Code run as the user `dev`, with no Linux capabilities. |
 | Root file system | Read-only when this setting is on. |
 | Resources | CPUs and memory from the settings. |
@@ -433,7 +433,7 @@ Open **Code Grail > Settings**.
 - **Firewall**: turn it off only if the container runtime cannot run `iptables`. The editor does not start when the firewall setup fails.
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
 - **More allowed hosts**: for example `registry.npmjs.org`.
-- **Environments**: named network rules for the containers of a project. **Allowed hosts** adds its hosts to **More allowed hosts**. **Full** turns the firewall off. Pick the environment of a project with **Environment** in the **Container** card of **Overview**. **Default** uses the settings as they are.
+- **Network Access…** in the **Sandbox** card opens the network rules of the containers and VMs of a project. **Limited** allows the hosts of the list, one host per line, in addition to **More allowed hosts**. A host does not include its subdomains. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
 - **Forwarded ports**: ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
 - **Theme**: the colors of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**.
 - **Open projects in**: VS Code or the terminal.

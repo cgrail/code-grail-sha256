@@ -18,7 +18,7 @@ struct NetworkView: View {
             if let projectPath = model.snapshot?.target(withPath: path)?.projectPath,
                !model.settings.containerSettings(projectPath: projectPath).firewallEnabled {
                 ContentUnavailableView("The Firewall Is Off", systemImage: "network",
-                                       description: Text("The firewall writes the network log. Turn it on in the settings or pick an environment with allowed hosts, and restart the editor."))
+                                       description: Text("The firewall writes the network log. Turn it on in the settings or select Limited in Network Access of the Sandbox card, and restart the editor."))
             } else if connections.isEmpty {
                 ContentUnavailableView("No Connections Yet", systemImage: "network",
                                        description: Text("New connections of the container show here."))

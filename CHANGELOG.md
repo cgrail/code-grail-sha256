@@ -2,7 +2,8 @@
 
 ## 0.3.0
 
-- The **Sandbox** card is short: each option shows how secure it is, its system, and its disk, memory, overhead and start time. **Show More** shows what each option protects.
+- **Network Access…** in the **Sandbox** card opens a dialog with the network rules of the project: **Limited** with one allowed host per line and **Allow package managers**, or **Full**. It replaces **Environments** in the settings and the **Environment** menu of the **Container** card.
+- The **Sandbox** card is short: each option shows how secure it is and its system in 2 lines. **Show More** below the options shows its disk, memory, overhead and start time, and what it protects.
 - The **Sandbox** card on the page of a project selects where its folders run: in a **Container**, in a **macOS VM**, or on the **Mac**. Each option shows how secure it is and what it protects: a container keeps tools like Python packages, Node runtimes and Java compilers off your Mac, and the **Mac** shows as not secure. A VM is macOS with Xcode in Tart, for example for Xcode builds. VS Code and the terminal then run in the VM. The card replaces the switch **Use Containers**.
 - A VM of a project has a firewall, on by default. The VM reaches only your Mac, and a proxy in the app lets it reach only the hosts of the environment of the project. The agent in the VM cannot turn it off. Turn it off under **macOS VM** in the **Sandbox** card.
 - The **Overview** of a folder has a **Sandbox** card too. A folder can run in another place than its project: in a container, in a VM or on the Mac. It replaces the switch **Use a Container** of the **Container** card.

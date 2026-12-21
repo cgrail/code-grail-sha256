@@ -34,37 +34,6 @@ struct SettingsView: View {
                 Text("Changes apply when an editor starts again. Claude Code and the VS Code server hosts are always allowed. The forwarded ports add to forwardPorts in .devcontainer/devcontainer.json.")
             }
 
-            Section {
-                ForEach($model.settings.environments) { $environment in
-                    VStack(alignment: .leading) {
-                        HStack {
-                            TextField("Name", text: $environment.name, prompt: Text("Python"))
-                            Button("Remove", systemImage: "minus.circle") {
-                                model.settings.environments.removeAll { $0.id == environment.id }
-                            }
-                            .labelStyle(.iconOnly)
-                            .help("Remove the environment. Its projects use Default.")
-                        }
-                        Picker("Network", selection: $environment.network) {
-                            ForEach(ContainerEnvironment.Network.allCases, id: \.self) { Text($0.title).tag($0) }
-                        }
-                        if environment.network == .allowedHosts {
-                            TextField("Allowed hosts", text: Binding(
-                                get: { environment.hosts.joined(separator: ", ") },
-                                set: { environment.hosts = ContainerEnvironment.hosts(in: $0) }),
-                                      prompt: Text("pypi.org, files.pythonhosted.org"))
-                        }
-                    }
-                }
-                Button("Add Environment") {
-                    model.settings.environments.append(ContainerEnvironment(name: "Environment \(model.settings.environments.count + 1)"))
-                }
-            } header: {
-                Text("Environments")
-            } footer: {
-                Text("Pick an environment for a project in the Container card of its folders. Allowed hosts add to the hosts above. Full turns the firewall off. Default uses the settings above.")
-            }
-
             Section("Appearance") {
                 Picker("Theme", selection: $model.settings.theme) {
                     ForEach(AppTheme.allCases, id: \.self) { Text($0.title).tag($0) }

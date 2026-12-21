@@ -2,7 +2,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// Where VS Code and the terminal run: in a container, in a VM or on the Mac. Each option shows how secure it is
-/// and what it costs. **Show More** shows what each option protects.
+/// and its system. **Show More** shows what it costs and what it protects. Below, the network of the project.
 /// The page of a project selects for all its folders, the overview of a folder for this folder.
 struct SandboxCard: View {
     @Environment(\.theme) private var theme
@@ -18,13 +18,7 @@ struct SandboxCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CardHeader("Sandbox", systemImage: "lock.shield") {
-                Button(showsMore ? "Show Less" : "Show More", systemImage: showsMore ? "chevron.up" : "chevron.down") {
-                    withAnimation(.snappy) { showsMore.toggle() }
-                }
-                .buttonStyle(.borderless)
-                .help("Show or hide what each option protects.")
-            }
+            CardHeader("Sandbox", systemImage: "lock.shield") { EmptyView() }
             Text(intro)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -35,6 +29,16 @@ struct SandboxCard: View {
             }
             // All options get the height of the longest one.
             .fixedSize(horizontal: false, vertical: true)
+            Button(showsMore ? "Show Less" : "Show More", systemImage: showsMore ? "chevron.up" : "chevron.down") {
+                withAnimation(.snappy) { showsMore.toggle() }
+            }
+            .buttonStyle(.borderless)
+            .frame(maxWidth: .infinity)
+            .help("Show or hide the disk, memory and start time of each option, and what it protects.")
+            if selected == .container {
+                Divider()
+                NetworkAccessRow(projectPath: projectPath)
+            }
             if selected == .vm {
                 Divider()
                 vmFirewall
@@ -53,17 +57,9 @@ struct SandboxCard: View {
                     .toggleStyle(.switch)
                     .fontWeight(.semibold)
                 Spacer()
-                if isOn {
-                    Picker("Environment", selection: Binding(
-                        get: { model.settings.environment(projectPath: projectPath)?.id },
-                        set: { model.settings.setEnvironment($0, projectPath: projectPath) })) {
-                        Text("Default").tag(UUID?.none)
-                        ForEach(model.settings.environments) { Text($0.name).tag(Optional($0.id)) }
-                    }
-                    .fixedSize()
-                    .help("The hosts that the VMs of the project can reach. It applies when the VM starts again.")
-                    SettingsLink { Text("Edit Environments…") }
-                }
+            }
+            if isOn {
+                NetworkAccessRow(projectPath: projectPath)
             }
             Text(isOn
                  ? "The VM reaches only your Mac and the hosts of the environment. The agent in the VM cannot turn this off."
@@ -161,19 +157,20 @@ struct SandboxCard: View {
                         .fixedSize()
                     Text(facts.system).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
-                Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 3) {
-                    ForEach(facts.factors, id: \.name) { factor in
-                        GridRow {
-                            Text(factor.name).foregroundStyle(.secondary)
-                            HStack(spacing: 5) {
-                                Circle().fill(color(factor.level)).frame(width: 6, height: 6)
-                                Text(factor.value).lineLimit(1)
+                if showsMore {
+                    Divider()
+                    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 3) {
+                        ForEach(facts.factors, id: \.name) { factor in
+                            GridRow {
+                                Text(factor.name).foregroundStyle(.secondary)
+                                HStack(spacing: 5) {
+                                    Circle().fill(color(factor.level)).frame(width: 6, height: 6)
+                                    Text(factor.value).lineLimit(1)
+                                }
                             }
                         }
                     }
-                }
-                .font(.callout)
-                if showsMore {
+                    .font(.callout)
                     Divider()
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(facts.points, id: \.1) { good, text in
