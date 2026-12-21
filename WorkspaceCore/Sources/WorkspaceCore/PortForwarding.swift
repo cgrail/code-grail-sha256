@@ -54,16 +54,20 @@ public struct PortRow: Equatable, Identifiable, Sendable {
     public let hostPort: Int?
     /// The mapping that the user set, or `nil` for a server that the app found or a port of the dev container file.
     public let mapping: PortMapping?
+    /// `true` when a server in the container answers on the port now.
+    public let hasServer: Bool
 
     public var id: Int { containerPort }
 
     /// The forwards that listen, then the mappings of the user that do not listen yet, like before the container runs.
-    public static func rows(forwards: [PortForward], mappings: [PortMapping]) -> [PortRow] {
+    /// `servers` are the ports of the container with a server.
+    public static func rows(forwards: [PortForward], mappings: [PortMapping], servers: Set<Int>) -> [PortRow] {
         forwards.map { forward in
             PortRow(containerPort: forward.containerPort, hostPort: forward.hostPort,
-                    mapping: mappings.first { $0.containerPort == forward.containerPort })
+                    mapping: mappings.first { $0.containerPort == forward.containerPort },
+                    hasServer: servers.contains(forward.containerPort))
         } + mappings.filter { mapping in !forwards.contains { $0.containerPort == mapping.containerPort } }
-            .map { PortRow(containerPort: $0.containerPort, hostPort: nil, mapping: $0) }
+            .map { PortRow(containerPort: $0.containerPort, hostPort: nil, mapping: $0, hasServer: false) }
     }
 }
 

@@ -9,7 +9,8 @@ struct PortForwardingRow: View {
     let path: String
 
     var body: some View {
-        let rows = PortRow.rows(forwards: model.sessions[path]?.ports ?? [], mappings: model.settings.portMappings[path] ?? [])
+        let rows = PortRow.rows(forwards: model.sessions[path]?.ports ?? [], mappings: model.settings.portMappings[path] ?? [],
+                                servers: model.sessions[path]?.servers ?? [])
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "powerplug").foregroundStyle(.secondary)
             Text("Port Forwarding").foregroundStyle(.secondary)
@@ -27,12 +28,12 @@ struct PortForwardingRow: View {
     }
 }
 
-/// The port on the Mac of a forwarded port: a link while the app listens on it.
+/// The port on the Mac of a forwarded port: a link while a server in the container answers on it.
 private struct MacPort: View {
     let row: PortRow
 
     var body: some View {
-        if let hostPort = row.hostPort {
+        if let hostPort = row.hostPort, row.hasServer {
             Button {
                 if let url = URL(string: "http://localhost:\(String(hostPort))") { NSWorkspace.shared.open(url) }
             } label: {
@@ -43,9 +44,10 @@ private struct MacPort: View {
                   ? "Open the server on port \(String(row.containerPort)) of the container in the browser"
                   : "Port \(String(row.mapping?.hostPort ?? row.containerPort)) on the Mac is busy. The app uses this port until it is free.")
         } else {
-            Text("localhost:\(String(row.mapping?.hostPort ?? row.containerPort))")
+            Text("localhost:\(String(row.hostPort ?? row.mapping?.hostPort ?? row.containerPort))" + (row.hostPort == nil ? "" : " · No server"))
                 .foregroundStyle(.secondary)
-                .help("The app forwards this port when the container runs")
+                .help(row.hostPort == nil ? "The app forwards this port when the container runs"
+                      : "No server listens on port \(String(row.containerPort)) of the container. The link shows when it starts.")
         }
     }
 }
@@ -77,7 +79,8 @@ struct PortForwardingCard: View {
                 }
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
-                let rows = PortRow.rows(forwards: model.sessions[path]?.ports ?? [], mappings: mappings)
+                let rows = PortRow.rows(forwards: model.sessions[path]?.ports ?? [], mappings: mappings,
+                                        servers: model.sessions[path]?.servers ?? [])
                 if rows.isEmpty {
                     GridRow {
                         Text("No servers yet").foregroundStyle(.secondary).gridCellColumns(3)

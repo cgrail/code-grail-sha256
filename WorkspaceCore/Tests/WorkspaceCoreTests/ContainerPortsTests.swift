@@ -5,13 +5,29 @@ final class ContainerPortsTests: XCTestCase {
     func testReadsThePortsAndTheRequestsOfTheRelay() async {
         let runner = FakeRunner()
         runner.on(["container", "exec", "ww-a", "sh", "-c", ContainerPortReport.script],
-                  output: "5173\n3000\n80\nx\n3000\n---\nhttp://localhost:3000/\na\nb\nc\n")
+                  output: "5173\n3000\n80\nx\n3000\n---\n---\nhttp://localhost:3000/\na\nb\nc\n")
         let report = await ContainerManager(runner: runner).portReport(name: "ww-a")
-        XCTAssertEqual(report, ContainerPortReport(ports: [3000, 5173], openRequests: ["http://localhost:3000/", "a", "b"]))
-        XCTAssertEqual(ContainerPortReport.parse("---\n"), ContainerPortReport(ports: [], openRequests: []))
+        XCTAssertEqual(report, ContainerPortReport(ports: [3000, 5173], reachable: [], openRequests: ["http://localhost:3000/", "a", "b"]))
+        XCTAssertEqual(ContainerPortReport.parse("---\n"), ContainerPortReport(ports: [], reachable: [], openRequests: []))
         runner.on(["container", "exec", "ww-b"], status: 1)
         let missing = await ContainerManager(runner: runner).portReport(name: "ww-b")
         XCTAssertNil(missing)
+    }
+
+    func testFindsThePortsWithAServerThatTheMacCanReach() {
+        let report = ContainerPortReport.parse("""
+            ---
+              sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+               0: 00000000:0BB8 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 11 1
+               1: 0100007F:1435 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 12 1
+               2: 7240A8C0:1F90 0140A8C0:C350 01 00000000:00000000 00:00000000 00000000  1000        0 13 1
+               0: 00000000000000000000000000000000:0050 00000000000000000000000000000000:0000 0A 00000000:00000000 0 0 0 14
+               1: 00000000000000000000000001000000:0FA0 00000000000000000000000000000000:0000 0A 00000000:00000000 0 0 0 15
+               2: 0000000000000000FFFF00000100007F:0FA1 00000000000000000000000000000000:0000 0A 00000000:00000000 0 0 0 16
+            ---
+            http://localhost:3000/
+            """)
+        XCTAssertEqual(report, ContainerPortReport(ports: [], reachable: [3000, 80], openRequests: ["http://localhost:3000/"]))
     }
 
     func testOpensOnlyTheServersOfTheContainerWithTheirPortOnTheMac() {

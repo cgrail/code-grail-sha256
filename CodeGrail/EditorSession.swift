@@ -24,6 +24,10 @@ struct EditorSession: Equatable {
     let logPath: String
     /// Ports of servers in the container that the Mac reaches on 127.0.0.1.
     var ports: [PortForward] = []
+    /// The ports of the container in `ports` with a server that answers now. The others wait for their server.
+    var servers: Set<Int> = []
+    /// The forwarded ports that a browser can open now.
+    var openPorts: [PortForward] { ports.filter { servers.contains($0.containerPort) } }
     /// The address of the container in the network of the Mac. The forwarded ports connect to it.
     var address: String?
 }

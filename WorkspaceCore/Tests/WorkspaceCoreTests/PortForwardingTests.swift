@@ -52,10 +52,10 @@ final class PortForwardingTests: XCTestCase {
     func testTheTableShowsTheForwardsThenTheMappingsThatDoNotListenYet() {
         let mappings = [PortMapping(containerPort: 9000, hostPort: 4000), PortMapping(containerPort: 3000)]
         let rows = PortRow.rows(forwards: [PortForward(containerPort: 3000, hostPort: 3000), PortForward(containerPort: 5173, hostPort: 5173)],
-                                mappings: mappings)
-        XCTAssertEqual(rows, [PortRow(containerPort: 3000, hostPort: 3000, mapping: mappings[1]),
-                              PortRow(containerPort: 5173, hostPort: 5173, mapping: nil),
-                              PortRow(containerPort: 9000, hostPort: nil, mapping: mappings[0])])
+                                mappings: mappings, servers: [5173])
+        XCTAssertEqual(rows, [PortRow(containerPort: 3000, hostPort: 3000, mapping: mappings[1], hasServer: false),
+                              PortRow(containerPort: 5173, hostPort: 5173, mapping: nil, hasServer: true),
+                              PortRow(containerPort: 9000, hostPort: nil, mapping: mappings[0], hasServer: false)])
         XCTAssertEqual(PortMapping.from(container: "3000", mac: " "), PortMapping(containerPort: 3000))
         XCTAssertEqual(PortMapping.from(container: "3000", mac: "4000"), PortMapping(containerPort: 3000, hostPort: 4000))
         XCTAssertNil(PortMapping.from(container: "3000:4000", mac: ""))

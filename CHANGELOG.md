@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Ports** in the toolbar lists only the ports where a server runs in the container, and does not show without a server. **Port Forwarding** shows **No server** in place of the link for a port that you added and that has no server.
 - **Git** shows **Fetch** and the card of the main branch in one row. The card has a short title, like **Update**, and shows only when the main branch has new commits. **Overview** always shows it, with **Reset** in its menu.
 - A click on a project in **Disk Space**, on the page of the project or on **Home**, opens **Folder Sizes**. **Folder** at the top right selects the main checkout or a worktree.
 - **Terminal** without an open tab fills the window. It shows a card for a new terminal in the container or VM and one for a new terminal on the Mac, with their shortcuts, and the **Commands** of the folder. The tab bar stays at the top.

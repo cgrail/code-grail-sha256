@@ -57,7 +57,7 @@ struct ContentView: View {
                 }
             }
             ToolbarItemGroup {
-                if let ports = model.selectedTarget.flatMap({ model.sessions[$0.path]?.ports }), !ports.isEmpty {
+                if let ports = model.selectedTarget.flatMap({ model.sessions[$0.path]?.openPorts }), !ports.isEmpty {
                     Menu {
                         ForEach(ports) { port in
                             Button("Open localhost:\(port.hostPort)" + (port.hostPort == port.containerPort ? "" : " (port \(port.containerPort) in the container)")) {

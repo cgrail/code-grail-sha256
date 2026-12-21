@@ -30,6 +30,8 @@ extension AppModel {
                                            isFree: EditorSupport.isFree, freePort: EditorSupport.freePort)
             let ports = portForwarders.set(plan, address: address, owner: path)
             if sessions[path]?.ports != ports { sessions[path]?.ports = ports }
+            let servers = report.reachable.intersection(ports.map(\.containerPort))
+            if sessions[path]?.servers != servers { sessions[path]?.servers = servers }
             openPages(report.openRequests, path: path, forwards: ports)
         }
         portForwarders.keep(owners: running)
