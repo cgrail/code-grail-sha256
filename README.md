@@ -267,7 +267,7 @@ A folder in a macOS VM also has **VM** after **VS Code** (⌘3). The views after
 The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network.
 
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder. A line shows how many commits the branch is ahead of and behind the main branch, for example "1 ahead, 3 behind · origin/main".
-- **Push 3 Commits** in the header shows when the branch has commits that its upstream branch does not have. It pushes them with git on the Mac, without the hooks of the project. A branch without an upstream branch shows **Push Branch**: it makes the branch of the same name on `origin`. **Git** shows the same button above the history, with the number of commits that are not pushed.
+- **Push** in the header shows when the branch has commits that its upstream branch does not have, with a line like **3 commits not pushed** and a badge with the count. It pushes them with git on the Mac, without the hooks of the project. A branch without an upstream branch shows **The branch is not on the remote**: the push makes the branch of the same name on `origin`. **Git** shows the same button above the history.
 - **Open in VS Code** and **Open Terminal** in the header switch to that view. The round button next to them is **Refresh**. Below them are the buttons of the main branch.
 - **Git history** shows the last 5 commits on a time line, with their branches and tags. **Show All** switches to **Git**.
 - **Commands** shows the 5 commands that you ran most in the terminal of this folder, for example `npm install` or `mvn clean install`. Click one to type it in the terminal of the folder. Press Return to run it.

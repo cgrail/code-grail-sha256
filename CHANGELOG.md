@@ -2,11 +2,12 @@
 
 ## 0.3.0
 
+- **Push** in **Overview** and **Git** is a larger button, like in GitHub Desktop: an arrow, **Push**, a line like **3 commits not pushed** and a badge with the count.
 - **Theme** in **Settings** sets **System**, **Light**, **Dark** or **Retro** (blue and light blue, like an 8-bit home computer) for the app, VS Code and the terminal. VS Code changes between light and dark at once. **Retro** applies to VS Code when an editor starts again. **Terminal colors** keeps the terminal **Dark** (the default), also in light mode, or makes it the **Same as the app**. The former **Theme** is now **Accent color**. VS Code in a VM now also gets **Assistant in VS Code**. The image version is 28, so the app builds the image again.
 - When Claude Code in VS Code of a container or VM waits for you or is done, the folder in the sidebar shows a bell and **VS Code** at the top shows a dot. The image version is 27, so the app builds the image again.
 - A terminal tab, its folder in the sidebar and **Terminal** at the bottom of the sidebar show a bell when a program waits for you, for example when Claude Code asks a question. Claude Code in a container or VM now sends these notifications too.
 - **Terminal tabs on the left** in **Settings**, or **Tabs on the Left** in the `…` menu of the terminal, shows the terminal tabs in a column on the left.
-- **Overview** and **Git** show **Push 3 Commits** when the branch has commits that the remote does not have, and **Push Branch** for a branch that is not on the remote yet. The count updates with each commit, not only after a fetch.
+- **Overview** and **Git** show **Push** when the branch has commits that the remote does not have, or when the branch is not on the remote yet. The count updates with each commit, not only after a fetch.
 - **Settings** has no **Firewall** switch and no **More allowed hosts** anymore. **Network Access** of each project sets its hosts, and the old values do not apply. **Allow** and **Block** in the network log change **Network Access** of the project.
 - **Views** in **Settings** turns off **VS Code**, **Git** or **GitHub**. A view that is off has no place at the top of the window and no shortcut.
 - **Overview** and the bottom of the terminal show the 5 commands that you ran most in the folder, like `npm install`. A click types the command into the terminal. Press Return to run it.

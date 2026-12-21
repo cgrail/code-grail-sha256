@@ -16,11 +16,11 @@ public struct BranchSync: Equatable, Sendable {
         return parts.isEmpty ? "Up to date" : parts.joined(separator: ", ")
     }
 
-    /// The title of **Push** for a branch with `sync`, or `nil` when the branch has nothing to push.
+    /// The line under **Push** for a branch with `sync`, or `nil` when the branch has nothing to push.
     /// A branch without an upstream branch (`nil`) has no count: the push makes the upstream branch.
-    public static func pushTitle(_ sync: BranchSync?) -> String? {
-        guard let sync else { return "Push Branch" }
-        return sync.ahead == 0 ? nil : "Push \(sync.ahead) \(sync.ahead == 1 ? "Commit" : "Commits")"
+    public static func pushDetail(_ sync: BranchSync?) -> String? {
+        guard let sync else { return "The branch is not on the remote" }
+        return sync.ahead == 0 ? nil : "\(sync.ahead) \(sync.ahead == 1 ? "commit" : "commits") not pushed"
     }
 
     /// The branch is behind and has no own commits, so a fast-forward brings it up to date.

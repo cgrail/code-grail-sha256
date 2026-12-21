@@ -23,10 +23,10 @@ final class GitSyncTests: XCTestCase {
     }
 
     func testPushShowsTheCommitsThatTheRemoteDoesNotHave() async throws {
-        XCTAssertEqual(BranchSync.pushTitle(BranchSync(ahead: 3, behind: 1)), "Push 3 Commits")
-        XCTAssertEqual(BranchSync.pushTitle(BranchSync(ahead: 1, behind: 0)), "Push 1 Commit")
-        XCTAssertNil(BranchSync.pushTitle(BranchSync(ahead: 0, behind: 2)))
-        XCTAssertEqual(BranchSync.pushTitle(nil), "Push Branch")
+        XCTAssertEqual(BranchSync.pushDetail(BranchSync(ahead: 3, behind: 1)), "3 commits not pushed")
+        XCTAssertEqual(BranchSync.pushDetail(BranchSync(ahead: 1, behind: 0)), "1 commit not pushed")
+        XCTAssertNil(BranchSync.pushDetail(BranchSync(ahead: 0, behind: 2)))
+        XCTAssertEqual(BranchSync.pushDetail(nil), "The branch is not on the remote")
 
         let runner = FakeRunner()
         try await GitSync(runner: runner).push(target, hasUpstream: true)

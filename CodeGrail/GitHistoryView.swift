@@ -161,15 +161,11 @@ struct GitHistoryView: View {
                        active: activePane == .history, select: { selectedHash = WorkingChanges.id }) { await reload() }
                 .id(path)
             if let target = model.snapshot?.target(withPath: path), target.branch != nil,
-               BranchSync.pushTitle(model.branchSyncs[path]) != nil {
-                HStack {
-                    Label(model.branchSyncs[path].map { "\($0.ahead) \($0.ahead == 1 ? "commit" : "commits") not pushed" } ?? "The branch is not on the remote", systemImage: "arrow.up.circle")
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    PushButton(target: target).controlSize(.small)
-                }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 6)
+               BranchSync.pushDetail(model.branchSyncs[path]) != nil {
+                PushButton(target: target)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 8)
             }
             GitHistoryList(commits: commits, message: message, selectedHash: $selectedHash,
                            revealed: showsChanges ? nil : selectedHash, hasChanges: !workingFiles.isEmpty,
