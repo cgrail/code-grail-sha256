@@ -417,6 +417,7 @@ The app asks the public address registry at `rdap.org` for it, and sends only th
 You can also right-click a connection and select **Allow** or **Block**.
 Blocked connections show a red **Blocked** icon in the first column.
 The firewall uses the changed hosts when the editor starts again. Click **Restart Editor** above the list.
+The container looks up the addresses of the allowed hosts at its start and uses them until the next start. If an allowed host does not answer any more, click **Restart Editor**.
 The list does not show the content of the connections, because HTTPS encrypts it.
 The firewall writes this log, so the list is empty when the firewall is off.
 The container can write the same lines, so use the list to see what happens, not as proof.

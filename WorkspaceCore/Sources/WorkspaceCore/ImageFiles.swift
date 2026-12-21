@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 29
+    public static let version = 30
     public static let imageTag = "code-grail:\(version)"
 
     public static let all: [String: String] = [
@@ -119,7 +119,7 @@ public enum ImageFiles {
       # A local DNS cache logs the host name of each address, so that the log names blocked addresses too.
       # The root file system is read-only, so NAT sends the DNS queries to the cache, except its own.
       servers="$(awk '/^nameserver/ {print "--server=" $2}' /etc/resolv.conf)"
-      dnsmasq --keep-in-foreground --no-resolv $servers --listen-address=127.0.0.1 --port=5353 --bind-interfaces \
+      dnsmasq --keep-in-foreground --no-resolv $servers --no-hosts --addn-hosts=/run/allowed-hosts --listen-address=127.0.0.1 --port=5353 --bind-interfaces \
         --user=nobody --log-queries=extra --log-facility=- 2>&1 \
         | mawk -W interactive '$4 ~ /^query\[/ { name[$2] = $5 }
                ($4 == "reply" || $4 == "cached") && $6 == "is" && $7 ~ /^[0-9.]+$/ && ($2 in name) { print "ww-net host " $7 " " name[$2] }' &
@@ -190,6 +190,13 @@ public enum ImageFiles {
 
     ipset create allowed-hosts hash:net
 
+    # The DNS cache answers with the addresses in this file. Hosts like the extension store change
+    # their addresses often, and the firewall allows only the ones it finds here.
+    # shortcut: the addresses stay until the next start, look them up again if a host drops old ones sooner.
+    hosts_file=/run/allowed-hosts
+    : > "$hosts_file"
+    chmod 644 "$hosts_file"
+
     add_host() {
       local host="$1"
       local ips
@@ -205,6 +212,7 @@ public enum ImageFiles {
       fi
       for ip in $ips; do
         ipset add -exist allowed-hosts "$ip"
+        [ "$ip" = "$host" ] || echo "$ip $host" >> "$hosts_file"
         # The network log of the app shows the host name for this address.
         echo "ww-net host $ip $host"
       done

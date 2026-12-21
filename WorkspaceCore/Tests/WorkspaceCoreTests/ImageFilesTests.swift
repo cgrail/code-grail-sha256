@@ -53,6 +53,12 @@ final class ImageFilesTests: XCTestCase {
         XCTAssertTrue(ImageFiles.entrypoint.contains("CLAUDE_CONFIG_DIR=/data/claude"))
     }
 
+    func testDNSCacheAnswersWithTheAddressesThatTheFirewallAllows() {
+        XCTAssertTrue(ImageFiles.firewall.contains("hosts_file=/run/allowed-hosts"))
+        XCTAssertTrue(ImageFiles.firewall.contains(#"echo "$ip $host" >> "$hosts_file""#))
+        XCTAssertTrue(ImageFiles.entrypoint.contains("--addn-hosts=/run/allowed-hosts"))
+    }
+
     func testScriptsHaveValidShellSyntax() throws {
         let scripts = [("entrypoint.sh", ImageFiles.entrypoint), ("init-firewall.sh", ImageFiles.firewall),
                        ("git-credential-token.sh", ImageFiles.credentialHelper)]
