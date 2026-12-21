@@ -113,7 +113,7 @@ struct OverviewView: View {
                         set: { model.settings.setUpdatesAutomatically($0, path: target.path) })) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Update Automatically").font(.headline)
-                            Text("After each fetch, get the newest commits of the remote when no file is changed")
+                            Text("After each fetch, move the branch and its files to the newest commit of the remote. Only when there are no changed files and no own commits.")
                                 .font(.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
