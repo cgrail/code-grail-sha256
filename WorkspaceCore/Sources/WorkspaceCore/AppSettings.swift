@@ -30,6 +30,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var memoryGB: Int
     /// The memory of the containers and VMs of a project in GB, by project path. See `memoryGB(projectPath:)`.
     public var projectMemoryGB: [String: Int] = [:]
+    /// The projects whose containers do not start when a folder is selected or the app starts, by project path.
+    public var projectsWithoutAutoStart: [String] = []
+    /// The projects whose VMs start when a folder is selected or the app starts, by project path.
+    public var projectsWithVMAutoStart: [String] = []
     /// Hosts that containers can reach in addition to the built-in list: the hosts of **Network Access** of the project,
     /// from `containerSettings(projectPath:)`. Not saved: up to 0.3 the settings had hosts for all projects.
     public var extraAllowedHosts: [String]
@@ -170,6 +174,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case appearance
         case terminalMatchesApp
         case projectMemoryGB
+        case projectsWithoutAutoStart
+        case projectsWithVMAutoStart
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -213,6 +219,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         appearance = (try? container.decodeIfPresent(AppAppearance.self, forKey: .appearance)) ?? fallback.appearance
         terminalMatchesApp = try container.decodeIfPresent(Bool.self, forKey: .terminalMatchesApp) ?? false
         projectMemoryGB = try container.decodeIfPresent([String: Int].self, forKey: .projectMemoryGB) ?? [:]
+        projectsWithoutAutoStart = try container.decodeIfPresent([String].self, forKey: .projectsWithoutAutoStart) ?? []
+        projectsWithVMAutoStart = try container.decodeIfPresent([String].self, forKey: .projectsWithVMAutoStart) ?? []
     }
 }
 

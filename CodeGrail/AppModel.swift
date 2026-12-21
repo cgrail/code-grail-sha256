@@ -24,7 +24,7 @@ final class AppModel {
             idle.markUsed(selectedPath, at: .now)
             if let target = selectedTarget {
                 settings.markRecent(target.path)
-                openEditor(for: target)
+                if settings.startsAutomatically(target) { openEditor(for: target) }
             }
         }
     }
@@ -170,7 +170,7 @@ final class AppModel {
     /// Starts the editors of the last used targets in the background, so that they are ready when selected.
     private func warmStart() {
         for path in settings.warmStartPaths {
-            guard let target = snapshot?.target(withPath: path) else { continue }
+            guard let target = snapshot?.target(withPath: path), settings.startsAutomatically(target) else { continue }
             // Like a selection: the idle stop stops it when the user does not use it.
             idle.markUsed(path, at: .now)
             openEditor(for: target)

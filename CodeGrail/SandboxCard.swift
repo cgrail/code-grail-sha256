@@ -50,10 +50,20 @@ struct SandboxCard: View {
             }
             if selected != .mac {
                 Divider()
+                autoStart
                 memory
             }
         }
         .card()
+    }
+
+    /// If the containers or VMs of the project start when a folder is selected or the app starts.
+    private var autoStart: some View {
+        let sandbox = selected == .vm ? "VM" : "container"
+        return Toggle("Start the \(sandbox) when you select a folder", isOn: Binding(
+            get: { model.settings.startsAutomatically(projectPath: projectPath, runtime: selected) },
+            set: { model.settings.setStartsAutomatically($0, projectPath: projectPath, runtime: selected) }))
+            .help("Also when the app starts. When it is off, start the \(sandbox) with Start. A VM needs more memory and time, so this is off for VMs by default.")
     }
 
     /// The memory of the containers and VMs of the project.

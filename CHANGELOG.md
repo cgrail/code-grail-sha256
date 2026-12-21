@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Start the container when you select a folder** in the **Sandbox** card of a project sets if its containers start when you select a folder or when the app starts. For a VM, the switch is off by default, because a VM needs more memory and time. A folder whose container or VM does not run shows **Start**.
 - **Memory** in the **Sandbox** card of a project sets the memory of its containers and VMs. **Memory** in **Settings** applies to the projects without their own value. When the programs of a container or VM use 90% or more of its memory, the **Container** card of the **Overview** shows **Add 2 GB and Restart**.
 - zsh and bash on the Mac now report the commands that succeed, like fish. So the command buttons of a folder also show the commands of these shells. The app gives the shells start files in `~/Library/Application Support/CodeGrail/shell`, which read the start files of the user first.
 - The headers of **Home**, a project and **Overview** show their actions in the same style, as a row of buttons under the name. On the page of a project, a click on a worktree or a checked out branch shows it, without **Open**. A branch without a worktree has a trash button, and a right-click menu with **New Worktree**, **Reset to main…** and **Delete…**.

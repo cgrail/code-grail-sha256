@@ -203,7 +203,18 @@ struct EditorArea: View {
                     MacFirewallNotice.Actions(projectPath: target.projectPath)
                 }
                 .background(.background)
-            case .running, .none:
+            case .none:
+                let runtime = model.settings.runtime(target)
+                ContentUnavailableView {
+                    Label(runtime == .mac ? "VS Code Does Not Run" : "The \(runtime.title) Does Not Run",
+                          systemImage: runtime == .vm ? "macwindow" : "shippingbox")
+                } description: {
+                    Text("Start it to use VS Code and the terminal. The **Sandbox** card of the project sets if it starts when you select a folder.")
+                } actions: {
+                    Button("Start", systemImage: "play.fill") { model.openEditor(for: target) }
+                }
+                .background(.background)
+            case .running:
                 EmptyView()
             }
         } else {

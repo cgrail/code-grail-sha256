@@ -143,7 +143,7 @@ extension AppModel {
         let before = targets.map(settings.runtime)
         change(&settings)
         for (target, used) in zip(targets, before) where settings.runtime(target) != used {
-            let reopens = sessions[target.path] != nil || selectedPath == target.path
+            let reopens = sessions[target.path] != nil || (selectedPath == target.path && settings.startsAutomatically(target))
             Task {
                 await stopEditor(for: target)
                 if reopens { openEditor(for: target) }
