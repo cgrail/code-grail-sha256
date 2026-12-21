@@ -56,26 +56,15 @@ struct ProjectPage: View {
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }
     }
 
-    /// Only the choice for all folders. The **Sandbox** card in the overview of a folder has the details.
+    /// The **Sandbox** card in the overview of a folder has the network, the memory and the other settings.
     private var sandboxCard: some View {
-        let runtime = model.settings.runtime(projectPath: project.path)
-        return VStack(alignment: .leading, spacing: 12) {
-            CardHeader("Sandbox", systemImage: "lock.shield") {
-                Picker("Sandbox", selection: Binding(get: { runtime }, set: { model.setRuntime($0, for: project) })) {
-                    Text("Container").tag(FolderRuntime.container)
-                    Text("macOS VM").tag(FolderRuntime.vm)
-                    Text("Mac").tag(FolderRuntime.mac)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-            Text("Where the folders of the project run, also new worktrees. A folder with its own sandbox keeps it.")
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeader("Default Sandbox for New Worktrees", systemImage: "lock.shield") { EmptyView() }
+            Text("New Worktree selects this sandbox first. The folders that the project has now stay where they are.")
                 .foregroundStyle(.secondary)
-            if runtime == .mac {
-                Label("VS Code, the terminal and all programs in them can read and change all your files.",
-                      systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(theme.warning)
+                .fixedSize(horizontal: false, vertical: true)
+            SandboxOptions(projectPath: project.path, selected: model.settings.runtime(projectPath: project.path)) {
+                model.settings.setDefaultRuntime($0, for: project)
             }
         }
         .card()

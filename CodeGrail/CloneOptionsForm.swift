@@ -15,7 +15,7 @@ struct CloneOptionsForm: View {
                 Text("Mac").tag(FolderRuntime.mac)
             }
             .pickerStyle(.segmented)
-            .help("Where VS Code and the terminal of all folders of the project run.")
+            .help("Where VS Code and the terminal of the project run. It is also the default for new worktrees.")
             if options.runtime == .mac {
                 Label("VS Code, the terminal and all programs in them run on the Mac without a container. They can read and change all your files.",
                       systemImage: "exclamationmark.triangle.fill")

@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The **Sandbox** card on the page of a project only selects the place of all folders. The card in the **Overview** of each folder has the details, with **Network Access…** and **Memory**.
+- **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The page of a project has **Default Sandbox for New Worktrees** in place of its **Sandbox** card. A new default does not move the folders that the project has now. The **Sandbox** card in the **Overview** of each folder has **Network Access…** and **Memory**.
 - The names of **Terminal**, **Claude** and **Settings** at the bottom of the sidebar align.
 - Drag the row of a project in the sidebar to change the order of the projects. **Home** and the lists of projects use the same order. A new project comes last.
 - **Terminal**, **Claude** and **Settings** are on top of each other at the bottom of the sidebar, so their names always fit.

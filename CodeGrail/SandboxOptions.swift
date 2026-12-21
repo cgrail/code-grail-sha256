@@ -2,7 +2,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// The choice of a container, a VM or the Mac. Each option shows how secure it is and its system.
-/// **Show More** shows what it costs and what it protects. The **Sandbox** card and **New Worktree** show it.
+/// **Show More** shows what it costs and what it protects. The **Sandbox** card, the page of a project and **New Worktree** show it.
 struct SandboxOptions: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -10,7 +10,7 @@ struct SandboxOptions: View {
     /// The project of the image and the firewall of the VM.
     let projectPath: String
     let selected: FolderRuntime
-    /// The runtime of the project, which gets a mark. `nil` for a group.
+    /// The default runtime of the project, which gets a mark. `nil` for no mark.
     var projectRuntime: FolderRuntime?
     let select: (FolderRuntime) -> Void
 
@@ -102,10 +102,10 @@ struct SandboxOptions: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: facts.icon).foregroundStyle(facts.color)
-                    Text(facts.title).fontWeight(.semibold)
+                    Text(facts.title).fontWeight(.semibold).fixedSize()
                     if runtime == projectRuntime {
-                        Text("Project").font(.caption).chip()
-                            .help("The project runs its folders here.")
+                        Text("Default").font(.caption).chip()
+                            .help("The default sandbox for new worktrees of the project")
                     }
                     Spacer()
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")

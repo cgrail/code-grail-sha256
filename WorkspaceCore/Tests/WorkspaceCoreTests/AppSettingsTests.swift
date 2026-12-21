@@ -140,6 +140,20 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertTrue(settings.usesContainer(project.worktrees[0]))
     }
 
+    func testANewDefaultAppliesOnlyToNewWorktrees() {
+        let onMac = Sample.worktree("a", project: "app")
+        let project = Sample.project("app", worktrees: [onMac])
+        var settings = AppSettings.defaults
+        settings.setRuntime(.mac, for: onMac)
+        settings.setDefaultRuntime(.mac, for: project)
+        XCTAssertEqual(settings.runtime(project.mainCheckout), .container)
+        XCTAssertEqual(settings.runtime(onMac), .mac)
+        XCTAssertEqual(settings.runtime(Sample.worktree("new", project: "app")), .mac)
+        settings.setDefaultRuntime(.vm, for: project)
+        XCTAssertEqual(settings.runtime(project.mainCheckout), .container)
+        XCTAssertEqual(settings.runtime(onMac), .mac)
+    }
+
     func testAProjectCanRunInAVMAndAFolderOfItOnTheMac() throws {
         let worktree = Sample.worktree("a", project: "app")
         let project = Sample.project("app", worktrees: [worktree])

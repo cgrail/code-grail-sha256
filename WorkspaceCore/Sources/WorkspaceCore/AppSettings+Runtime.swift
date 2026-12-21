@@ -14,7 +14,7 @@ public enum FolderRuntime: String, CaseIterable, Sendable {
 }
 
 extension AppSettings {
-    /// The runtime of all folders of the project. A folder can run on the Mac in place of it.
+    /// The default runtime of the project, for the folders without their own.
     public func runtime(projectPath: String) -> FolderRuntime {
         if projectsWithoutContainer.contains(projectPath) { return .mac }
         return projectsInVM.contains(projectPath) ? .vm : .container
@@ -53,6 +53,13 @@ extension AppSettings {
 
     public mutating func setVMImage(_ image: VMImage, projectPath: String) {
         vmImages[projectPath] = image == .standard ? nil : image.reference
+    }
+
+    /// Selects the default runtime of the new worktrees of `project`. Its folders of now stay where they are.
+    public mutating func setDefaultRuntime(_ runtime: FolderRuntime, for project: Project) {
+        let folders = ([project.mainCheckout] + project.worktrees).map { ($0, self.runtime($0)) }
+        setRuntime(runtime, projectPath: project.path)
+        for (folder, used) in folders { setRuntime(used, for: folder) }
     }
 
     public mutating func setRuntime(_ runtime: FolderRuntime, projectPath: String) {
