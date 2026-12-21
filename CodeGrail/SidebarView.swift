@@ -52,27 +52,10 @@ struct SidebarView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                 Divider()
-                HStack {
-                    Button { model.selectedPath = AppModel.workspaceTerminalSelection } label: {
-                        Label("Terminal", systemImage: "terminal")
-                        if model.terminals.asksForAttention(path: model.workspaceTerminalTarget.path) {
-                            Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning)
-                        }
-                    }
-                    .foregroundStyle(model.showsWorkspaceTerminal ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .help("Open shells on the Mac in the workspace folder. Installs run here too.")
-                    Spacer()
-                    Button { model.showClaude() } label: {
-                        Label("Claude", systemImage: "sparkle")
-                    }
-                    .foregroundStyle(model.showsClaude ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .help("Ask Claude Code on the Mac in a chat or in a terminal. Ask Claude… opens it too.")
-                    Spacer()
-                    Button { model.showSettings() } label: {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                    .foregroundStyle(model.showsSettings ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .help("Show the settings of the app (⌘,)")
+                // Only the icons when the names do not fit, so that no name breaks into two lines.
+                ViewThatFits(in: .horizontal) {
+                    bottomButtons.labelStyle(.titleAndIcon)
+                    bottomButtons.labelStyle(.iconOnly)
                 }
                 .buttonStyle(.borderless)
                 .padding(.horizontal, 12)
@@ -120,6 +103,32 @@ struct SidebarView: View {
             }
         } message: {
             Text("The app stops the editor of the group and moves the folder of the group with its links to the Trash. The folders of the projects stay.")
+        }
+    }
+
+    /// **Terminal**, **Claude** and **Settings** at the bottom of the sidebar.
+    private var bottomButtons: some View {
+        HStack {
+            Button { model.selectedPath = AppModel.workspaceTerminalSelection } label: {
+                Label("Terminal", systemImage: "terminal")
+                if model.terminals.asksForAttention(path: model.workspaceTerminalTarget.path) {
+                    Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning)
+                }
+            }
+            .foregroundStyle(model.showsWorkspaceTerminal ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            .help("Open shells on the Mac in the workspace folder. Installs run here too.")
+            Spacer()
+            Button { model.showClaude() } label: {
+                Label("Claude", systemImage: "sparkle")
+            }
+            .foregroundStyle(model.showsClaude ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            .help("Ask Claude Code on the Mac in a chat or in a terminal. Ask Claude… opens it too.")
+            Spacer()
+            Button { model.showSettings() } label: {
+                Label("Settings", systemImage: "gearshape")
+            }
+            .foregroundStyle(model.showsSettings ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            .help("Show the settings of the app (⌘,)")
         }
     }
 
