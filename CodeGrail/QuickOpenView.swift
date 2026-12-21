@@ -3,6 +3,7 @@ import WorkspaceCore
 
 /// **Open Quickly** (⌘G): type to find a project, a folder or a file of all projects. ↑ and ↓ select, ↩ opens.
 /// It shows the projects and folders at once. Git reads the files when you start to type. After `>`, it finds actions.
+/// ⌘G shows it in the middle of the window. A click on the search field of the toolbar shows it smaller, below the field.
 struct QuickOpenView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -14,6 +15,7 @@ struct QuickOpenView: View {
     @State private var searching = false
     @State private var selected = 0
     @FocusState private var focused: Bool
+    var size = CGSize(width: 620, height: 420)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,7 +46,7 @@ struct QuickOpenView: View {
                 }
             }
         }
-        .frame(width: 620, height: 420)
+        .frame(width: size.width, height: size.height)
         .onAppear { focused = true }
         .onKeyPress(.downArrow) { move(1) }
         .onKeyPress(.upArrow) { move(-1) }

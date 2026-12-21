@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Search** at the right of the toolbar shows **Open Quickly** below the field. ⌘G still shows it in the middle of the window.
 - When Tart is missing, the **Sandbox** card shows the same help on the page of a project and on the overview of a folder: **Install with Homebrew**, **Tart Website**, **Check Again** and **Ask Claude…**. **Check Again** starts the VMs that waited for Tart.
 - **Before You Start**, **Clone from GitHub** and **New Worktree** show in place of the content with **Back** (⌘[), not in windows. An install runs in a terminal on the page. An error and the question for VS Code or Terminal show as a bar at the top. The whole commit message and a large message field open in place.
 - **Settings** fills the main window, with the scroll bar at its right edge. The rows keep their width in the middle.
