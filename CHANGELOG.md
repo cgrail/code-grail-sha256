@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Home** shows **Recent Branches and Pull Requests** below the projects. If there are no branches and no pull requests, the card does not show. **Projects on GitHub** is at the top.
 - The app works without Apple's container tool. **Before You Start** lists it as optional and no longer shows at each start when it is missing. When **Container** is selected and the tool is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show **Download the Container Tool**, **Check Again** and **Ask Claude…**, like for Tart. **Check Again** starts the containers that waited for the tool.
 - **Start the container when you select a folder** in the **Sandbox** card of a project sets if its containers start when you select a folder or when the app starts. For a VM, the switch is off by default, because a VM needs more memory and time. A folder whose container or VM does not run shows **Start**.
 - **Memory** in the **Sandbox** card of a project sets the memory of its containers and VMs. **Memory** in **Settings** applies to the projects without their own value. When the programs of a container or VM use 90% or more of its memory, the **Container** card of the **Overview** shows **Add 2 GB and Restart**.

@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 import WorkspaceCore
 
-/// The start page: the newest branches and pull requests of all projects, the newest GitHub projects that are
-/// not cloned, and the last commits of each project.
+/// The start page: the newest GitHub projects that are not cloned, the last commits of each project,
+/// and the newest branches and pull requests of all projects.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -26,17 +26,15 @@ struct HomeView: View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CardPage {
                 header
-                Grid(horizontalSpacing: 20, verticalSpacing: 20) {
-                    GridRow {
-                        recentCard(now: context.date)
-                        // The card shows before GitHub answers, so the page does not jump when the list comes.
-                        if model.workspaceRootPath != nil {
-                            gitHubCard(gitHubProjects, now: context.date).frame(width: 400)
-                        }
-                    }
+                // The card shows before GitHub answers, so the page does not jump when the list comes.
+                if model.workspaceRootPath != nil {
+                    gitHubCard(gitHubProjects, now: context.date)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 20)], spacing: 20) {
                     ForEach(projects) { projectCard($0, now: context.date) }
+                }
+                if !changes.isEmpty {
+                    recentCard(now: context.date)
                 }
                 if !projects.isEmpty {
                     DiskSpaceCard(projects: projects, showsUnused: true)
@@ -89,9 +87,6 @@ struct HomeView: View {
     private func recentCard(now: Date) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Recent branches and pull requests", systemImage: "clock") { EmptyView() }
-            if changes.isEmpty {
-                Text("No branches or pull requests yet.").foregroundStyle(.secondary)
-            }
             ForEach(Array(changes.enumerated()), id: \.element.id) { index, change in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
