@@ -13,6 +13,13 @@ final class FolderCommandsTests: XCTestCase {
         XCTAssertEqual(commands.top(path: "/none"), [])
     }
 
+    func testEachCommandKnowsHowOftenItRan() {
+        var commands = FolderCommands()
+        for command in ["npm test", "npm test", "npm test", "make"] { commands.record(command, path: "/a") }
+        XCTAssertEqual(commands.top(path: "/a").map { commands.count(of: $0, path: "/a") }, [3, 1])
+        XCTAssertEqual(commands.count(of: "npm test", path: "/b"), 0)
+    }
+
     func testACommandInASubfolderGetsItsOwnButton() {
         let line = try! XCTUnwrap(TerminalCommand.reportedCommand(title: "code-grail-command-in:my ui//npm start"))
         XCTAssertEqual(line, "cd 'my ui' && npm start")

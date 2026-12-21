@@ -37,6 +37,11 @@ public struct FolderCommands: Codable, Equatable, Sendable {
         Array(Self.ranked(counts[path] ?? [:]).prefix(Self.shownCount))
     }
 
+    /// How often the command `line` of `top(path:)` ran in the folder in `path`.
+    public func count(of line: String, path: String) -> Int {
+        counts[path]?[line] ?? 0
+    }
+
     /// The most first. Commands with the same count are in alphabetical order, so the buttons keep their places.
     private static func ranked(_ folder: [String: Int]) -> [String] {
         folder.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map(\.key)

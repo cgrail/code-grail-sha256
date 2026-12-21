@@ -36,6 +36,13 @@ struct CodeGrailApp: App {
                 Button("Split Terminal Down") { model.splitTerminal(down: true) }
                     .keyboardShortcut("d", modifiers: [.command, .shift])
                     .disabled(model.selectedTarget == nil)
+                // ⌥⌘1 to ⌥⌘5: the command buttons of the folder, by their place.
+                let commands = model.selectedCommands
+                if !commands.isEmpty { Divider() }
+                ForEach(Array(commands.enumerated()), id: \.offset) { index, command in
+                    Button("Run \(command.title)") { model.runSelectedCommand(command) }
+                        .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: [.command, .option])
+                }
             }
             // Replaces the text find commands, so that ⌘F reaches the filter fields.
             CommandGroup(replacing: .textEditing) {

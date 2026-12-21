@@ -84,6 +84,8 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
         }
         let plain = !flags.contains(.shift) && !flags.contains(.option) && !flags.contains(.control)
         if plain && Self.menuKeys.contains(key) { return false }
+        // ⌥⌘1 to ⌥⌘5 run the command buttons of the folder.
+        if flags == [.command, .option] && ["1", "2", "3", "4", "5"].contains(key) { return false }
         let isAppKey = Self.appKeys.contains(key) && !flags.contains(.shift) && !flags.contains(.option)
         if isAppKey {
             return super.performKeyEquivalent(with: event)
