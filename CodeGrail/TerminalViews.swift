@@ -105,7 +105,10 @@ struct WorkViewPicker: View {
                 // A dot shows that Claude Code in VS Code or a program in the terminal waits for the user.
                 let waits = view == .editor ? model.editorAttention.contains(path)
                     : view == .terminal && model.terminals.asksForAttention(path: path)
-                Text(view.tabTitle(changedFiles: model.changedFileCounts[path] ?? 0, in: model.tabs) + (waits ? " ●" : "")).tag(view)
+                let changed = model.changedFileCounts[path] ?? 0, unpushed = model.branchSyncs[path]?.ahead ?? 0
+                Text(view.tabTitle(changedFiles: changed, unpushed: unpushed, in: model.tabs) + (waits ? " ●" : ""))
+                    .bold(view.isMarked(changedFiles: changed, unpushed: unpushed))
+                    .tag(view)
             }
         }
         .pickerStyle(.segmented)

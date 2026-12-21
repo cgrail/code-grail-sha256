@@ -182,6 +182,12 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(WorkView.history.title(changedFiles: 0), "Git")
         XCTAssertEqual(WorkView.editor.title(changedFiles: 3), "VS Code")
         XCTAssertEqual(WorkView.history.title(changedFiles: 250), "Git (99+)")
+        XCTAssertEqual(WorkView.history.title(changedFiles: 3, unpushed: 1), "Git (3) 1↑")
+        XCTAssertEqual(WorkView.history.title(changedFiles: 0, unpushed: 2), "Git 2↑")
+        XCTAssertEqual(WorkView.editor.title(changedFiles: 3, unpushed: 2), "VS Code")
+        XCTAssertTrue(WorkView.history.isMarked(changedFiles: 0, unpushed: 1))
+        XCTAssertFalse(WorkView.history.isMarked(changedFiles: 0, unpushed: 0))
+        XCTAssertFalse(WorkView.editor.isMarked(changedFiles: 3, unpushed: 1))
     }
 
     func testAProjectShowsOnlyOverviewOrGit() {
@@ -200,6 +206,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(tabs.map { $0.shortcutNumber(in: tabs) }, [1, 2, 3, 4, 5])
         XCTAssertEqual(WorkView.editor.tabTitle(changedFiles: 0, in: tabs), "VS Code ⌘2")
         XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, in: tabs), "Git (4) ⌘4")
+        XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 0, unpushed: 1, in: tabs), "Git 1↑ ⌘4")
         XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, in: WorkView.tabs(isProject: true)), "Git (4) ⌘2")
         XCTAssertEqual(WorkView.network.tabTitle(changedFiles: 0, in: tabs), "Network")
     }

@@ -31,8 +31,8 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
     }
 
     /// The title at the top of the window, with its shortcut, like "VS Code ⌘2".
-    public func tabTitle(changedFiles: Int, in tabs: [WorkView]) -> String {
-        let title = title(changedFiles: changedFiles)
+    public func tabTitle(changedFiles: Int, unpushed: Int = 0, in tabs: [WorkView]) -> String {
+        let title = title(changedFiles: changedFiles, unpushed: unpushed)
         guard let number = shortcutNumber(in: tabs) else { return title }
         return "\(title) ⌘\(number)"
     }
@@ -49,10 +49,18 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// The title at the top of the window. **Git** shows the number of changed files that are not committed, like "Git (3)".
-    public func title(changedFiles: Int) -> String {
-        guard self == .history, let badge = WorkingChanges.badge(count: changedFiles) else { return title }
-        return "\(title) (\(badge))"
+    /// The title at the top of the window. **Git** shows the number of changed files that are not committed,
+    /// and the number of commits that are not pushed, like "Git (3) 1↑".
+    public func title(changedFiles: Int, unpushed: Int = 0) -> String {
+        guard self == .history else { return title }
+        return [title, WorkingChanges.badge(count: changedFiles).map { "(\($0))" }, unpushed > 0 ? "\(unpushed)↑" : nil]
+            .compactMap { $0 }
+            .joined(separator: " ")
+    }
+
+    /// The tab is bold when it has a count, so that the user sees work that is not committed or not pushed.
+    public func isMarked(changedFiles: Int, unpushed: Int) -> Bool {
+        self == .history && (changedFiles > 0 || unpushed > 0)
     }
 
     /// The view of a selection. A project page has only **Overview** and **Git**, of its main checkout.
