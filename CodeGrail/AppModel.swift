@@ -68,6 +68,8 @@ final class AppModel {
     @ObservationIgnored var vmProxies: [String: HostFilterProxy] = [:]
     /// The recent stats and the data of the day of each container. `watchUsage` fills it.
     var usage = ContainerUsage.load()
+    /// How often each folder ran each command, for the command buttons.
+    var commands = FolderCommands.load()
     @ObservationIgnored private var idle = IdleTracker()
     @ObservationIgnored var isFetching = false
 
@@ -75,6 +77,7 @@ final class AppModel {
         settings = settingsStore.load()
         containers = ContainerManager(runner: runner)
         terminals.runtime = { [weak self] in self?.runtime($0) ?? .container }
+        terminals.commandRan = { [weak self] in self?.recordCommand($0, path: $1) }
         Task {
             await localEditor.stop()
             await refresh()

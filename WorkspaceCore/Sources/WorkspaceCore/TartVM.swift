@@ -102,6 +102,8 @@ public struct TartVM: Sendable {
             lines.append("sudo mkdir -p \(q(parent)) && sudo rm -f \(q(share.path)) && sudo ln -s \(q(sharesPath + "/" + share.name)) \(q(share.path))")
         }
         lines += proxyLines(proxy)
+        // Each interactive zsh reads /etc/zshrc, also the terminal of the app. The echo of macOS would change the backslashes.
+        lines.append("grep -q __grail_command /etc/zshrc 2> /dev/null || printf '%s\\n' \(q(TerminalCommand.zshCommandReport)) | sudo tee -a /etc/zshrc > /dev/null")
         // No line of the script has the text `.code-grail/`, so that `pkill` does not end the script itself.
         let editor = [
             "[ -f \(proxyFile) ] && . \(proxyFile)",

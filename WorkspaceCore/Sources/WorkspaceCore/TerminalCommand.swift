@@ -12,7 +12,7 @@ public enum TerminalCommand {
               "--env", "TERM=xterm-256color", "--env", "COLORTERM=truecolor",
               ContainerSpec.containerName(for: target),
               // The editor token stays with the editor.
-              "env", "-u", "WW_TOKEN", "fish", "--login", "--init-command", fishPromptMarksBefore4])
+              "env", "-u", "WW_TOKEN", "fish", "--login", "--init-command", fishInit])
     }
 
     /// The login shell of the VM user, in the folder of `target`. The folder has the same path as on the Mac.
@@ -47,7 +47,7 @@ public enum TerminalCommand {
         line(["/usr/bin/env"] + HostGit.environment
              // The Mac has no terminfo for Ghostty.
              + ["TERM=xterm-256color", "COLORTERM=truecolor", shell, "-l"]
-             + (shell.hasSuffix("/fish") ? ["--init-command", fishPromptMarksBefore4] : []))
+             + (shell.hasSuffix("/fish") ? ["--init-command", fishInit] : []))
     }
 
     /// Shows a log file from its start and follows the new lines.

@@ -26,6 +26,8 @@ final class TerminalStore {
     let macShells = MacShells.available(loginShell: loginShell)
     /// Where the target runs. A container shell opens in the VM or on the Mac when the target runs there.
     var runtime: (EditorTarget) -> FolderRuntime = { _ in .container }
+    /// A shell of a target reported a command that succeeded: the command and the path of the target.
+    var commandRan: (String, String) -> Void = { _, _ in }
 
     func shownView(for path: String, default defaultView: WorkView?) -> WorkView {
         WorkView.shown(picked: pickedViews[path], default: defaultView, isProject: false)
@@ -58,6 +60,19 @@ final class TerminalStore {
     /// Opens a new tab with a shell of `profile` in the folder of `target` and shows it.
     func open(_ profile: TerminalProfile, for target: EditorTarget) {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target))
+    }
+
+    /// Types `command` without Return into the shell with the keyboard in the selected tab of `target`, or else into a new tab
+    /// of `profile`. A pane that runs one command, like Claude Code, gets no text.
+    func type(_ command: String, for target: EditorTarget, default profile: TerminalProfile) {
+        let selected = tabs[target.path]?.selectedTab
+        let focused = selected?.panes.first { $0.view.window?.firstResponder === $0.view } ?? selected?.panes.last
+        if let focused, !focused.runsCommand {
+            focused.view.type(command)
+            DispatchQueue.main.async { focused.view.window?.makeFirstResponder(focused.view) }
+        } else {
+            tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target, input: command))
+        }
     }
 
     /// Opens a new tab with `shell` on the Mac in the folder of `target`, types `command` into it and shows it.
@@ -100,12 +115,16 @@ final class TerminalStore {
         if tabs[path]?.tabs.isEmpty == true { tabs[path] = nil }
     }
 
-    private func pane(_ profile: TerminalProfile, for target: EditorTarget, command: (line: String, shell: String)? = nil) -> TerminalPane {
+    /// `input` is text that the shell gets without Return.
+    private func pane(_ profile: TerminalProfile, for target: EditorTarget, command: (line: String, shell: String)? = nil,
+                      input: String? = nil) -> TerminalPane {
         let profile = command == nil ? profile.on(runtime(target), macShells: macShells) : profile
         let pane = TerminalPane(profile: profile,
                                 view: command.map { TerminalSurfaceView(typing: $0.line, in: $0.shell, folder: target.path) }
-                                    ?? TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target), workingDirectory: target.path),
+                                    ?? TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target), workingDirectory: target.path,
+                                                           input: input),
                                 runsCommand: command != nil)
+        pane.view.onCommand = { [weak self] in self?.commandRan($0, target.path) }
         pane.view.focusWhenAttached = true
         let id = pane.id
         pane.view.onClose = { [weak self] in

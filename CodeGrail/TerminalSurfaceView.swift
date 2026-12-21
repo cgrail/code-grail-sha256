@@ -10,6 +10,8 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
     var focusWhenAttached = false
     /// ⌘W in this terminal. If it is `nil`, ⌘W goes to the app menu and closes the window.
     var onCloseRequest: (() -> Void)?
+    /// The shell reported a command that succeeded (`TerminalCommand.reportedCommand`).
+    var onCommand: ((String) -> Void)?
 
     /// Text that the input method gave during the current `keyDown`.
     private var keyText: [String]?
@@ -48,6 +50,12 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
 
     static func from(_ userdata: UnsafeMutableRawPointer?) -> TerminalSurfaceView? {
         userdata.map { Unmanaged<TerminalSurfaceView>.fromOpaque($0).takeUnretainedValue() }
+    }
+
+    /// Types `text` like a paste: the shell gets no Return, so the user can check the text first.
+    func type(_ text: String) {
+        guard let surface else { return }
+        text.withCString { ghostty_surface_text(surface, $0, UInt(text.utf8.count)) }
     }
 
     /// Ends the command, for example when the container stops.

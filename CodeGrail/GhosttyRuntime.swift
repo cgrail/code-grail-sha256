@@ -1,5 +1,6 @@
 import AppKit
 import GhosttyKit
+import WorkspaceCore
 
 /// The one libghostty app of the process. Each `TerminalSurfaceView` makes its surface with it.
 /// libghostty calls the callbacks below from any thread; they move to the main thread.
@@ -23,8 +24,15 @@ final class GhosttyRuntime {
             wakeup_cb: { _ in
                 DispatchQueue.main.async { MainActor.assumeIsolated { GhosttyRuntime.shared.tick() } }
             },
-            // The app has no windows, tabs or splits of Ghostty: it handles no actions.
-            action_cb: { _, _, _ in false },
+            // The app has no windows, tabs or splits of Ghostty. It handles only the commands that its shells report in the title.
+            action_cb: { _, target, action in
+                guard action.tag == GHOSTTY_ACTION_SET_TITLE, target.tag == GHOSTTY_TARGET_SURFACE,
+                      let title = action.action.set_title.title,
+                      let command = TerminalCommand.reportedCommand(title: String(cString: title)) else { return false }
+                let userdata = ghostty_surface_userdata(target.target.surface)
+                DispatchQueue.main.async { MainActor.assumeIsolated { TerminalSurfaceView.from(userdata)?.onCommand?(command) } }
+                return true
+            },
             read_clipboard_cb: { userdata, location, state, _, _, _ in
                 MainActor.assumeIsolated { GhosttyRuntime.readClipboard(userdata, location: location, state: state) }
             },

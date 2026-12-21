@@ -34,6 +34,14 @@ struct TerminalLayer: View {
                             }
                         }
                     }
+                    if !model.commands.top(path: path).isEmpty {
+                        Divider()
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack { CommandButtons(target: target) }
+                                .padding(.horizontal, 8).padding(.vertical, 5)
+                        }
+                        .background(.bar)
+                    }
                 }
                 .background(.background)
                 .opacity(isShown ? 1 : 0)

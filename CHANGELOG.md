@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Overview** and the bottom of the terminal show the 5 commands that you ran most in the folder, like `npm install`. A click types the command into the terminal. Press Return to run it.
 - **Open Quickly** (⌘G) also finds **Home**, **Terminal** and **Settings**. They show at the top of the list.
 - In **Git**, drag the line between **History**, **Changed files** and the diff to change their size. The app keeps the sizes.
 - **Disk Space** on **Home** shows the row **macOS images**: the space of the images that Tart downloaded. All VMs of an image share one download. **Delete…** deletes the images.

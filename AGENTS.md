@@ -31,6 +31,7 @@ The developer runs the app and judges how it looks and feels. End each change wi
 - **Git on the Mac:** the containers can write the `.git` folder. Run git through `HostGit.arguments`, so the hooks of the project do not run on the Mac. Diffs use the options in `GitDiff.swift` without external programs.
 - **Claude on the Mac:** text from a worktree can hold instructions. Give Claude no tools for it, like `WorkingChanges.claudeScript`.
 - **Folders without a container:** `LocalEditor` runs one `code serve-web` of the VS Code app on the Mac for all of them, behind the proxy at `/local`. Keep the folder trust of VS Code on there, and keep the token in a file with mode 0600, not in the arguments. A SIGINT to the CLI leaves its VS Code server running, so a stop ends all processes with the `local-editor` folder in their command line (`LocalEditor.stopAll`).
+- **Command buttons:** the shells of the app report each command that succeeds as a terminal title with `TerminalCommand.mark` (`fishInit`, and `zshCommandReport` in `/etc/zshrc` of a VM). Each program in the terminal can send such a title, so a button only types the command, without Return.
 - **Privacy:** a call to a public service sends only the data it needs, like the address for `rdap.org`.
 
 ## Views

@@ -178,6 +178,8 @@ VS Code and the terminal run in the container of the selected project or worktre
 - The terminal runs `fish` as the user `dev` in the folder of the worktree. `claude`, `git-lfs`, `vim`, `vi` and `wget` are installed.
 - The prompt shows the name of the current folder and `@container`, for example `project1-main@container> `.
 - `ls` runs as `ls -1hF`: one entry per line, sizes like `4.0K`, and `/` after folders. `command ls` runs the plain `ls`.
+- The bar at the bottom of the terminal shows the commands that you ran most in this folder, like **Commands** in **Overview**. A click types the command into the shell with the keyboard, or into a new tab. The command does not run until you press Return.
+- The app counts each command that succeeds in fish (in the container and on the Mac) and in zsh (in a VM). It skips commands like `cd`, `ls` and `git status`. zsh and bash on the Mac report no commands. The counts are in `~/Library/Application Support/CodeGrail/commands.json`.
 - The terminal stays open when you switch to VS Code or to another worktree.
 - The terminal has tabs. Two buttons at the top right open a new tab: the box with a plus opens **fish · Container**, the laptop with a plus opens a shell on the Mac.
   The Mac button opens the default terminal if it is on the Mac, else the first shell. If fish is on the Mac, it comes first.
@@ -264,6 +266,7 @@ The header is at the top. Below it, cards show the git history and the changed f
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder. A line shows how many commits the branch is ahead of and behind the main branch, for example "1 ahead, 3 behind · origin/main".
 - **Open in VS Code** and **Open Terminal** in the header switch to that view. The round button next to them is **Refresh**. Below them are the buttons of the main branch.
 - **Git history** shows the last 5 commits on a time line, with their branches and tags. **Show All** switches to **Git**.
+- **Commands** shows the 5 commands that you ran most in the terminal of this folder, for example `npm install` or `mvn clean install`. Click one to type it in the terminal of the folder. Press Return to run it.
 - **Changed files** lists the files that are not committed, with their folder and their status, for example **Modified** or **Untracked**. It shows the first 8 files. **Review** switches to **Git**, where you can see the diffs and commit.
 - **Container** shows the status of the container and its name. **Restart** starts the container again. Graphs show the CPU use and the memory use of the last minutes. **Today** shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/CodeGrail/usage.json`, so it stays when the app or the container starts again.
 - **VM** shows the same for a macOS VM. The app reads the numbers in the VM through the guest agent of Tart. **Disk** shows the space that the disk of the VM uses on the Mac, and the size of the disk.
