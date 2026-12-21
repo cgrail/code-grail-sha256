@@ -48,4 +48,22 @@ final class ClaudeChatTests: XCTestCase {
         XCTAssertEqual(ClaudeMode.allCases.map(\.title), ["Chat", "Terminal"])
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8)).claudeMode, .chat)
     }
+
+    func testChatTabsKeepOneChatAndMoveTheSelection() {
+        var tabs = ClaudeChats()
+        let first = tabs.selectedID
+        XCTAssertEqual(tabs.selected.title, "New Chat")
+        tabs.add()
+        let second = tabs.selectedID
+        tabs.update(second) { $0.start("Why does the container not start?\nMore text") }
+        XCTAssertEqual(tabs.selected.title, "Why does the container not sta…")
+        tabs.selectedID = first
+        tabs.close(first)
+        XCTAssertEqual(tabs.selectedID, second, "the next chat gets the selection")
+        tabs.close(second)
+        XCTAssertEqual(tabs.chats.count, 1, "the last chat becomes empty")
+        XCTAssertNotEqual(tabs.selectedID, second)
+        tabs.update(second) { $0.start("late") }
+        XCTAssertTrue(tabs.selected.messages.isEmpty, "an answer to a closed chat goes nowhere")
+    }
 }

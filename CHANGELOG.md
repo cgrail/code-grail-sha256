@@ -3,6 +3,7 @@
 ## 0.3.0
 
 - **Terminal**, **Claude** and **Settings** are on top of each other at the bottom of the sidebar, so their names always fit.
+- **Claude** in **Chat** has tabs, like the terminal. **+** opens a new chat, and each tab keeps its own questions. **Ask Claude…** opens a new tab. A tab gets the first question as its name.
 - ⌥⌘1 to ⌥⌘5 run the command buttons of the selected folder, by their place. Each button shows how often the command ran, like `npm start ×12`. The command that ran most comes first.
 - **Git** has **Fetch** and the card that updates the branch from the main branch, like **Overview**. They are under **Uncommitted changes**, above the last commit, with **Push**.
 - A folder shows **Overview** while its container, VM or VS Code on the Mac starts, and after a failed start. Before, it showed the page that waits for VS Code. When VS Code is ready, the folder shows the view of the settings.

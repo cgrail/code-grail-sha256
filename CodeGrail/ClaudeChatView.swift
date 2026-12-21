@@ -9,13 +9,15 @@ struct ClaudeChatView: View {
     @State private var question = ""
     @FocusState private var fieldFocused: Bool
 
-    private var chat: ClaudeChat { model.claudeChat }
+    private var chat: ClaudeChat { model.claudeChats.selected }
 
     var body: some View {
         GeometryReader { geometry in
             // The margins keep the rows 760 points wide, and the scroll bar stays at the window edge.
             let margin = max(24, (geometry.size.width - 760) / 2)
             VStack(spacing: 0) {
+                tabBar
+                Divider()
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
@@ -33,7 +35,7 @@ struct ClaudeChatView: View {
                         .padding(.vertical, 24)
                     }
                     .contentMargins(.horizontal, margin, for: .scrollContent)
-                    .onChange(of: chat.messages.count) {
+                    .onChange(of: chat.messages.count, initial: true) {
                         if let last = chat.messages.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
                     }
                 }
@@ -53,14 +55,44 @@ struct ClaudeChatView: View {
                 Text("Claude Code on the Mac answers in the workspace folder. It can read the files, but it cannot change them.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                ActionCardButton(systemImage: "plus.bubble", title: "New Chat", detail: "Start without the questions before") {
-                    model.claudeChat = ClaudeChat()
-                    fieldFocused = true
-                }
-                .help("Start a new chat. Claude forgets the questions before.")
             }
             Spacer(minLength: 0)
         }
+    }
+
+    /// The chats as tabs with a **+** after the last tab, like the tabs of the terminal.
+    private var tabBar: some View {
+        HStack(spacing: 2) {
+            ForEach(model.claudeChats.chats) { tab in
+                let isSelected = tab.id == model.claudeChats.selectedID
+                HStack(spacing: 6) {
+                    Label(tab.title, systemImage: "bubble.left").lineLimit(1)
+                    if tab.isAsking { ProgressView().controlSize(.mini) }
+                    Button { model.claudeChats.close(tab.id) } label: {
+                        Image(systemName: "xmark").font(.caption2)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Close this chat. Claude forgets its questions.")
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(isSelected ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 6))
+                .contentShape(Rectangle())
+                .onTapGesture { model.claudeChats.selectedID = tab.id }
+            }
+            Button {
+                model.claudeChats.add()
+                fieldFocused = true
+            } label: {
+                Image(systemName: "plus").frame(width: 24, height: 22).contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .help("Start a new chat in a new tab. Claude does not know the questions of the other tabs.")
+            .accessibilityLabel("New Chat")
+            Spacer()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
     }
 
     @ViewBuilder

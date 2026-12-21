@@ -22,25 +22,25 @@ extension AppModel {
         if mode == .terminal { selectClaudeTab() }
     }
 
-    /// Shows **Claude** with a question to Claude Code about `problem`: a new chat, or a new tab of the terminal.
+    /// Shows **Claude** with a question to Claude Code about `problem`: a new tab of the chat, or of the terminal.
     func askClaude(problem: String?, logPath: String? = nil) {
         let prompt = AskClaude.prompt(problem: problem, logPath: logPath)
         selectedPath = Self.claudeSelection
         switch settings.claudeMode {
         case .chat:
-            claudeChat = ClaudeChat()
+            claudeChats.add()
             sendToClaude(prompt)
         case .terminal:
             runClaude(AskClaude.command(prompt: prompt))
         }
     }
 
-    /// Asks Claude Code `question` in the chat. Claude can read the workspace folder and the logs of the app.
+    /// Asks Claude Code `question` in the selected chat. Claude can read the workspace folder and the logs of the app.
     func sendToClaude(_ question: String) {
-        let chatID = claudeChat.id
-        let sessionID = claudeChat.sessionID
+        let chatID = claudeChats.selectedID
+        let sessionID = claudeChats.selected.sessionID
         let folder = workspaceTerminalTarget.path
-        claudeChat.start(question)
+        claudeChats.update(chatID) { $0.start(question) }
         Task {
             let result: Result<(text: String, sessionID: String?), Error>
             do {
@@ -49,8 +49,8 @@ extension AppModel {
             } catch {
                 result = .failure(error)
             }
-            // **New Chat** while Claude answered: the answer belongs to the old chat.
-            if claudeChat.id == chatID { claudeChat.finish(result) }
+            // The answer goes to the tab of the question, also when another tab is selected now.
+            claudeChats.update(chatID) { $0.finish(result) }
         }
     }
 

@@ -175,7 +175,7 @@ If a start fails, the log stays open. If the container stopped, the log shows it
 
 **Claude** at the bottom of the sidebar, below **Terminal** and above **Settings**, runs Claude Code on your Mac in the workspace folder. The switch at the top of the window selects how it shows:
 
-- **Chat**: type a question and press Return. Claude Code answers in the same chat, and remembers the questions before. In the chat, Claude Code can read the files of the workspace and the logs of the app, but it cannot change files or run commands. **New Chat** starts again.
+- **Chat**: type a question and press Return. Claude Code answers in the same chat, and remembers the questions before. In the chat, Claude Code can read the files of the workspace and the logs of the app, but it cannot change files or run commands. Each chat is a tab with the first question as its name. **+** after the last tab starts a new chat. Claude does not know the questions of the other tabs.
 - **Terminal**: Claude Code runs in the tab **Claude · Mac** of the workspace terminal, with all its tools. It asks before it changes something.
 
 The app keeps the switch after a restart. Claude Code must be installed on the Mac. The page **Before You Start** can install it.
@@ -183,7 +183,7 @@ The app keeps the switch after a restart. Claude Code must be installed on the M
 ## Ask Claude for help
 
 If something does not work, click **Ask Claude…** on the failed start, or in an error message.
-**Claude** opens with the problem and the path of the log: in **Chat** as a new chat, in **Terminal** in a new tab.
+**Claude** opens with the problem and the path of the log: in **Chat** in a new tab, in **Terminal** in a new tab.
 To ask without an error, select **Help > Ask Claude…**.
 
 ## The terminal of the workspace

@@ -15,7 +15,7 @@ public enum ClaudeMode: String, Codable, CaseIterable, Sendable {
 
 /// A chat with Claude Code on the Mac. Each question runs `claude -p` and continues the session of the last answer.
 /// Claude can only read files and has no MCP servers, because text in a folder can hold instructions.
-public struct ClaudeChat: Sendable {
+public struct ClaudeChat: Identifiable, Sendable {
     public struct Message: Identifiable, Equatable, Sendable {
         public enum Role: Sendable { case user, claude, error }
         public let id = UUID()
@@ -71,5 +71,42 @@ public struct ClaudeChat: Sendable {
             throw CommandError(command: "claude -p", result: CommandResult(status: result.status, output: output.result ?? result.output))
         }
         return (text, output.session_id)
+    }
+}
+
+extension ClaudeChat {
+    /// The name of the tab: the first line of the first question, or **New Chat**.
+    public var title: String {
+        guard let first = messages.first(where: { $0.role == .user })?.text.split(separator: "\n").first else { return "New Chat" }
+        return first.count > 30 ? first.prefix(30) + "…" : String(first)
+    }
+}
+
+/// The tabs of **Claude** in **Chat**. There is always at least one chat.
+public struct ClaudeChats: Sendable {
+    public private(set) var chats = [ClaudeChat()]
+    public var selectedID: UUID
+
+    public init() { selectedID = chats[0].id }
+
+    public var selected: ClaudeChat { chats.first { $0.id == selectedID } ?? chats[0] }
+
+    /// Adds an empty chat and selects it.
+    public mutating func add() {
+        chats.append(ClaudeChat())
+        selectedID = chats[chats.count - 1].id
+    }
+
+    /// Closes the chat `id`. The next chat gets the selection, else the chat before. The last chat becomes empty.
+    public mutating func close(_ id: UUID) {
+        guard let index = chats.firstIndex(where: { $0.id == id }) else { return }
+        chats.remove(at: index)
+        if chats.isEmpty { chats = [ClaudeChat()] }
+        if selectedID == id { selectedID = chats[min(index, chats.count - 1)].id }
+    }
+
+    /// Changes the chat `id`. A closed chat stays closed, so a late answer goes nowhere.
+    public mutating func update(_ id: UUID, _ change: (inout ClaudeChat) -> Void) {
+        if let index = chats.firstIndex(where: { $0.id == id }) { change(&chats[index]) }
     }
 }
