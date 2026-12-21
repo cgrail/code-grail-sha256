@@ -92,11 +92,17 @@ struct CommitForm: View {
                     .accessibilityLabel(expanded ? "Make the message field small" : "Make the message field large")
                 Spacer()
                 if isWorking { ProgressView().controlSize(.small) }
-                Button(count == 1 ? "Commit 1 File" : "Commit \(count) Files") { work(commit) }
+                if pushTarget != nil {
+                    Toggle("Push", isOn: Bindable(model).settings.pushesAfterCommit)
+                        .toggleStyle(.checkbox)
+                        .help("Push the branch after each commit")
+                }
+                Button(WorkingChanges.commitTitle(count: count, pushes: pushes)) { work(commit) }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .help("Stage all changes and new files, and commit them")
+                    .help(pushes ? "Stage all changes and new files, commit them and push the branch"
+                                 : "Stage all changes and new files, and commit them")
             }
             .disabled(isWorking)
             if let error {
@@ -104,6 +110,13 @@ struct CommitForm: View {
             }
         }
     }
+
+    /// The folder of the form when it is on a branch, so that it can push.
+    private var pushTarget: EditorTarget? {
+        model.snapshot?.target(withPath: path).flatMap { $0.branch == nil ? nil : $0 }
+    }
+
+    private var pushes: Bool { model.settings.pushesAfterCommit && pushTarget != nil }
 
     private func work(_ action: @escaping () async throws -> Void) {
         isWorking = true
@@ -122,5 +135,6 @@ struct CommitForm: View {
         try await WorkingChanges(runner: model.runner).commit(message: message, identity: await model.gitIdentity(), in: path)
         message = ""
         await onCommit()
+        if pushes, let pushTarget { await model.push(pushTarget) }
     }
 }

@@ -19,6 +19,11 @@ public struct WorkingChanges: Sendable {
         return count > 99 ? "99+" : String(count)
     }
 
+    /// The title of the commit button, for example "Commit and Push 3 Files".
+    public static func commitTitle(count: Int, pushes: Bool) -> String {
+        (pushes ? "Commit and Push " : "Commit ") + (count == 1 ? "1 File" : "\(count) Files")
+    }
+
     public init(runner: CommandRunner) {
         self.runner = runner
     }

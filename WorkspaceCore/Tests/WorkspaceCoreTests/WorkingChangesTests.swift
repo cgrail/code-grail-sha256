@@ -6,6 +6,11 @@ final class WorkingChangesTests: XCTestCase {
         ["git"] + HostGit.arguments(in: "/ws/p", command)
     }
 
+    func testTheCommitButtonTellsIfItPushes() {
+        XCTAssertEqual(WorkingChanges.commitTitle(count: 1, pushes: false), "Commit 1 File")
+        XCTAssertEqual(WorkingChanges.commitTitle(count: 3, pushes: true), "Commit and Push 3 Files")
+    }
+
     func testListsChangedAndNewFiles() async throws {
         let runner = FakeRunner()
         runner.on(git("diff"), output: ["M", "a.swift", ""].joined(separator: "\0"))
