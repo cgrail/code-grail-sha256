@@ -27,15 +27,18 @@ struct NetworkAccessRow: View {
     }
 }
 
-/// Which hosts the containers and VMs of a project can reach: **Limited** to a list, or **Full**.
+/// Which hosts the containers and VMs of a project can reach: **Limited** to a list, or **Full**. Below, the forwarded ports of the folder.
 /// A sub view of the overview, with **Back** in the toolbar. Each change saves at once.
 struct NetworkAccessView: View {
     @Environment(AppModel.self) private var model
     let projectPath: String
+    /// The folder whose container forwards ports, or `nil` for a VM.
+    let folderPath: String?
     @State private var access: ContainerEnvironment
     @State private var hostsText: String
 
-    init(projectPath: String, access: ContainerEnvironment) {
+    init(projectPath: String, folderPath: String?, access: ContainerEnvironment) {
+        self.folderPath = folderPath
         self.projectPath = projectPath
         _access = State(initialValue: access)
         _hostsText = State(initialValue: access.hosts.joined(separator: "\n"))
@@ -94,6 +97,7 @@ struct NetworkAccessView: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 4)
+            if let folderPath { PortForwardingCard(path: folderPath) }
         }
         .onChange(of: hostsText) { access.hosts = ContainerEnvironment.hosts(in: hostsText) }
         .onChange(of: access) { save() }

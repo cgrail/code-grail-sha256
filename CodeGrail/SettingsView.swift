@@ -26,7 +26,7 @@ struct SettingsView: View {
             } header: {
                 Text("Containers")
             } footer: {
-                Text("Changes apply when an editor starts again. Network Access in the Sandbox card of a project sets the hosts that its containers and VMs can reach. The Network card of each folder shows and sets its forwarded ports.")
+                Text("Changes apply when an editor starts again. Network Access in the Sandbox card of a project sets the hosts that its containers and VMs can reach. Port Forwarding in Network Access of each folder sets its forwarded ports.")
             }
 
             Section {

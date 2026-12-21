@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Network Access** of a folder has **Port Forwarding**, where you add and remove ports. The **Sandbox** card in **Overview** only shows the ports, like `3000 → localhost:4000`.
 - **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The page of a project has **Default Sandbox for New Worktrees** in place of its **Sandbox** card. A new default does not move the folders that the project has now. The **Sandbox** card in the **Overview** of each folder has **Network Access…** and **Memory**.
 - The names of **Terminal**, **Claude** and **Settings** at the bottom of the sidebar align.
 - Drag the row of a project in the sidebar to change the order of the projects. **Home** and the lists of projects use the same order. A new project comes last.
@@ -24,7 +25,7 @@
 - **Update Automatically** is on by default, in the **Overview** of each folder and in **Clone from GitHub**. A folder updates only when no file is changed and the branch has no own commits. Clear the switch to stop the updates of a folder.
 - **Allow package managers** in **Network Access** is on by default. So `npm install`, `pip install` and the other package managers work in a new project without a change of its rules. A project whose rules you saved keeps them.
 - A folder whose container, VM or VS Code on the Mac does not run shows **Overview**, which has **Start**. Before, it showed a page with only **Start**. A tab that you select stays.
-- **Port Forwarding** is in the **Sandbox** card of a folder, below **Network**. It shows a link for each forwarded port and the field for the ports of this container. The **Network** card shows only the connections.
+- **Port Forwarding** is in the **Sandbox** card of a folder, below **Network**. It shows a link for each forwarded port. The **Network** card shows only the connections.
 - The app forwards the servers of a container again. Before, it did not find the address of the container, so it forwarded no port. A click on a link in a container terminal to a port that is not forwarded shows a bar with **Forward Port**: it adds the port to **Port Forwarding** of the container and opens the link.
 - A command button runs its command in a container or VM shell at once. In a shell on the Mac, it still only types the command, because a program in the container can make up a command.
 - A click on a link in a terminal opens it in the browser. Before, nothing happened. In a container terminal, a link like `http://localhost:3000/` opens with the port of the server on the Mac.
