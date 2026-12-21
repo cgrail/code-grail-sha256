@@ -15,9 +15,11 @@ extension AppModel {
         return WorkView.shown(picked: terminals.pickedViews[selectedPath], default: nil, isProject: true)
     }
 
-    /// The view of the folder in `path` when the user picked none. A folder that does not run shows **Overview**.
+    /// The view of the folder in `path` when the user picked none. A folder that does not run shows **Overview**,
+    /// also while it starts or after a failed start: **Overview** shows the progress and the error.
     func defaultView(for path: String) -> WorkView? {
-        WorkView.defaultView(setting: settings.defaultView, runs: sessions[path] != nil)
+        let runs = if case .running = sessions[path]?.state { true } else { false }
+        return WorkView.defaultView(setting: settings.defaultView, runs: runs)
     }
 
     /// `true` when the selected folder runs in a VM, so it has the **VM** tab.

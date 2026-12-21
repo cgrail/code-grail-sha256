@@ -52,7 +52,8 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
-    /// The default view of a folder: **Overview** while its container, VM or local editor does not run, else the view of the settings.
+    /// The default view of a folder: **Overview** while its container, VM or local editor does not run or still starts,
+    /// else the view of the settings.
     public static func defaultView(setting: WorkView?, runs: Bool) -> WorkView? {
         runs ? setting : .overview
     }
