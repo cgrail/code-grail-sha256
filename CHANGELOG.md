@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Allow package managers** in **Network Access** is on by default. So `npm install`, `pip install` and the other package managers work in a new project without a change of its rules. A project whose rules you saved keeps them.
 - A folder whose container, VM or VS Code on the Mac does not run shows **Overview**, which has **Start**. Before, it showed a page with only **Start**. A tab that you select stays.
 - **Port Forwarding** is in the **Sandbox** card of a folder, below **Network**. It shows a link for each forwarded port and the field for the ports of this container. The **Network** card shows only the connections.
 - The app forwards the servers of a container again. Before, it did not find the address of the container, so it forwarded no port. A click on a link in a container terminal to a port that is not forwarded shows a bar with **Forward Port**: it adds the port to **Port Forwarding** of the container and opens the link.

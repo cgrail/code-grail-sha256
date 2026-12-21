@@ -22,11 +22,11 @@ public struct ContainerEnvironment: Codable, Equatable, Hashable, Identifiable, 
     public var network: Network
     /// Hosts that the firewall allows in addition to the hosts of the settings.
     public var hosts: [String]
-    /// `true` allows the hosts of `packageManagerHosts` too.
+    /// `true` allows the hosts of `packageManagerHosts` too. A new environment allows them.
     public var packageManagers: Bool
 
     public init(id: UUID = UUID(), name: String, network: Network = .allowedHosts, hosts: [String] = [],
-                packageManagers: Bool = false) {
+                packageManagers: Bool = true) {
         self.id = id
         self.name = name
         self.network = network
@@ -71,7 +71,7 @@ public struct ContainerEnvironment: Codable, Equatable, Hashable, Identifiable, 
 }
 
 extension AppSettings {
-    /// The environment of the project, or `nil` for **Default**: the settings as they are.
+    /// The environment of the project, or `nil` for **Default**: a new environment, which allows the package managers.
     public func environment(projectPath: String) -> ContainerEnvironment? {
         environmentIDs[projectPath].flatMap { id in environments.first { $0.id == id } }
     }
@@ -85,7 +85,7 @@ extension AppSettings {
     public func containerSettings(projectPath: String) -> AppSettings {
         var settings = self
         settings.memoryGB = memoryGB(projectPath: projectPath)
-        guard let environment = environment(projectPath: projectPath) else { return settings }
+        let environment = networkAccess(projectPath: projectPath, name: "")
         switch environment.network {
         case .full: settings.firewallEnabled = false
         case .allowedHosts:
