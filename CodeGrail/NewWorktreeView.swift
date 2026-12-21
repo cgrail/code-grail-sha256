@@ -18,17 +18,17 @@ enum NewWorktreeMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// Opens the new worktree sheet for one project.
+/// Opens **New Worktree** for one project.
 struct NewWorktreeRequest: Identifiable {
     let projectPath: String
     let mode: NewWorktreeMode
     var id: String { projectPath + mode.rawValue }
 }
 
-struct NewWorktreeSheet: View {
+/// **New Worktree**, a sub view: a new branch, a branch or a pull request of a project in a new worktree.
+struct NewWorktreeView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
 
     @State private var projectPath: String
     @State private var mode: NewWorktreeMode
@@ -55,54 +55,61 @@ struct NewWorktreeSheet: View {
     }
 
     var body: some View {
-        Form {
-            Picker("Project", selection: $projectPath) {
-                ForEach(projects) { project in
-                    Text(project.name).tag(project.path)
+        GeometryReader { geometry in
+            Form {
+                Section {
+                    Picker("Project", selection: $projectPath) {
+                        ForEach(projects) { project in
+                            Text(project.name).tag(project.path)
+                        }
+                    }
+                    Picker("Check Out", selection: $mode) {
+                        ForEach(model.newWorktreeModes(projectPath: projectPath)) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    switch mode {
+                    case .newBranch:
+                        TextField("Branch", text: $branch, prompt: Text("feature1"))
+                        TextField("Start from", text: $baseRef, prompt: Text("main"))
+                    case .existingBranch:
+                        Picker("Branch", selection: $branch) {
+                            Text("Select a branch").tag("")
+                            ForEach(branches, id: \.self) { Text($0).tag($0) }
+                        }
+                    case .pullRequest:
+                        Picker("Pull request", selection: Binding(get: { pullRequestNumber },
+                                                                  set: { pullRequest = $0.map(String.init) ?? "" })) {
+                            Text("Select a pull request").tag(Int?.none)
+                            ForEach(model.openPullRequests[projectPath] ?? []) { Text("#\($0.number) \($0.title)").tag(Optional($0.number)) }
+                        }
+                        TextField("Pull request number", text: $pullRequest, prompt: Text("12"))
+                    }
+                    if let project, !branchForFolder.isEmpty {
+                        LabeledContent("Folder") {
+                            Text("worktrees/" + WorktreePlanner.folderName(project: project.name, branch: branchForFolder))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    if let message = nameError?.localizedDescription ?? message {
+                        Text(message).foregroundStyle(theme.danger).font(.callout)
+                    }
+                } header: {
+                    Text("New Worktree").font(.title2.weight(.semibold))
+                } footer: {
+                    HStack {
+                        Spacer()
+                        if isWorking { ProgressView().controlSize(.small) }
+                        Button("Create") { create() }
+                            .keyboardShortcut(.defaultAction)
+                            .disabled(project == nil || branchForFolder.isEmpty || nameError != nil || isWorking)
+                    }
                 }
             }
-            Picker("Check Out", selection: $mode) {
-                ForEach(model.newWorktreeModes(projectPath: projectPath)) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            switch mode {
-            case .newBranch:
-                TextField("Branch", text: $branch, prompt: Text("feature1"))
-                TextField("Start from", text: $baseRef, prompt: Text("main"))
-            case .existingBranch:
-                Picker("Branch", selection: $branch) {
-                    Text("Select a branch").tag("")
-                    ForEach(branches, id: \.self) { Text($0).tag($0) }
-                }
-            case .pullRequest:
-                Picker("Pull request", selection: Binding(get: { pullRequestNumber },
-                                                          set: { pullRequest = $0.map(String.init) ?? "" })) {
-                    Text("Select a pull request").tag(Int?.none)
-                    ForEach(model.openPullRequests[projectPath] ?? []) { Text("#\($0.number) \($0.title)").tag(Optional($0.number)) }
-                }
-                TextField("Pull request number", text: $pullRequest, prompt: Text("12"))
-            }
-            if let project, !branchForFolder.isEmpty {
-                LabeledContent("Folder") {
-                    Text("worktrees/" + WorktreePlanner.folderName(project: project.name, branch: branchForFolder))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if let message = nameError?.localizedDescription ?? message {
-                Text(message).foregroundStyle(theme.danger).font(.callout)
-            }
+            .formStyle(.grouped)
+            // The form fills the page, so the scroll bar is at its edge. The margins keep the rows 680 points wide.
+            .contentMargins(.horizontal, max(0, (geometry.size.width - 680) / 2), for: .scrollContent)
         }
-        .formStyle(.grouped)
-        .frame(width: 480)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Create") { create() }
-                    .disabled(project == nil || branchForFolder.isEmpty || nameError != nil || isWorking)
-            }
-        }
+        .background(Color(nsColor: .underPageBackgroundColor))
         .onAppear {
             if project == nil, let first = projects.first { projectPath = first.path }
         }
@@ -138,7 +145,6 @@ struct NewWorktreeSheet: View {
                     guard let number = pullRequestNumber else { break }
                     try await model.createPullRequestWorktree(project: project, number: number)
                 }
-                dismiss()
             } catch {
                 message = error.localizedDescription
             }

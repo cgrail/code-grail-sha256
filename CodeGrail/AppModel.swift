@@ -19,7 +19,7 @@ final class AppModel {
     var changedFileCounts: [String: Int] = [:]
     var selectedPath: String? {
         didSet {
-            networkAccessPath = nil
+            closeSubViews()
             idle.markUsed(oldValue, at: .now)
             idle.markUsed(selectedPath, at: .now)
             if let target = selectedTarget {
@@ -33,8 +33,9 @@ final class AppModel {
     var networkAccessPath: String?
     /// `true` while **Open Quickly** (⌘G) shows.
     var showsQuickOpen = false
-    /// The action of **Open Quickly** that runs when its sheet closes, so that the action can open a sheet.
+    /// The action of **Open Quickly** that runs when its sheet closes, so that the action can open a sub view.
     @ObservationIgnored var pendingQuickAction: QuickAction?
+    /// `true` while **Clone from GitHub** shows as a sub view.
     var showsCloneProject = false
     /// The output of the last clone from GitHub, and the same output in a file for the log terminal.
     private(set) var cloneLog = StartLog()
@@ -42,8 +43,9 @@ final class AppModel {
     var hasGitToken = GitTokenStore.load() != nil
     /// The result of the last check of the tools on the Mac.
     var prerequisites: [Prerequisite] = []
+    /// `true` while **Before You Start** shows as a sub view.
     var showsPrerequisites = false
-    /// Opens the new worktree sheet for a project.
+    /// Shows **New Branch** or a check out of a project as a sub view.
     var newWorktreeRequest: NewWorktreeRequest?
     /// `true` while the sidebar list has the keyboard focus.
     var sidebarFocused = false

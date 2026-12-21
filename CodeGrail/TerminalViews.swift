@@ -98,10 +98,9 @@ struct WorkViewPicker: View {
     }
 }
 
-/// Runs one command on the Mac in a terminal, for example an install.
-struct CommandTerminalSheet: View {
+/// Runs one command in the shell on the Mac, on a page, for example an install. The shell stays when the command ends.
+struct CommandTerminalBox: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     let title: String
     let message: String
     let command: String
@@ -110,24 +109,21 @@ struct CommandTerminalSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
-            Text(message).foregroundStyle(.secondary)
-            if let terminal {
-                KeptAliveView(view: terminal, takesFocus: true)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-            }
             HStack {
+                Text(title).font(.headline)
                 Spacer()
                 Button("Done") {
                     terminal?.close()
-                    dismiss()
                     done()
                 }
-                .keyboardShortcut(.defaultAction)
+            }
+            Text(message).foregroundStyle(.secondary)
+            if let terminal {
+                KeptAliveView(view: terminal, takesFocus: true)
+                    .frame(height: 320)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
             }
         }
-        .padding()
-        .frame(width: 720, height: 460)
         .onAppear { terminal = TerminalSurfaceView(typing: command, in: model.macTerminal?.id ?? "/bin/zsh") }
     }
 }

@@ -34,8 +34,8 @@ The sidebar on the left shows your projects and their worktrees. The right side 
 - Optional: the VS Code app, to run a folder without a container.
 - Optional: Tart, to run a project in a macOS VM. Install it with `brew trust openai/tools; brew install openai/tools/tart`. **Before You Start** checks it, and a VM that cannot start without it shows **Install with Homebrew**.
 
-When the app starts the first time, it checks these items and shows the missing ones in the window **Before You Start**.
-Later starts show the window only when a required item is missing.
+When the app starts the first time, it checks these items and shows the missing ones on the page **Before You Start**.
+Later starts show the page only when a required item is missing. **Install** runs the install in a terminal on the page. **Back** (⌘[) or **Continue** closes the page.
 Click **Install** to install an item in a terminal, or **Download** to open its download page.
 To check again, select **Code Grail > Check Requirements…**.
 
@@ -93,7 +93,7 @@ The window title shows the selected project and, under it, the branch.
 
 ## Add worktrees and delete projects
 
-Click the `…` button in the row of a project, or right-click the row:
+Click the `…` button in the row of a project, or right-click the row. **New Worktree** shows in place of the content, with **Back** (⌘[) at the top:
 
 - **New Branch**: creates a branch from **Start from** in a new worktree. When a local or remote branch already has the name, pick it under **Existing Branch**.
 - **Check Out Branch**: checks out a local or remote branch in a new worktree. The app fetches first, so new remote branches show in the list.
@@ -114,7 +114,7 @@ The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the s
 4. Select the owner and the repository, then click **Clone**. The list does not show the repositories that are already projects in the workspace folder.
 
 The app clones the repository to `<workspace>/<repository name>` and selects it.
-While the clone runs, the window shows the progress in percent and the time. Click **Show Log** to see all output of git.
+**Clone from GitHub** shows in place of the content, with **Back** (⌘[) at the top. While the clone runs, the page shows the progress in percent and the time. Click **Show Log** to see all output of git.
 If a repository uses Git LFS and `git-lfs` is not installed, the clone stops with an error.
 Click **Install Git LFS**: a terminal runs `brew install git-lfs` and then checks out the files of the clone.
 The owner list shows your GitHub account and its organizations. Your account shows with the name of your profile, for example "Christian Grail (cgrail)".
@@ -162,7 +162,7 @@ If something does not work, click **Ask Claude…** on the failed start, or in a
 The **Terminal** of the workspace opens with a new tab **Claude · Mac**: Claude Code runs on your Mac with the problem and the path of the log.
 Claude Code asks before it changes something.
 To ask without an error, select **Help > Ask Claude…**.
-Claude Code must be installed on the Mac. The window **Before You Start** can install it.
+Claude Code must be installed on the Mac. The page **Before You Start** can install it.
 
 ## The terminal of the workspace
 
@@ -192,7 +192,7 @@ VS Code and the terminal run in the container of the selected project or worktre
   The container can write the `.git` folder, so its hooks must not run on the Mac.
 - If a shell ends, it closes. A tab closes with its last shell. If no tab is open, click **New Terminal**.
 - If the container stops, its shells close. The shells on the Mac stay open.
-- The first time you select a project, the app asks if it opens projects in VS Code or in the terminal. You can change this in the settings.
+- The first time you select a project, a bar at the top asks if the app opens projects in VS Code or in the terminal. You can change this in the settings.
 
 ### Run a folder without a container
 
@@ -282,7 +282,7 @@ When files have changes that are not committed, **Git** shows their number, for 
 **History** shows the commits on a time line. Type in **Filter messages** to show only the commits whose message has the text, or whose commit ID starts with it. While **Git** shows, ⌘F moves the keyboard focus to **Filter messages**. If the sidebar has the keyboard focus, ⌘F goes to **Filter** in the sidebar. Select a commit. When you scroll it out of view, a copy of it stays at the top or bottom of the list. Click the copy to scroll back to it.
 Use the keyboard like in a Finder column view. Click a commit or a file first, then ↑ and ↓ select the commit or file above or below, → moves from **History** to **Changed files**, and ← moves back. → in **Changed files** moves into the diff: the arrow keys then scroll the diff up, down and to the side, and Esc moves back to **Changed files**. ↑ on the newest commit selects **Uncommitted changes**. The list with the keyboard focus shows its selection in color, the other list in gray. Click the short commit ID above the diff to copy the full ID.
 
-Above the changed files, the selected commit shows its whole message: the subject, and up to 3 lines of the rest. Scroll to read more lines, or click the arrows next to them to show the whole message in a window.
+Above the changed files, the selected commit shows its whole message: the subject, and up to 3 lines of the rest. Scroll to read more lines, or click the arrows next to them to show up to 20 lines. Click them again to show 3 lines.
 **Uncommitted changes** stays above **History** as you scroll. It shows the number of files you have not committed, and the lines they add and remove. All lines of a new text file count as added.
 Select a file in **Changed files**, to the right of **History**. Hold the pointer over its status icon to see what changed.
 The diff opens in the third column. In a narrow window it appears below both lists.
@@ -317,7 +317,7 @@ Type a message and click **Commit 13 Files** (⌘↩). The app stages all change
 To take back all changes, click the arrow at the top of **Changed files**. **Discard All Changes…** asks first, then puts all files back to the last commit and deletes the new files that git does not know. The files that git ignores stay.
 Right-click a file in **Changed files** to take back its changes. **Discard Changes…** asks first, then puts the file back to the last commit. A new file that git does not know is deleted and does not go to the Trash. For a new file, **Add to .gitignore** adds a line for the file to `.gitignore` in the worktree, and **Add All Files Named …** adds a line for the files with its name in all folders.
 If the new files include common files that most projects do not commit, like `.DS_Store`, `node_modules/`, `target/` or `dist/`, a bar above **Changed files** shows a button for each. A click adds the line to `.gitignore`.
-For a long message, click the arrows next to **Write with Claude**. A large window shows the same message. **Done** (⌘↩) closes it.
+For a long message, click the arrows next to **Write with Claude**. The message field becomes large. Click the arrows again to make it small.
 The commit has the same name and email as the commits in the container.
 Git runs on the Mac without the git hooks of the project.
 

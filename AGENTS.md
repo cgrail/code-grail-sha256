@@ -34,8 +34,8 @@ The developer runs the app and judges how it looks and feels. End each change wi
 
 ## Views
 
-- Show information and settings as a view in the main window. A main view gets a place in the sidebar, like **Terminal** and **Settings** at its bottom. A sub view replaces the content of its parent view and has **Back** at the top (toolbar, ⌘[), like **Network Access** and the network log.
-- Use a dialog (alert, confirmation, sheet) only to approve an action, like a delete.
+- Show information and settings as a view in the main window. A main view gets a place in the sidebar, like **Terminal** and **Settings** at its bottom. A sub view replaces the content of its parent view and has **Back** at the top (toolbar, ⌘[), like **Network Access**, **Before You Start**, **Clone from GitHub**, **New Worktree** and the network log. `AppModel.closeSubView` is **Back**.
+- Use a dialog (alert, confirmation, sheet) only to approve an action, like a delete. An error or a question shows as a bar at the top of the content (`NoticeBars`). **Open Quickly** is a command palette and stays a sheet.
 - A view fills the main window, so its scroll bar is at the window edge. To keep rows narrow, give the scroll content margins, not the view a frame, like **Settings**.
 - A terminal that runs a command, like an install or **Ask Claude…**, types the command into the shell on the Mac of the **Terminal** setting, fish by default (`TerminalSurfaceView(typing:in:)`). The shell stays when the command ends, and ↑ gives the command again. So a command line must work in zsh, bash and fish.
 

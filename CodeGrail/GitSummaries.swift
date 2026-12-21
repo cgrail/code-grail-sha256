@@ -46,7 +46,7 @@ struct GitChangesSummary: View {
 struct GitCommitSummary: View {
     let commit: Commit
     @State private var showsMessage = false
-    /// The body shows 3 lines. The rest scrolls.
+    /// The body shows 3 lines. The rest scrolls, or shows in up to 20 lines after a click.
     private static let bodyHeight = 3 * NSLayoutManager().defaultLineHeight(for: .preferredFont(forTextStyle: .callout))
 
     var body: some View {
@@ -83,50 +83,35 @@ struct GitCommitSummary: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-        .sheet(isPresented: $showsMessage) { GitMessageSheet(commit: commit) }
     }
 
     private var messageBody: some View {
         let text = Text(commit.body).font(.callout).textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
+        let toggle = Button { showsMessage.toggle() } label: {
+            Image(systemName: showsMessage ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+        }
+            .buttonStyle(.borderless)
+            .help(showsMessage ? "Show 3 lines of the message" : "Show the whole message")
+            .accessibilityLabel(showsMessage ? "Show 3 lines of the message" : "Show the whole message")
         // The first view that fits in 3 lines: the whole body, or else a scroll view and a button for the whole message.
-        return ViewThatFits(in: .vertical) {
-            text.fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .top, spacing: 8) {
-                ScrollView { text }
-                Button { showsMessage = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                    .buttonStyle(.borderless)
-                    .help("Show the whole message")
-                    .accessibilityLabel("Show the whole message")
-            }
-        }
-        .frame(maxHeight: Self.bodyHeight)
-    }
-}
-
-/// The whole message of a commit, in a sheet.
-private struct GitMessageSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let commit: Commit
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(commit.subject).font(.title3.bold())
-                    Text(commit.body)
+        return Group {
+            if showsMessage {
+                HStack(alignment: .top, spacing: 8) {
+                    ScrollView { text }
+                    toggle
                 }
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
+                .frame(maxHeight: Self.bodyHeight * 20 / 3)
+            } else {
+                ViewThatFits(in: .vertical) {
+                    text.fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .top, spacing: 8) {
+                        ScrollView { text }
+                        toggle
+                    }
+                }
+                .frame(maxHeight: Self.bodyHeight)
             }
-            HStack {
-                Text(commit.shortHash).monospaced().foregroundStyle(.secondary)
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
-            }
-            .padding([.horizontal, .bottom], 20)
         }
-        .frame(minWidth: 520, idealWidth: 640, minHeight: 360, idealHeight: 520)
     }
 }

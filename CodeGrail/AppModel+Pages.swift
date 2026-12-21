@@ -17,4 +17,25 @@ extension AppModel {
            terminals.shownView(for: target.path, default: settings.defaultView) == .overview { return path }
         return nil
     }
+
+    /// `true` while a sub view shows in place of the content, with **Back** at the top.
+    var showsSubView: Bool {
+        showsPrerequisites || newWorktreeRequest != nil || showsCloneProject || shownNetworkAccessPath != nil
+    }
+
+    /// **Back**: closes the sub view that shows. Its order is the order of the views in `EditorArea`.
+    func closeSubView() {
+        if showsPrerequisites { showsPrerequisites = false }
+        else if newWorktreeRequest != nil { newWorktreeRequest = nil }
+        else if showsCloneProject { showsCloneProject = false }
+        else { networkAccessPath = nil }
+    }
+
+    /// A new selection in the sidebar closes all sub views.
+    func closeSubViews() {
+        showsPrerequisites = false
+        newWorktreeRequest = nil
+        showsCloneProject = false
+        networkAccessPath = nil
+    }
 }

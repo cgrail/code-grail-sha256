@@ -18,15 +18,16 @@ struct ContentView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 400)
         } detail: {
             EditorArea(showsCloneProject: $model.showsCloneProject)
+                .safeAreaInset(edge: .top, spacing: 0) { NoticeBars() }
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
-                if model.shownNetworkAccessPath != nil {
-                    Button { model.networkAccessPath = nil } label: {
+                if model.showsSubView {
+                    Button { model.closeSubView() } label: {
                         Label("Back", systemImage: "chevron.backward")
                     }
                     .keyboardShortcut("[", modifiers: .command)
-                    .help("Go back to the page before Network Access")
+                    .help("Go back to the page before")
                 } else if let path = model.selectedTarget?.path,
                    model.terminals.shownView(for: path, default: model.settings.defaultView) == .network {
                     Button { model.terminals.leaveNetwork(path: path) } label: {
@@ -66,31 +67,8 @@ struct ContentView: View {
                 }
             }
         }
-        .sheet(item: $model.newWorktreeRequest) { request in
-            NewWorktreeSheet(projectPath: request.projectPath, mode: request.mode)
-        }
-        .sheet(isPresented: $model.showsCloneProject) {
-            CloneProjectSheet()
-        }
+        // Open Quickly is a command palette: it picks an action and closes.
         .sheet(isPresented: $model.showsQuickOpen, onDismiss: { model.runPendingQuickAction() }) { QuickOpenView() }
-        .sheet(isPresented: $model.showsPrerequisites) {
-            PrerequisitesSheet()
-        }
-        .alert("Open Projects in VS Code or in the Terminal?",
-               isPresented: .constant(model.settings.defaultView == nil && model.selectedTarget != nil)) {
-            ForEach(WorkView.openable, id: \.self) { view in
-                Button(view.title) { model.settings.defaultView = view }
-            }
-        } message: {
-            Text("Both run in the container of the project. You can switch at the top of the window and change the default in the settings.")
-        }
-        .alert("Error", isPresented: Binding(get: { model.errorMessage != nil },
-                                             set: { if !$0 { model.errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-            Button("Ask Claude") { [message = model.errorMessage] in model.askClaude(problem: message) }
-        } message: {
-            Text(model.errorMessage ?? "")
-        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await model.refresh() }
         }
@@ -109,7 +87,7 @@ struct EditorArea: View {
     var body: some View {
         ZStack {
             ForEach(runningEditors, id: \.path) { editor in
-                let isSelected = editor.path == model.selectedPath
+                let isSelected = editor.path == model.selectedPath && !model.showsSubView
                 let shown = model.terminals.shownView(for: editor.path, default: model.settings.defaultView)
                 KeptAliveView(view: model.webViews.webView(path: editor.path, url: editor.url))
                     .opacity(isSelected && shown == .editor ? 1 : 0)
@@ -123,8 +101,8 @@ struct EditorArea: View {
             let paths = Set(runningEditors.map(\.path)).union(model.terminals.tabs.keys).union(model.showsWorkspaceTerminal ? [workspace] : [])
             ForEach(paths.sorted(), id: \.self) { path in
                 let shown = model.terminals.shownView(for: path, default: model.settings.defaultView)
-                TerminalLayer(path: path, isShown: model.showsWorkspaceTerminal ? path == workspace
-                                                                                : path == model.selectedPath && shown == .terminal)
+                TerminalLayer(path: path, isShown: !model.showsSubView && (model.showsWorkspaceTerminal ? path == workspace
+                                                                                : path == model.selectedPath && shown == .terminal))
             }
             overlay
         }
@@ -140,7 +118,13 @@ struct EditorArea: View {
 
     @ViewBuilder
     private var overlay: some View {
-        if model.showsWorkspaceTerminal {
+        if model.showsPrerequisites {
+            PrerequisitesView()
+        } else if let request = model.newWorktreeRequest {
+            NewWorktreeView(projectPath: request.projectPath, mode: request.mode).id(request.id)
+        } else if model.showsCloneProject {
+            CloneProjectView()
+        } else if model.showsWorkspaceTerminal {
             EmptyView()
         } else if model.showsSettings {
             SettingsView()
