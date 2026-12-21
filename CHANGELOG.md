@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Overview** and **Git** show **Push 3 Commits** when the branch has commits that the remote does not have, and **Push Branch** for a branch that is not on the remote yet. The count updates with each commit, not only after a fetch.
 - **Settings** has no **Firewall** switch and no **More allowed hosts** anymore. **Network Access** of each project sets its hosts, and the old values do not apply. **Allow** and **Block** in the network log change **Network Access** of the project.
 - **Views** in **Settings** turns off **VS Code**, **Git** or **GitHub**. A view that is off has no place at the top of the window and no shortcut.
 - **Overview** and the bottom of the terminal show the 5 commands that you ran most in the folder, like `npm install`. A click types the command into the terminal. Press Return to run it.

@@ -22,6 +22,20 @@ final class GitSyncTests: XCTestCase {
         XCTAssertFalse(BranchSync(ahead: 0, behind: 0).canFastForward)
     }
 
+    func testPushShowsTheCommitsThatTheRemoteDoesNotHave() async throws {
+        XCTAssertEqual(BranchSync.pushTitle(BranchSync(ahead: 3, behind: 1)), "Push 3 Commits")
+        XCTAssertEqual(BranchSync.pushTitle(BranchSync(ahead: 1, behind: 0)), "Push 1 Commit")
+        XCTAssertNil(BranchSync.pushTitle(BranchSync(ahead: 0, behind: 2)))
+        XCTAssertEqual(BranchSync.pushTitle(nil), "Push Branch")
+
+        let runner = FakeRunner()
+        try await GitSync(runner: runner).push(target, hasUpstream: true)
+        try await GitSync(runner: runner).push(target, hasUpstream: false)
+        let signIn = ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential"]
+        XCTAssertEqual(runner.calls, [["git"] + HostGit.arguments(in: target.path, signIn + ["push", "--quiet"]),
+                                      ["git"] + HostGit.arguments(in: target.path, signIn + ["push", "--quiet", "--set-upstream", "origin", "HEAD"])])
+    }
+
     func testFetchesAllRemotesWithTheGitHubSignIn() async throws {
         let runner = FakeRunner()
         try await GitSync(runner: runner).fetch(projectPath: target.projectPath)

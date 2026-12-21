@@ -16,6 +16,13 @@ public struct BranchSync: Equatable, Sendable {
         return parts.isEmpty ? "Up to date" : parts.joined(separator: ", ")
     }
 
+    /// The title of **Push** for a branch with `sync`, or `nil` when the branch has nothing to push.
+    /// A branch without an upstream branch (`nil`) has no count: the push makes the upstream branch.
+    public static func pushTitle(_ sync: BranchSync?) -> String? {
+        guard let sync else { return "Push Branch" }
+        return sync.ahead == 0 ? nil : "Push \(sync.ahead) \(sync.ahead == 1 ? "Commit" : "Commits")"
+    }
+
     /// The branch is behind and has no own commits, so a fast-forward brings it up to date.
     public var canFastForward: Bool { behind > 0 && ahead == 0 }
 
@@ -76,6 +83,13 @@ public struct GitSync: Sendable {
     public func fetchPullRequest(_ number: Int, projectPath: String) async throws {
         try await runner.runChecked("git", HostGit.arguments(in: projectPath, Self.gitHubSignIn + [
             "fetch", "--quiet", "origin", "pull/\(number)/head:\(Self.pullRequestBranch(number))"]))
+    }
+
+    /// Pushes the branch to its upstream branch. A branch without one gets the branch of the same name on `origin`.
+    /// shortcut: a new upstream branch is always on `origin`; ask for the remote if projects have more remotes.
+    public func push(_ target: EditorTarget, hasUpstream: Bool) async throws {
+        let push = hasUpstream ? ["push", "--quiet"] : ["push", "--quiet", "--set-upstream", "origin", "HEAD"]
+        try await runner.runChecked("git", HostGit.arguments(in: target.path, Self.gitHubSignIn + push))
     }
 
     /// Moves the branch to its upstream branch. Git refuses when the branches went apart

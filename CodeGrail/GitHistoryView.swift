@@ -160,6 +160,17 @@ struct GitHistoryView: View {
             CommitForm(path: path, count: workingFiles.count, lines: workingLines, selected: showsChanges,
                        active: activePane == .history, select: { selectedHash = WorkingChanges.id }) { await reload() }
                 .id(path)
+            if let target = model.snapshot?.target(withPath: path), target.branch != nil,
+               BranchSync.pushTitle(model.branchSyncs[path]) != nil {
+                HStack {
+                    Label(model.branchSyncs[path].map { "\($0.ahead) \($0.ahead == 1 ? "commit" : "commits") not pushed" } ?? "The branch is not on the remote", systemImage: "arrow.up.circle")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    PushButton(target: target).controlSize(.small)
+                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 6)
+            }
             GitHistoryList(commits: commits, message: message, selectedHash: $selectedHash,
                            revealed: showsChanges ? nil : selectedHash, hasChanges: !workingFiles.isEmpty,
                            hasFiles: !shownFiles.isEmpty, active: activePane == .history, activate: activate)
@@ -249,6 +260,7 @@ struct GitHistoryView: View {
         // So that the number at the top of the window changes with a commit at once.
         model.changedFileCounts[path] = workingFiles.count
         workingLines = try? await changes.lineCounts(in: path)
+        if let target = model.snapshot?.target(withPath: path) { await model.refreshSync(of: target) }
     }
 }
 

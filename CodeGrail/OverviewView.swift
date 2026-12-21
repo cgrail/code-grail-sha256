@@ -73,6 +73,7 @@ struct OverviewView: View {
 
     private func reloadChanges() async {
         mainStatus = await model.gitSync.mainStatus(of: target)
+        await model.refreshSync(of: target)
         files = (try? await WorkingChanges(runner: model.runner).files(in: target.path)) ?? []
     }
 
@@ -116,6 +117,7 @@ struct OverviewView: View {
                         .controlSize(.regular)
                         .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
                 }
+                if target.branch != nil { PushButton(target: target) }
                 if let mainStatus {
                     MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
                 }

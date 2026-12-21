@@ -49,6 +49,21 @@ extension AppModel {
         branchSyncs[target.path] = await gitSync.status(of: target)
     }
 
+    /// Pushes the branch of `target`. A branch without an upstream branch gets one on `origin`.
+    func push(_ target: EditorTarget) async {
+        do {
+            try await gitSync.push(target, hasUpstream: branchSyncs[target.path] != nil)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        await refreshSync(of: target)
+    }
+
+    /// Counts the commits of the branch against its upstream branch again, without a fetch. Git reads only the folder.
+    func refreshSync(of target: EditorTarget) async {
+        branchSyncs[target.path] = await gitSync.status(of: target)
+    }
+
     /// Fetches, then brings the branch of `target` up to date with the main branch with `action`.
     func sync(_ target: EditorTarget, with main: String, _ action: MainSyncAction) async {
         do {
