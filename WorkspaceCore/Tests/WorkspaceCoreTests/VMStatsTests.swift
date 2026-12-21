@@ -43,3 +43,28 @@ final class VMStatsTests: XCTestCase {
         XCTAssertNil(missing)
     }
 }
+
+final class VMImageCacheTests: XCTestCase {
+    func testTheImagesCountOnceAndNotTheirTags() async {
+        let runner = FakeRunner()
+        runner.on(["tart", "list", "--source", "oci"], output: #"""
+            [{"Name":"ghcr.io/cirruslabs/macos-golden-gate-base:latest","Size":40},
+             {"Name":"ghcr.io/cirruslabs/macos-golden-gate-base@sha256:c0d3","Size":40}]
+            """#)
+        let bytes = await TartVM(runner: runner).imageCacheBytes()
+        XCTAssertEqual(bytes, 40_000_000_000)
+        let missing = await TartVM(runner: FakeRunner()).imageCacheBytes()
+        XCTAssertNil(missing)
+    }
+
+    func testDeleteRemovesAllDownloadedImages() async throws {
+        let runner = FakeRunner()
+        try await TartVM(runner: runner).deleteImageCache()
+        XCTAssertEqual(runner.calls, [["tart", "prune", "--entries", "caches", "--space-budget", "0"]])
+        runner.on(["tart", "prune"], status: 1)
+        do {
+            try await TartVM(runner: runner).deleteImageCache()
+            XCTFail("A failed prune must throw.")
+        } catch {}
+    }
+}

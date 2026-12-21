@@ -214,7 +214,7 @@ public struct TartVM: Sendable {
     }
 
     @discardableResult
-    private func check(_ result: CommandResult, _ words: [String]) throws -> CommandResult {
+    func check(_ result: CommandResult, _ words: [String]) throws -> CommandResult {
         guard result.succeeded else { throw CommandError(command: ([Self.tool] + words).joined(separator: " "), result: result) }
         return result
     }

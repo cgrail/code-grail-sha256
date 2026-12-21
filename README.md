@@ -70,6 +70,7 @@ If changes that are not committed are in the way, the branch stays as it is.
 - **Projects on GitHub** lists the 3 projects with the newest pushes that you made, committed to or opened pull requests in, and that are not in the workspace folder. Archived projects do not show. **Clone** clones a project into the workspace folder and opens it.
 - Below, a card for each project shows the last 3 commits of its main branch. **Open** shows the page of the project.
 - **Disk Space** at the bottom shows, for each project, the space of its folders and of the data of its containers. **Clean Up…** works like on the page of the project. The row **Folders that are gone** shows the container data of folders that are not in the workspace anymore, for example of removed worktrees. **Delete Container Data…** deletes it.
+- The row **macOS images** shows the space of the macOS images that Tart downloaded for the VMs. Tart keeps one copy of each image, and each VM is a copy-on-write clone of it, so all VMs of an image share one download. **Delete…** deletes the images. The VMs keep their disks, and the next new VM downloads its image again.
 
 The app gets the pull requests and the GitHub projects with the GitHub CLI. Without the GitHub CLI or its sign-in, the page shows only branches and commits.
 
