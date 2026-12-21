@@ -3,7 +3,7 @@ import Foundation
 /// A tool or setting on the Mac that the app needs.
 public struct Prerequisite: Identifiable, Equatable, Sendable {
     public enum Item: String, CaseIterable, Sendable {
-        case containerTool, git, gitIdentity, gitHubCLI, gitHubSignIn, gitLFS, claudeCode
+        case containerTool, git, gitIdentity, gitHubCLI, gitHubSignIn, gitLFS, claudeCode, tart
     }
 
     public let item: Item
@@ -24,6 +24,7 @@ public struct Prerequisite: Identifiable, Equatable, Sendable {
         case .gitHubSignIn: return "GitHub CLI sign-in"
         case .gitLFS: return "Git LFS"
         case .claudeCode: return "Claude Code on the Mac"
+        case .tart: return "Tart"
         }
     }
 
@@ -40,6 +41,7 @@ public struct Prerequisite: Identifiable, Equatable, Sendable {
         case .gitHubSignIn: return "Gives the GitHub CLI access to your repositories."
         case .gitLFS: return "Some repositories keep large files with Git LFS. A clone of such a repository fails without it. Needs Homebrew."
         case .claudeCode: return "Answers your questions when something does not work. The containers have their own Claude Code."
+        case .tart: return "Runs projects in macOS VMs, for example for Xcode builds. Only for the projects that select macOS VM. Needs Homebrew."
         }
     }
 
@@ -52,6 +54,7 @@ public struct Prerequisite: Identifiable, Equatable, Sendable {
         case .gitHubSignIn: return TerminalCommand.onMac("gh auth login")
         case .gitLFS: return TerminalCommand.onMac("brew install git-lfs")
         case .claudeCode: return TerminalCommand.onMac("curl -fsSL https://claude.ai/install.sh | bash")
+        case .tart: return TartVM.installCommand
         }
     }
 
@@ -77,6 +80,7 @@ public struct PrerequisiteCheck: Sendable {
             (.gitHubSignIn, hasGitHubCLI ? await succeeds("gh", ["auth", "status"]) : false),
             (.gitLFS, await succeeds("git", ["lfs", "version"])),
             (.claudeCode, await succeeds("/bin/sh", ["-c", AskClaude.findClaude + " && command -v claude"])),
+            (.tart, await succeeds(TartVM.tool, ["--version"])),
         ]
         return checks.map { Prerequisite(item: $0.0, isMet: $0.1) }
     }

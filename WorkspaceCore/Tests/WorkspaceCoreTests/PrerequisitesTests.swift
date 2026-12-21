@@ -21,7 +21,9 @@ final class PrerequisitesTests: XCTestCase {
             runner.on(["container"], status: 127)
             runner.on(["git", "lfs"], status: 1)
             runner.on(["gh"], status: 127)
+            runner.on(["tart"], status: 127)
         }
+        XCTAssertEqual(results[.tart], false)
         XCTAssertEqual(results[.containerTool], false)
         XCTAssertEqual(results[.gitLFS], false)
         XCTAssertEqual(results[.gitHubCLI], false)
@@ -51,5 +53,7 @@ final class PrerequisitesTests: XCTestCase {
         XCTAssertEqual(Prerequisite.Item.allCases.filter { Prerequisite(item: $0, isMet: false).isRequired },
                        [.containerTool, .git, .gitIdentity])
         XCTAssertTrue(Prerequisite(item: .gitLFS, isMet: false).setupCommand!.hasSuffix("; brew install git-lfs'"))
+        XCTAssertTrue(Prerequisite(item: .tart, isMet: false).setupCommand!.hasSuffix("; brew install openai/tools/tart'"))
+        XCTAssertFalse(Prerequisite(item: .tart, isMet: false).isRequired)
     }
 }

@@ -31,6 +31,8 @@ extension AppModel {
             let url = ContainerSpec.editorURL(port: Int(EditorProxy.standardPort), basePath: "/" + name,
                                               token: editorToken, folder: target.path)
             await waitForEditor(url, of: target, name: "The VM") { [vms] in await vms.isRunning(name) }
+        } catch TartError.notInstalled {
+            setState(.missingTart, for: target)
         } catch {
             setState(.failed(error.localizedDescription), for: target)
         }

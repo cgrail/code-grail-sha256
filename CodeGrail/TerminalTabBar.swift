@@ -11,7 +11,7 @@ struct TerminalTabBar: View {
     var body: some View {
         let terminals = model.terminals
         let profiles = TerminalProfile.all(macShells: terminals.macShells)
-        let runtime = model.settings.runtime(target)
+        let runtime = model.runtime(target)
         // A folder on the Mac opens only shells on the Mac.
         let shells = TerminalProfile.all(macShells: terminals.macShells, runtime: runtime)
         let mac = model.macTerminal

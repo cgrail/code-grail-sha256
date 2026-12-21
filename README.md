@@ -32,7 +32,7 @@ The sidebar on the left shows your projects and their worktrees. The right side 
   Commits in the containers use the name of your GitHub profile when the GitHub CLI is signed in, and else `user.name`.
 - Optional: the GitHub CLI `gh`, to clone projects from GitHub.
 - Optional: the VS Code app, to run a folder without a container.
-- Optional: Tart, to run a project in a macOS VM. Install it with `brew install openai/tools/tart`.
+- Optional: Tart, to run a project in a macOS VM. Install it with `brew install openai/tools/tart`. **Before You Start** checks it, and a VM that cannot start without it shows **Install with Homebrew**.
 
 When the app starts the first time, it checks these items and shows the missing ones in the window **Before You Start**.
 Later starts show the window only when a required item is missing.
@@ -159,10 +159,14 @@ If a start fails, the log stays open. If the container stopped, the log shows it
 ## Ask Claude for help
 
 If something does not work, click **Ask Claude…** on the failed start, or in an error message.
-A terminal starts Claude Code on your Mac with the problem and the path of the log.
+The **Terminal** of the workspace opens with a new tab **Claude · Mac**: Claude Code runs on your Mac with the problem and the path of the log.
 Claude Code asks before it changes something.
 To ask without an error, select **Help > Ask Claude…**.
 Claude Code must be installed on the Mac. The window **Before You Start** can install it.
+
+## The terminal of the workspace
+
+**Terminal** at the bottom of the sidebar, next to **Settings**, opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Ask Claude…** and **Install with Homebrew** for Tart run in new tabs of it.
 
 ## VS Code and the terminal
 
@@ -433,7 +437,7 @@ Open **Code Grail > Settings**.
 - **Firewall**: turn it off only if the container runtime cannot run `iptables`. The editor does not start when the firewall setup fails.
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
 - **More allowed hosts**: for example `registry.npmjs.org`.
-- **Network Access…** in the **Sandbox** card opens the network rules of the containers and VMs of a project. **Limited** allows the hosts of the list, one host per line, in addition to **More allowed hosts**. A host does not include its subdomains. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
+- **Network Access…** in the **Sandbox** card opens the network rules of the containers and VMs of a project. **Limited** allows the hosts of the list, one host per line, in addition to **More allowed hosts**. A host does not include its subdomains. In a VM, `*.example.com` allows all subdomains of `example.com`. The firewall of a container skips these lines, because it allows exact host names only. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
 - **Forwarded ports**: ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
 - **Theme**: the colors of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**.
 - **Open projects in**: VS Code or the terminal.

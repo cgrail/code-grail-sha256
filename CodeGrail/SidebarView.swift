@@ -41,6 +41,25 @@ struct SidebarView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
         }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                Divider()
+                HStack {
+                    Button { model.selectedPath = AppModel.workspaceTerminalSelection } label: {
+                        Label("Terminal", systemImage: "terminal")
+                    }
+                    .foregroundStyle(model.showsWorkspaceTerminal ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .help("Open shells on the Mac in the workspace folder. Ask Claude and installs run here too.")
+                    Spacer()
+                    SettingsLink { Label("Settings", systemImage: "gearshape") }
+                        .foregroundStyle(.secondary)
+                        .help("Open the settings of the app")
+                }
+                .buttonStyle(.borderless)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+            }
+        }
         .confirmationDialog("Remove the worktree \(worktreeToRemove?.name ?? "")?",
                             isPresented: Binding(get: { worktreeToRemove != nil },
                                                  set: { if !$0 { worktreeToRemove = nil } })) {
@@ -185,7 +204,7 @@ struct SidebarView: View {
         switch model.sessions[target.path]?.state {
         case .starting:
             ProgressView().controlSize(.mini).help("Editor is starting")
-        case .failed, .missingContainerTool:
+        case .failed, .missingContainerTool, .missingTart:
             Circle().fill(theme.danger).frame(width: 7, height: 7).help("Editor did not start")
         case .running, .none:
             EmptyView()

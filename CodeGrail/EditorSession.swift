@@ -8,6 +8,8 @@ enum EditorState: Equatable {
     case failed(String)
     /// The `container` tool of Apple is not installed on the Mac.
     case missingContainerTool
+    /// Tart is not installed on the Mac, so a VM cannot start.
+    case missingTart
 }
 
 struct EditorSession: Equatable {

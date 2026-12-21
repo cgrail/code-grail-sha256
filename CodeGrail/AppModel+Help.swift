@@ -3,9 +3,9 @@ import WorkspaceCore
 
 /// Help for the user: the check of the tools on the Mac, and questions to Claude Code.
 extension AppModel {
-    /// Opens a terminal with Claude Code on the Mac that looks at `problem`.
+    /// Opens a tab of the workspace terminal with Claude Code on the Mac that looks at `problem`.
     func askClaude(problem: String?, logPath: String? = nil) {
-        claudeQuestion = ClaudeQuestion(prompt: AskClaude.prompt(problem: problem, logPath: logPath))
+        runInWorkspaceTerminal(AskClaude.command(prompt: AskClaude.prompt(problem: problem, logPath: logPath)), name: "Claude")
     }
 
     /// Checks the tools on the Mac. The first check shows all missing items. Later checks show

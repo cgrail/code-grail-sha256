@@ -6,7 +6,8 @@ struct ContentView: View {
     @Environment(AppModel.self) private var model
 
     private var windowTitle: (title: String, subtitle: String) {
-        model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Code Grail", "")
+        if model.showsWorkspaceTerminal { return ("Terminal", model.workspaceTerminalTarget.path) }
+        return model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Code Grail", "")
     }
 
     var body: some View {
@@ -68,11 +69,6 @@ struct ContentView: View {
         .sheet(isPresented: $model.showsPrerequisites) {
             PrerequisitesSheet()
         }
-        .sheet(item: $model.claudeQuestion) { question in
-            CommandTerminalSheet(title: "Ask Claude",
-                                 message: "Claude Code runs on your Mac and looks at the problem. It asks before it changes something.",
-                                 command: AskClaude.command(prompt: question.prompt)) {}
-        }
         .alert("Open Projects in VS Code or in the Terminal?",
                isPresented: .constant(model.settings.defaultView == nil && model.selectedTarget != nil)) {
             ForEach(WorkView.openable, id: \.self) { view in
@@ -116,9 +112,12 @@ struct EditorArea: View {
                 }
             }
             // Shells on the Mac stay open when the container stops.
-            ForEach(Set(runningEditors.map(\.path)).union(model.terminals.tabs.keys).sorted(), id: \.self) { path in
+            let workspace = model.workspaceTerminalTarget.path
+            let paths = Set(runningEditors.map(\.path)).union(model.terminals.tabs.keys).union(model.showsWorkspaceTerminal ? [workspace] : [])
+            ForEach(paths.sorted(), id: \.self) { path in
                 let shown = model.terminals.shownView(for: path, default: model.settings.defaultView)
-                TerminalLayer(path: path, isShown: path == model.selectedPath && shown == .terminal)
+                TerminalLayer(path: path, isShown: model.showsWorkspaceTerminal ? path == workspace
+                                                                                : path == model.selectedPath && shown == .terminal)
             }
             overlay
         }
@@ -134,7 +133,9 @@ struct EditorArea: View {
 
     @ViewBuilder
     private var overlay: some View {
-        if model.settings.workspaceRootPath == nil {
+        if model.showsWorkspaceTerminal {
+            EmptyView()
+        } else if model.settings.workspaceRootPath == nil {
             ContentUnavailableView {
                 Label("No Workspace", systemImage: "folder")
             } description: {
@@ -183,6 +184,20 @@ struct EditorArea: View {
                 } actions: {
                     Link("Download the Container Tool", destination: ContainerManager.downloadURL)
                     Button("Try Again") { model.restartEditor(for: target) }
+                }
+                .background(.background)
+            case .missingTart:
+                ContentUnavailableView {
+                    Label("Install Tart", systemImage: "macwindow")
+                } description: {
+                    Text("This folder runs in a macOS VM, and the VMs run with Tart. Install Tart with Homebrew, then try again. Or select Container or Mac in the Sandbox card of the Overview.")
+                } actions: {
+                    Button("Install with Homebrew") { model.runInWorkspaceTerminal(TartVM.installCommand, name: "Install Tart") }
+                        .buttonStyle(.borderedProminent)
+                        .help("Run brew install openai/tools/tart in the terminal of the workspace")
+                    Link("Tart Website", destination: TartVM.website)
+                    Button("Try Again") { model.restartEditor(for: target) }
+                    Button("Ask Claude…") { model.askClaude(problem: "Tart is not installed, so a macOS VM cannot start.") }
                 }
                 .background(.background)
             case .running, .none:

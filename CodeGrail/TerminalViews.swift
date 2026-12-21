@@ -9,7 +9,7 @@ struct TerminalLayer: View {
 
     var body: some View {
         let terminals = model.terminals
-        if let target = model.snapshot?.target(withPath: path) {
+        if let target = model.terminalTarget(path: path) {
             if let tabs = terminals.tabs[path] {
                 VStack(spacing: 0) {
                     TerminalTabBar(target: target, tabs: tabs)
@@ -96,12 +96,6 @@ struct WorkViewPicker: View {
         .labelsHidden()
         .help("Show an overview, VS Code, a terminal, the git history or the GitHub page of this worktree.")
     }
-}
-
-/// A question for Claude Code on the Mac, shown in a `CommandTerminalSheet`.
-struct ClaudeQuestion: Identifiable {
-    let id = UUID()
-    let prompt: String
 }
 
 /// Runs one command on the Mac in a terminal, for example an install.

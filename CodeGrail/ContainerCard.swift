@@ -112,6 +112,7 @@ struct ContainerCard: View {
         case .running: ("Running", "play.fill", theme.success)
         case .failed(let message): ("Failed: " + message, "exclamationmark.triangle.fill", theme.danger)
         case .missingContainerTool: ("The container tool is missing", "exclamationmark.triangle.fill", theme.danger)
+        case .missingTart: ("Tart is missing", "exclamationmark.triangle.fill", theme.danger)
         case nil: ("Stopped", "stop.fill", .secondary)
         }
         return Label { Text(text).lineLimit(1).help(text) } icon: { Image(systemName: icon).imageScale(.small) }

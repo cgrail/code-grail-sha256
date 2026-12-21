@@ -75,7 +75,7 @@ extension AppModel {
 
     func isFailed(_ state: EditorState) -> Bool {
         switch state {
-        case .failed, .missingContainerTool: return true
+        case .failed, .missingContainerTool, .missingTart: return true
         case .starting, .running: return false
         }
     }

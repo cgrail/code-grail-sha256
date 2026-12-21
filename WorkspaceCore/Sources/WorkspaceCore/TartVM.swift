@@ -16,6 +16,9 @@ public struct TartVM: Sendable {
     public static let image = "ghcr.io/cirruslabs/macos-tahoe-xcode:latest"
     public static let user = "admin"
     public static let namePrefix = "cg-"
+    /// Installs Tart with Homebrew, in a terminal on the Mac.
+    public static let installCommand = TerminalCommand.onMac("brew install openai/tools/tart")
+    public static let website = URL(string: "https://tart.run")!
     public static let editorPort = 8000
     /// The folder on the Mac with the editor token, which each VM reads. It holds nothing else.
     public static var tokenFolder: URL { AppFolders.applicationSupport.appendingPathComponent("vm-token") }

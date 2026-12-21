@@ -7,6 +7,8 @@ struct TerminalPane: Identifiable {
     let id = UUID().uuidString
     let profile: TerminalProfile
     let view: TerminalSurfaceView
+    /// `true` for a pane that runs one command, like Claude Code. A split next to it opens a shell.
+    var runsCommand = false
 }
 
 /// The terminals of the projects and worktrees, and which view each one shows.
@@ -58,12 +60,18 @@ final class TerminalStore {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target))
     }
 
+    /// Opens a new tab that runs `command` on the Mac in the folder of `target`, and shows it. `profile` names the tab.
+    func run(_ command: String, as profile: TerminalProfile, for target: EditorTarget) {
+        tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target, command: command))
+    }
+
     /// Opens a shell in the selected tab next to the shell with the keyboard: to the right, or with `down` below it.
     /// Without `profile`, a shell of the same kind as the shell with the keyboard, else of `defaultProfile`.
     func split(_ profile: TerminalProfile? = nil, down: Bool, for target: EditorTarget, default defaultProfile: TerminalProfile) {
         let isFocused: (TerminalPane) -> Bool = { $0.view.window?.firstResponder === $0.view }
         let selected = tabs[target.path]?.selectedTab
-        let kind = profile ?? (selected?.panes.first(where: isFocused) ?? selected?.panes.last)?.profile ?? defaultProfile
+        let next = (selected?.panes.first(where: isFocused) ?? selected?.panes.last).flatMap { $0.runsCommand ? nil : $0.profile }
+        let kind = profile ?? next ?? defaultProfile
         tabs[target.path, default: TerminalTabs()].split(adding: pane(kind, for: target), down: down, nextTo: isFocused)
     }
 
@@ -91,11 +99,12 @@ final class TerminalStore {
         if tabs[path]?.tabs.isEmpty == true { tabs[path] = nil }
     }
 
-    private func pane(_ profile: TerminalProfile, for target: EditorTarget) -> TerminalPane {
-        let profile = profile.on(runtime(target), macShells: macShells)
+    private func pane(_ profile: TerminalProfile, for target: EditorTarget, command: String? = nil) -> TerminalPane {
+        let profile = command == nil ? profile.on(runtime(target), macShells: macShells) : profile
         let pane = TerminalPane(profile: profile,
-                                view: TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target),
-                                                          workingDirectory: target.path))
+                                view: TerminalSurfaceView(command: command ?? TerminalCommand.shell(profile, for: target),
+                                                          workingDirectory: target.path),
+                                runsCommand: command != nil)
         pane.view.focusWhenAttached = true
         let id = pane.id
         pane.view.onClose = { [weak self] in

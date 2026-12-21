@@ -2,6 +2,9 @@
 
 ## 0.3.0
 
+- **Terminal** at the bottom of the sidebar opens shells on the Mac in the workspace folder. **Ask Claude…** runs Claude Code in a new tab of it, not in a window.
+- When Tart is missing, a VM shows **Install Tart** with **Install with Homebrew**, the Tart website and **Try Again**. **Before You Start** checks Tart as an optional item.
+- In **Network Access…**, `*.example.com` allows all subdomains for the VMs. The containers skip these lines.
 - **Network Access…** in the **Sandbox** card opens a dialog with the network rules of the project: **Limited** with one allowed host per line and **Allow package managers**, or **Full**. It replaces **Environments** in the settings and the **Environment** menu of the **Container** card.
 - The **Sandbox** card is short: each option shows how secure it is and its system in 2 lines. **Show More** below the options shows its disk, memory, overhead and start time, and what it protects.
 - The **Sandbox** card on the page of a project selects where its folders run: in a **Container**, in a **macOS VM**, or on the **Mac**. Each option shows how secure it is and what it protects: a container keeps tools like Python packages, Node runtimes and Java compilers off your Mac, and the **Mac** shows as not secure. A VM is macOS with Xcode in Tart, for example for Xcode builds. VS Code and the terminal then run in the VM. The card replaces the switch **Use Containers**.
