@@ -1,62 +1,5 @@
 import Foundation
 
-/// What the app shows for a project or worktree: an overview, the editor, a terminal or the git history. The editor and the terminal run in its container.
-public enum WorkView: String, Codable, CaseIterable, Sendable {
-    case overview
-    case editor
-    case terminal
-    case network
-    case history
-    case github
-    /// The screen of a macOS VM.
-    case vm
-
-    /// The views that a project can open in. The others are for a look at the container.
-    public static let openable: [WorkView] = [.editor, .terminal]
-
-    /// The views at the top of the window, in order. A project page has only **Overview** and **Git**, of its main checkout.
-    /// A folder in a VM also has **VM** after **VS Code**.
-    public static func tabs(isProject: Bool, vm: Bool = false) -> [WorkView] {
-        isProject ? [.overview, .history] : [.overview, .editor] + (vm ? [.vm] : []) + [.terminal, .history, .github]
-    }
-
-    /// The number of the shortcut ⌘1 to ⌘6 that shows the view: its place in the tabs of the page. **Network** has none.
-    public func shortcutNumber(isProject: Bool, vm: Bool = false) -> Int? {
-        Self.tabs(isProject: isProject, vm: vm).firstIndex(of: self).map { $0 + 1 }
-    }
-
-    /// The title at the top of the window, with its shortcut, like "VS Code ⌘2".
-    public func tabTitle(changedFiles: Int, isProject: Bool, vm: Bool = false) -> String {
-        let title = title(changedFiles: changedFiles)
-        guard let number = shortcutNumber(isProject: isProject, vm: vm) else { return title }
-        return "\(title) ⌘\(number)"
-    }
-
-    public var title: String {
-        switch self {
-        case .overview: return "Overview"
-        case .editor: return "VS Code"
-        case .terminal: return "Terminal"
-        case .network: return "Network"
-        case .history: return "Git"
-        case .github: return "GitHub"
-        case .vm: return "VM"
-        }
-    }
-
-    /// The title at the top of the window. **Git** shows the number of changed files that are not committed, like "Git (3)".
-    public func title(changedFiles: Int) -> String {
-        guard self == .history, let badge = WorkingChanges.badge(count: changedFiles) else { return title }
-        return "\(title) (\(badge))"
-    }
-
-    /// The view of a selection. A project page has only **Overview** and **Git**, of its main checkout.
-    /// A target shows the view that the user picked, else the default view, else VS Code.
-    public static func shown(picked: WorkView?, default defaultView: WorkView?, isProject: Bool) -> WorkView {
-        isProject ? (picked == .history ? .history : .overview) : picked ?? defaultView ?? .editor
-    }
-}
-
 /// The AI assistant in VS Code.
 public enum EditorAssistant: String, Codable, CaseIterable, Sendable {
     /// Turns off the chat and the AI features that VS Code has built in. The Claude Code extension stays.
@@ -125,6 +68,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var environments: [ContainerEnvironment] = []
     /// The `ContainerEnvironment.id` of each project, by project path. A project without one uses **Default**.
     public var environmentIDs: [String: UUID] = [:]
+    /// The views that the user turned off in the settings, like **GitHub**. See `WorkView.hideable`.
+    public var hiddenViews: [WorkView] = []
     /// The paths of the last used targets, the newest first.
     public private(set) var recentTargetPaths: [String] = []
 
@@ -212,6 +157,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case pathsInContainer
         case environments
         case environmentIDs
+        case hiddenViews
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -249,6 +195,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         pathsInContainer = try container.decodeIfPresent([String].self, forKey: .pathsInContainer) ?? []
         environments = try container.decodeIfPresent([ContainerEnvironment].self, forKey: .environments) ?? []
         environmentIDs = try container.decodeIfPresent([String: UUID].self, forKey: .environmentIDs) ?? [:]
+        // An unknown view from a newer version shows all views again.
+        hiddenViews = (try? container.decodeIfPresent([WorkView].self, forKey: .hiddenViews)) ?? []
     }
 }
 

@@ -20,10 +20,14 @@ extension AppModel {
         selectedTarget.map { settings.runtime($0) == .vm } ?? false
     }
 
+    /// The views at the top of the window for the selection, without the views that the settings hide.
+    var tabs: [WorkView] {
+        WorkView.tabs(isProject: selectedTarget == nil, vm: selectedIsVM, hidden: settings.hiddenViews)
+    }
+
     /// `true` when the selection has `view` at the top of the window.
     func canShow(_ view: WorkView) -> Bool {
-        if selectedTarget != nil { return WorkView.tabs(isProject: false, vm: selectedIsVM).contains(view) }
-        return selectedProject != nil && WorkView.tabs(isProject: true).contains(view)
+        (selectedTarget != nil || selectedProject != nil) && tabs.contains(view)
     }
 
     /// Shows `view` of the selected worktree or project, like a click at the top of the window.

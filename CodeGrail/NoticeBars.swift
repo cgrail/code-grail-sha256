@@ -19,7 +19,8 @@ struct NoticeBars: View {
                         .accessibilityLabel("Close")
                 }
             }
-            if model.settings.defaultView == nil && model.selectedTarget != nil {
+            // With VS Code hidden, the terminal is the only choice.
+            if model.settings.defaultView == nil && model.selectedTarget != nil && !model.settings.hiddenViews.contains(.editor) {
                 bar(systemImage: "questionmark.circle.fill", color: theme.accent) {
                     Text("Open projects in VS Code or in the terminal? Both run in the sandbox of the project. You can switch at the top of the window and change the default in the settings.")
                 } actions: {

@@ -93,7 +93,8 @@ final class AppSettingsTests: XCTestCase {
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
-                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "environments", "environmentIDs"])
+                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "environments", "environmentIDs",
+                                   "hiddenViews"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {
@@ -179,18 +180,36 @@ final class AppSettingsTests: XCTestCase {
     func testTabsOfAWorktreeAndOfAProject() {
         XCTAssertEqual(WorkView.tabs(isProject: false), [.overview, .editor, .terminal, .history, .github])
         XCTAssertEqual(WorkView.tabs(isProject: true), [.overview, .history])
-        XCTAssertEqual(WorkView.tabs(isProject: false).map { $0.shortcutNumber(isProject: false) }, [1, 2, 3, 4, 5])
-        XCTAssertEqual(WorkView.editor.tabTitle(changedFiles: 0, isProject: false), "VS Code ⌘2")
-        XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, isProject: false), "Git (4) ⌘4")
-        XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, isProject: true), "Git (4) ⌘2")
-        XCTAssertEqual(WorkView.network.tabTitle(changedFiles: 0, isProject: false), "Network")
+        let tabs = WorkView.tabs(isProject: false)
+        XCTAssertEqual(tabs.map { $0.shortcutNumber(in: tabs) }, [1, 2, 3, 4, 5])
+        XCTAssertEqual(WorkView.editor.tabTitle(changedFiles: 0, in: tabs), "VS Code ⌘2")
+        XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, in: tabs), "Git (4) ⌘4")
+        XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, in: WorkView.tabs(isProject: true)), "Git (4) ⌘2")
+        XCTAssertEqual(WorkView.network.tabTitle(changedFiles: 0, in: tabs), "Network")
     }
 
     func testAFolderInAVMHasTheVMTabAfterVSCode() {
         XCTAssertEqual(WorkView.tabs(isProject: false, vm: true), [.overview, .editor, .vm, .terminal, .history, .github])
-        XCTAssertEqual(WorkView.vm.tabTitle(changedFiles: 0, isProject: false, vm: true), "VM ⌘3")
-        XCTAssertEqual(WorkView.github.shortcutNumber(isProject: false, vm: true), 6)
-        XCTAssertNil(WorkView.vm.shortcutNumber(isProject: false))
+        XCTAssertEqual(WorkView.vm.tabTitle(changedFiles: 0, in: WorkView.tabs(isProject: false, vm: true)), "VM ⌘3")
+        XCTAssertEqual(WorkView.github.shortcutNumber(in: WorkView.tabs(isProject: false, vm: true)), 6)
+        XCTAssertNil(WorkView.vm.shortcutNumber(in: WorkView.tabs(isProject: false)))
+    }
+
+    func testHiddenViewsLoseTheirTabAndShowAnotherView() throws {
+        let hidden: [WorkView] = [.editor, .history]
+        XCTAssertEqual(WorkView.tabs(isProject: false, hidden: hidden), [.overview, .terminal, .github])
+        XCTAssertEqual(WorkView.tabs(isProject: true, hidden: hidden), [.overview])
+        XCTAssertEqual(WorkView.shown(picked: nil, default: nil, isProject: false, hidden: hidden), .terminal)
+        XCTAssertEqual(WorkView.shown(picked: nil, default: .editor, isProject: false, hidden: [.editor, .terminal]), .overview)
+        // A link in a card still opens a hidden view.
+        XCTAssertEqual(WorkView.shown(picked: .history, default: nil, isProject: false, hidden: hidden), .history)
+        XCTAssertEqual(WorkView.shown(picked: .history, default: nil, isProject: true, hidden: hidden), .history)
+
+        var settings = AppSettings.defaults
+        settings.hiddenViews = [.github]
+        let data = try JSONEncoder().encode(settings)
+        XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: data).hiddenViews, [.github])
+        XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: Data(#"{"hiddenViews":["future"]}"#.utf8)).hiddenViews, [])
     }
 
     func testStandardStoreIsInApplicationSupport() {

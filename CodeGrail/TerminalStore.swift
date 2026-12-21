@@ -26,11 +26,13 @@ final class TerminalStore {
     let macShells = MacShells.available(loginShell: loginShell)
     /// Where the target runs. A container shell opens in the VM or on the Mac when the target runs there.
     var runtime: (EditorTarget) -> FolderRuntime = { _ in .container }
+    /// The views that the settings hide.
+    var hiddenViews: () -> [WorkView] = { [] }
     /// A shell of a target reported a command that succeeded: the command and the path of the target.
     var commandRan: (String, String) -> Void = { _, _ in }
 
     func shownView(for path: String, default defaultView: WorkView?) -> WorkView {
-        WorkView.shown(picked: pickedViews[path], default: defaultView, isProject: false)
+        WorkView.shown(picked: pickedViews[path], default: defaultView, isProject: false, hidden: hiddenViews())
     }
 
     /// Consumed once by Git when a row in Overview opens it.

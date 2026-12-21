@@ -78,6 +78,7 @@ final class AppModel {
         containers = ContainerManager(runner: runner)
         terminals.runtime = { [weak self] in self?.runtime($0) ?? .container }
         terminals.commandRan = { [weak self] in self?.recordCommand($0, path: $1) }
+        terminals.hiddenViews = { [weak self] in self?.settings.hiddenViews ?? [] }
         Task {
             await localEditor.stop()
             await refresh()

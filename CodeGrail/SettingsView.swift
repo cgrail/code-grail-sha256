@@ -36,6 +36,24 @@ struct SettingsView: View {
                 Text("Changes apply when an editor starts again. Claude Code and the VS Code server hosts are always allowed. The forwarded ports add to forwardPorts in .devcontainer/devcontainer.json.")
             }
 
+            Section {
+                ForEach(WorkView.hideable, id: \.self) { view in
+                    Toggle(view.title, isOn: Binding(
+                        get: { !model.settings.hiddenViews.contains(view) },
+                        set: { shown in
+                            model.settings.hiddenViews.removeAll { $0 == view }
+                            guard !shown else { return }
+                            model.settings.hiddenViews.append(view)
+                            // The folders that show the view go back to their default view.
+                            model.terminals.pickedViews = model.terminals.pickedViews.filter { $0.value != view }
+                        }))
+                }
+            } header: {
+                Text("Views")
+            } footer: {
+                Text("A view that is off has no place at the top of the window and no shortcut. A link in a card still opens it. Overview and Terminal stay.")
+            }
+
             Section("Appearance") {
                 Picker("Theme", selection: $model.settings.theme) {
                     ForEach(AppTheme.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -47,7 +65,7 @@ struct SettingsView: View {
                 Picker("Open projects in", selection: Binding(
                     get: { model.settings.defaultView ?? .editor },
                     set: { model.settings.defaultView = $0 })) {
-                    ForEach(WorkView.openable, id: \.self) { Text($0.title).tag($0) }
+                    ForEach(WorkView.openable.filter { !model.settings.hiddenViews.contains($0) }, id: \.self) { Text($0.title).tag($0) }
                 }
                 Picker("Terminal", selection: Binding(
                     get: { model.defaultTerminal },

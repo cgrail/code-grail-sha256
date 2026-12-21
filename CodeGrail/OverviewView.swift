@@ -127,7 +127,7 @@ struct OverviewView: View {
     }
 
     private var openButtons: some View {
-        ForEach(WorkView.openable, id: \.self) { view in
+        ForEach(WorkView.openable.filter { !model.settings.hiddenViews.contains($0) }, id: \.self) { view in
             Button { model.terminals.pickedViews[target.path] = view } label: {
                 if view == .editor {
                     // The brand rules of VS Code allow its blue icon, unchanged, with the words "Open in VS Code".
