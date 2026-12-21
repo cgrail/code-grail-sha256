@@ -35,9 +35,26 @@ struct DraggableSplit<Content: View>: View {
     }
 
     private func divider(after index: Int, sizes: [Double], usable: CGFloat) -> some View {
+        SplitDivider(axis: axis, moved: { moved in
+            let start = sizesAtDragStart ?? sizes
+            sizesAtDragStart = start
+            saved = (ids, SplitSizes.moving(start, divider: index, by: moved / usable,
+                                            minimum: min(Self.minimumLength / usable, 0.5)))
+        }, ended: { sizesAtDragStart = nil })
+    }
+}
+
+/// The line between two panes, which the user can drag. With the axis `.horizontal`, the panes are side by side.
+/// `moved` gets the distance from the start of the drag.
+struct SplitDivider: View {
+    let axis: Axis
+    let moved: (CGFloat) -> Void
+    var ended: () -> Void = {}
+
+    var body: some View {
         Rectangle()
             .fill(Color(nsColor: .separatorColor))
-            .frame(width: axis == .horizontal ? Self.dividerWidth : nil, height: axis == .vertical ? Self.dividerWidth : nil)
+            .frame(width: axis == .horizontal ? 1 : nil, height: axis == .vertical ? 1 : nil)
             // A wider area to grab than the line.
             .overlay {
                 Color.clear
@@ -51,14 +68,8 @@ struct DraggableSplit<Content: View>: View {
                         }
                     }
                     .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                        .onChanged { value in
-                            let start = sizesAtDragStart ?? sizes
-                            sizesAtDragStart = start
-                            let moved = axis == .horizontal ? value.translation.width : value.translation.height
-                            saved = (ids, SplitSizes.moving(start, divider: index, by: moved / usable,
-                                                            minimum: min(Self.minimumLength / usable, 0.5)))
-                        }
-                        .onEnded { _ in sizesAtDragStart = nil })
+                        .onChanged { value in moved(axis == .horizontal ? value.translation.width : value.translation.height) }
+                        .onEnded { _ in ended() })
             }
             .zIndex(1)
     }

@@ -19,23 +19,38 @@ struct GitHistoryView: View {
     @AppStorage(DiffView.whitespaceKey) private var showsWhitespace = true
     /// The list that gets the arrow keys and shows its selection in the selection color. The other list shows it in gray.
     @State private var activePane = GitPane.history
+    /// The lengths of the panes that the user dragged. 0 is the standard length for the size of the window.
+    @AppStorage("gitHistoryWidth") private var draggedHistoryWidth = 0.0
+    @AppStorage("gitFilesWidth") private var draggedFilesWidth = 0.0
+    @AppStorage("gitTopHeight") private var draggedTopHeight = 0.0
+    /// The length of the pane when the current drag of a divider started.
+    @State private var lengthAtDragStart: Double?
 
     private var showsChanges: Bool { selectedHash == WorkingChanges.id }
     private var shownFiles: [ChangedFile] { showsChanges ? workingFiles : files }
 
     var body: some View {
         GeometryReader { proxy in
-            let width = proxy.size.width
+            let width = Double(proxy.size.width)
             let wide = width >= 820
-            let historyWidth = wide ? min(425, max(240, width * 0.29)) : min(320, width * 0.43)
-            let filesWidth = min(280, max(180, width * 0.17))
+            // The smallest and the largest length of each pane that the user can drag.
+            let historyRange = (200.0, width - (wide ? 360 : 200))
+            let historyWidth = SplitSizes.length(dragged: draggedHistoryWidth,
+                                                 standard: wide ? min(425, max(240, width * 0.29)) : min(320, width * 0.43),
+                                                 minimum: historyRange.0, maximum: historyRange.1)
+            let filesRange = (140.0, width - historyWidth - 220)
+            let filesWidth = SplitSizes.length(dragged: draggedFilesWidth, standard: min(280, max(180, width * 0.17)),
+                                               minimum: filesRange.0, maximum: filesRange.1)
+            let topRange = (150.0, Double(proxy.size.height) - 120)
+            let topHeight = SplitSizes.length(dragged: draggedTopHeight, standard: min(386, proxy.size.height * 0.5),
+                                              minimum: topRange.0, maximum: topRange.1)
             let diff = DiffView(title: selectedFile ?? "", lines: lines, message: diffMessage,
                                 leave: activePane == .diff ? { activate(.files) } : nil)
             // The timeline keeps its place in both layouts, so a typed message stays when the window changes size.
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     timeline.frame(width: historyWidth)
-                    Divider()
+                    divider(.horizontal, $draggedHistoryWidth, now: historyWidth, range: historyRange)
                     VStack(spacing: 0) {
                         if showsChanges {
                             GitChangesSummary(count: workingFiles.count, lines: workingLines).frame(height: 76)
@@ -49,15 +64,15 @@ struct GitHistoryView: View {
                         HStack(spacing: 0) {
                             changedFiles.frame(width: wide ? filesWidth : nil)
                             if wide {
-                                Divider()
+                                divider(.horizontal, $draggedFilesWidth, now: filesWidth, range: filesRange)
                                 diff
                             }
                         }
                     }
                 }
-                .frame(height: wide ? nil : min(386, proxy.size.height * 0.5))
+                .frame(height: wide ? nil : topHeight)
                 if !wide {
-                    Divider()
+                    divider(.vertical, $draggedTopHeight, now: topHeight, range: topRange)
                     diff
                 }
             }
@@ -130,6 +145,16 @@ struct GitHistoryView: View {
     }
 
     /// The form of the next commit at the top of the timeline, above the commits.
+    /// A divider that sets `length` to the dragged length of the pane before it, kept in `range`.
+    private func divider(_ axis: Axis, _ length: Binding<Double>, now: Double, range: (Double, Double)) -> some View {
+        SplitDivider(axis: axis, moved: { moved in
+            let start = lengthAtDragStart ?? now
+            lengthAtDragStart = start
+            // A drag to 0 or less gives the minimum, not the standard length.
+            length.wrappedValue = SplitSizes.length(dragged: start + moved, standard: range.0, minimum: range.0, maximum: range.1)
+        }, ended: { lengthAtDragStart = nil })
+    }
+
     private var timeline: some View {
         VStack(spacing: 0) {
             CommitForm(path: path, count: workingFiles.count, lines: workingLines, selected: showsChanges,

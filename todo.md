@@ -4,7 +4,7 @@ Todo
 - [x] for tart offer a vm tab view next to vs code
 - [x] download tart image should not say some 50 gb, but the size is known
 - [x] is the tart image shared? 40gb is pretty big. don't want to re-download it every time. should be shared and it should also appear as file size with a clear option.
-- [ ] git view does not offer resize of views
+- [x] git view does not offer resize of views
 - [ ] add home command+g as option which brings you to the home screen and terminal and settings
 - [ ] in the worktree overview i would like to see the most used commands for the project. remember for example if i used `npm install` or `mvn clean install` and offer a button to start those commands directly in the terminal. also offer those favorite buttons in the terminal view. maybe in the bottom? remember the commands per folder
 - [ ] offer a enable features in settings. for example some people don't like vs code or the git view or the github view. threfor they don't need the tabs

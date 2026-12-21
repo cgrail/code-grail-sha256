@@ -6,6 +6,12 @@ public enum SplitSizes {
         Array(repeating: 1 / Double(max(count, 1)), count: count)
     }
 
+    /// The length of a pane that the user can drag: `dragged`, or `standard` when `dragged` is 0 or less.
+    /// The length stays between `minimum` and `maximum`. When the window is too small for both, `minimum` wins.
+    public static func length(dragged: Double, standard: Double, minimum: Double, maximum: Double) -> Double {
+        min(max(dragged > 0 ? dragged : standard, minimum), max(minimum, maximum))
+    }
+
     /// Moves the divider after pane `index` by `delta`, a share of the whole length.
     /// The two panes next to the divider keep at least `minimum` each. The other panes keep their size.
     public static func moving(_ sizes: [Double], divider index: Int, by delta: Double, minimum: Double) -> [Double] {
