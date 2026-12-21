@@ -10,7 +10,7 @@ extension AppModel {
         let saved = old == nil ? FolderGroup(name: name.trimmingCharacters(in: .whitespaces), paths: paths)
                                : group.edited(name: name, paths: paths)
         if let old { settings.groups[old] = saved } else { settings.groups.append(saved) }
-        updateGroups()
+        updateSnapshot()
         let target = saved.target(projects: snapshot?.projects ?? [])
         if old != nil, paths != group.paths, sessions[target.path] != nil { restartEditor(for: target) }
         editedGroup = nil
@@ -26,7 +26,7 @@ extension AppModel {
     func deleteGroup(_ target: EditorTarget) async {
         await stopEditor(for: target)
         settings.groups.removeAll { $0.target(projects: []).path == target.path }
-        updateGroups()
+        updateSnapshot()
         if selectedPath == target.path { selectedPath = Self.homeSelection }
         do {
             try FileManager.default.trashItem(at: URL(fileURLWithPath: target.path), resultingItemURL: nil)

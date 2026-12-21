@@ -77,6 +77,7 @@ The app gets the pull requests and the GitHub projects with the GitHub CLI. With
 ## Projects and worktrees
 
 Each project in the sidebar has its own row, above its main checkout and its worktrees.
+Drag the row of a project up or down to change the order of the projects. The app keeps the order. A new project comes last.
 A number on the right of a folder shows its changed files that are not committed. A small wheel shows that its editor starts, and a red dot that it did not start.
 Type in **Filter** at the top of the sidebar to show only the projects, folders and branches whose name has the text. Press Escape to show all again. Press ⌘F to move the keyboard focus to **Filter**.
 Select the project row to see its page: the worktrees and the last 5 commits of the main checkout.

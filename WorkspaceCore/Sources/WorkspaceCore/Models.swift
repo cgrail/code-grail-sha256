@@ -69,7 +69,8 @@ public struct Project: Hashable, Identifiable, Sendable {
 /// The result of one scan of the workspace root.
 public struct WorkspaceSnapshot: Equatable, Sendable {
     public let rootPath: String
-    public let projects: [Project]
+    /// Sorted by name after a scan. The app puts them in the order of `AppSettings.ordered(_:)`.
+    public var projects: [Project]
     /// The groups of the settings, from `FolderGroup.target`.
     public var groups: [EditorTarget] = []
 

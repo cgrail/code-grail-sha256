@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- Drag the row of a project in the sidebar to change the order of the projects. **Home** and the lists of projects use the same order. A new project comes last.
 - **Terminal**, **Claude** and **Settings** are on top of each other at the bottom of the sidebar, so their names always fit.
 - **Claude** in **Chat** has tabs, like the terminal. **+** opens a new chat, and each tab keeps its own questions. **Ask Claude…** opens a new tab. A tab gets the first question as its name.
 - ⌥⌘1 to ⌥⌘5 run the command buttons of the selected folder, by their place. Each button shows how often the command ran, like `npm start ×12`. The command that ran most comes first.

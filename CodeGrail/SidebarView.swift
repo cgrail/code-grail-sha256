@@ -17,16 +17,22 @@ struct SidebarView: View {
         List(selection: $model.selectedPath) {
             // One flat ForEach, no Section per project and no row outside it: the list selects by the tag
             // ForEach gives each of its views, so a Section per project made every row of it select the same value.
-            ForEach(rows(of: model.snapshot), id: \.selection) { item in
+            let items = rows(of: model.snapshot)
+            ForEach(items, id: \.selection) { item in
                 switch item {
-                case .home: Label("Home", systemImage: "house")
+                case .home: Label("Home", systemImage: "house").moveDisabled(true)
                 case .project(let project): projectRow(project)
                 case .groups:
                     Label("Groups", systemImage: "square.stack.3d.up").font(.headline).foregroundStyle(.primary)
                         .padding(.top, 8)
                         .selectionDisabled()
-                case .target(let target): row(target)
+                        .moveDisabled(true)
+                case .target(let target): row(target).moveDisabled(true)
                 }
+            }
+            .onMove { source, destination in
+                guard let source = source.first else { return }
+                model.moveProject(rows: items.map(\.projectPath), from: source, to: destination)
             }
         }
         .listStyle(.sidebar)
@@ -146,6 +152,11 @@ struct SidebarView: View {
             case .groups: "groups"
             case .target(let target): target.path
             }
+        }
+
+        /// The path of a project row, `nil` for the other rows.
+        var projectPath: String? {
+            if case .project(let project) = self { project.path } else { nil }
         }
     }
 

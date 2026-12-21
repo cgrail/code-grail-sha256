@@ -49,6 +49,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var autoUpdateBranches = false
     /// `true` pushes the branch after each commit in **Git**.
     public var pushesAfterCommit = false
+    /// The paths of the projects in the order of the sidebar. A project that is not in it comes last. See `ordered(_:)`.
+    public var projectOrder: [String] = []
     /// The groups of folders from different projects, in the order of the sidebar.
     public var groups: [FolderGroup] = []
     /// What the main button does when the branch has own commits: rebase or merge.
@@ -195,6 +197,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case portMappings
         case pushesAfterCommit
         case groups
+        case projectOrder
         case claudeMode
     }
 
@@ -245,6 +248,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         portMappings = try container.decodeIfPresent([String: [PortMapping]].self, forKey: .portMappings) ?? [:]
         pushesAfterCommit = try container.decodeIfPresent(Bool.self, forKey: .pushesAfterCommit) ?? false
         groups = try container.decodeIfPresent([FolderGroup].self, forKey: .groups) ?? []
+        projectOrder = try container.decodeIfPresent([String].self, forKey: .projectOrder) ?? []
         claudeMode = (try? container.decodeIfPresent(ClaudeMode.self, forKey: .claudeMode)) ?? .chat
     }
 }

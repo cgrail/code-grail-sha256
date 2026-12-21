@@ -152,7 +152,7 @@ final class AppModel {
         do {
             let scanned = try await WorkspaceScanner(runner: runner).scan(rootPath: root)
             snapshot = scanned
-            updateGroups()
+            updateSnapshot()
             // The scanner uses the parent folder when the user selected a project folder.
             if scanned.rootPath != root { settings.workspaceRootPath = scanned.rootPath }
             Task { await fetchAll() }
@@ -161,10 +161,11 @@ final class AppModel {
         }
     }
 
-    /// Reads the groups of the settings again, with the folders of the last scan.
-    func updateGroups() {
+    /// Reads the project order and the groups of the settings again, with the folders of the last scan.
+    func updateSnapshot() {
         // Read the projects first: the closure must not read `snapshot` while the assignment changes it.
-        let projects = snapshot?.projects ?? []
+        let projects = settings.ordered(snapshot?.projects ?? [])
+        snapshot?.projects = projects
         snapshot?.groups = settings.groups.map { $0.target(projects: projects) }
     }
 

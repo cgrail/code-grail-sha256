@@ -44,6 +44,12 @@ extension AppModel {
         terminals.pickedViews[selectedPath] = view
     }
 
+    /// Moves a project in the sidebar. See `AppSettings.moveProject`.
+    func moveProject(rows: [String?], from source: Int, to destination: Int) {
+        settings.moveProject(rows: rows, from: source, to: destination, projects: snapshot?.projects ?? [])
+        updateSnapshot()
+    }
+
     func createWorktree(project: Project, branch: String, createBranch: Bool, baseRef: String?) async throws {
         guard let snapshot else { return }
         let plan = try WorktreePlanner.plan(project: project, rootPath: snapshot.rootPath, branch: branch,
