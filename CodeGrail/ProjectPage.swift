@@ -39,8 +39,6 @@ struct ProjectPage: View {
             }
             .padding(.horizontal, 4)
             .padding(.bottom, 8)
-            SandboxCard(projectPath: project.path, intro: "Where VS Code, the terminal and the agents of all folders run, also of new worktrees.",
-                        selected: model.settings.runtime(projectPath: project.path)) { model.setRuntime($0, for: project) }
             worktreesCard
             BranchesCard(project: project)
             if !pullRequests.isEmpty {
@@ -52,6 +50,8 @@ struct ProjectPage: View {
             }, showAll: {
                 model.terminals.showProjectGit(path: project.path, commit: nil)
             })
+            SandboxCard(projectPath: project.path, intro: "Where VS Code, the terminal and the agents of all folders run, also of new worktrees.",
+                        selected: model.settings.runtime(projectPath: project.path)) { model.setRuntime($0, for: project) }
             DiskSpaceCard(projects: [project])
         }
         .readsHistory(of: project.path, runner: model.runner, into: $commits, message: $historyMessage)
