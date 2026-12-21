@@ -50,7 +50,8 @@ extension AppModel {
         updateSnapshot()
     }
 
-    func createWorktree(project: Project, branch: String, createBranch: Bool, baseRef: String?) async throws {
+    /// `runtime` is where the new worktree runs. `nil` uses the runtime of the project.
+    func createWorktree(project: Project, branch: String, createBranch: Bool, baseRef: String?, runtime: FolderRuntime? = nil) async throws {
         guard let snapshot else { return }
         let plan = try WorktreePlanner.plan(project: project, rootPath: snapshot.rootPath, branch: branch,
                                             createBranch: createBranch, baseRef: baseRef,
@@ -58,14 +59,18 @@ extension AppModel {
         try FileManager.default.createDirectory(atPath: snapshot.worktreesPath, withIntermediateDirectories: true)
         try await runner.runChecked("git", plan.gitArguments)
         await refresh()
+        // Before the selection, which starts the editor of the worktree.
+        if let target = self.snapshot?.target(withPath: plan.path) {
+            settings.setRuntime(runtime ?? settings.runtime(projectPath: project.path), for: target)
+        }
         selectedPath = plan.path
     }
 
     /// Fetches pull request `number` into the branch `pr-<number>` and opens it in a new worktree.
-    func createPullRequestWorktree(project: Project, number: Int) async throws {
+    func createPullRequestWorktree(project: Project, number: Int, runtime: FolderRuntime? = nil) async throws {
         try await gitSync.fetchPullRequest(number, projectPath: project.path)
         try await createWorktree(project: project, branch: GitSync.pullRequestBranch(number),
-                                 createBranch: false, baseRef: nil)
+                                 createBranch: false, baseRef: nil, runtime: runtime)
     }
 
     /// The local and remote branches of `project`. Empty when git fails.

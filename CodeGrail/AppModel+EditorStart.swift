@@ -123,26 +123,15 @@ extension AppModel {
         await localEditor.stop()
     }
 
-    /// Runs `target` on the Mac, in a container or in a VM, and starts its editor again the new way.
+    /// Runs `target` on the Mac, in a container or in a VM, and starts its editor again the new way, when it ran or is selected.
     func setRuntime(_ runtime: FolderRuntime, for target: EditorTarget) {
-        changeContainers(of: [target]) { $0.setRuntime(runtime, for: target) }
-    }
-
-    /// Runs all folders of `project` on the Mac, in containers or in VMs.
-    func setRuntime(_ runtime: FolderRuntime, for project: Project) {
-        changeContainers(of: [project.mainCheckout] + project.worktrees) { $0.setRuntime(runtime, projectPath: project.path) }
-    }
-
-    /// Changes the settings, then starts the editors of `targets` again the other way, when they ran or are selected.
-    private func changeContainers(of targets: [EditorTarget], _ change: (inout AppSettings) -> Void) {
-        let before = targets.map(settings.runtime)
-        change(&settings)
-        for (target, used) in zip(targets, before) where settings.runtime(target) != used {
-            let reopens = sessions[target.path] != nil || (selectedPath == target.path && settings.startsAutomatically(target))
-            Task {
-                await stopEditor(for: target)
-                if reopens { openEditor(for: target) }
-            }
+        let used = settings.runtime(target)
+        settings.setRuntime(runtime, for: target)
+        guard runtime != used else { return }
+        let reopens = sessions[target.path] != nil || (selectedPath == target.path && settings.startsAutomatically(target))
+        Task {
+            await stopEditor(for: target)
+            if reopens { openEditor(for: target) }
         }
     }
 }

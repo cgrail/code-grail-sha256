@@ -148,7 +148,7 @@ struct ContainerCard: View {
                 }
             }
         case .starting, .running, .missingContainerTool, .missingTart, .macFirewallBlocks:
-            // For a missing tool, the Sandbox card above shows what to do, like on the page of the project.
+            // For a missing tool, the Sandbox card above shows what to do.
             EmptyView()
         }
     }

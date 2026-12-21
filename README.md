@@ -29,10 +29,10 @@ The sidebar on the left shows your projects and their worktrees. The right side 
 - A Mac with Apple silicon and macOS 26 or later.
 - Git, with `user.name` and `user.email` set in the global git config.
   Commits in the containers use the name of your GitHub profile when the GitHub CLI is signed in, and else `user.name`.
-- Optional: Apple's `container` tool, to run a project in a Linux container. Install it from <https://github.com/apple/container/releases>. The app works without it, for example with projects on the Mac or in a VM. When **Container** is selected and the tool is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show **Download the Container Tool**, **Check Again** and **Ask Claude…**. **Check Again** starts the containers that waited for the tool.
+- Optional: Apple's `container` tool, to run a project in a Linux container. Install it from <https://github.com/apple/container/releases>. The app works without it, for example with projects on the Mac or in a VM. When **Container** is selected and the tool is missing, the **Sandbox** card in the **Overview** of each folder, and the page in place of VS Code, show **Download the Container Tool**, **Check Again** and **Ask Claude…**. **Check Again** starts the containers that waited for the tool.
 - Optional: the GitHub CLI `gh`, to clone projects from GitHub.
 - Optional: the VS Code app, to run a folder without a container.
-- Optional: Tart, to run a project in a macOS VM. Install it with `brew trust openai/tools; brew install openai/tools/tart`. **Before You Start** checks it. When **macOS VM** is selected and Tart is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show the same help: **Install with Homebrew**, **Tart Website**, **Check Again** and **Ask Claude…**. **Check Again** starts the VMs that waited for Tart.
+- Optional: Tart, to run a project in a macOS VM. Install it with `brew trust openai/tools; brew install openai/tools/tart`. **Before You Start** checks it. When **macOS VM** is selected and Tart is missing, the **Sandbox** card in the **Overview** of each folder, and the page in place of VS Code, show the same help: **Install with Homebrew**, **Tart Website**, **Check Again** and **Ask Claude…**. **Check Again** starts the VMs that waited for Tart.
 
 When the app starts the first time, it checks these items and shows the missing ones on the page **Before You Start**.
 Later starts show the page only when a required item is missing. **Install** runs the install in a terminal on the page. **Back** (⌘[) or **Continue** closes the page.
@@ -104,6 +104,8 @@ Click the `…` button in the row of a project, or right-click the row. **New Wo
 
 The same buttons are on the page of the project.
 
+**Sandbox** in **New Worktree** selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The tag **Project** marks the place of the project, which is selected first. Change it later in the **Sandbox** card in the **Overview** of the worktree. **Check Out** on the page of the project and **New Worktree** of a branch use the place of the project.
+
 To remove a worktree, right-click it and select **Remove Worktree…**. Git removes the folder and the branch stays. Delete the branch in **Branches** on the page of the project. If the worktree has changed files, the dialog shows their number, and **Remove Worktree and Changes** deletes them too.
 
 ## Clone projects from GitHub
@@ -115,12 +117,12 @@ The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the s
 3. Click **Add** at the top of the sidebar, then **Clone from GitHub…**.
 4. Select the owner and the repository. The list does not show the repositories that are already projects in the workspace folder.
 5. Set the options of the project, then click **Clone**:
-   - **Sandbox**: **Container**, **macOS VM** or **Mac**, like the **Sandbox** card of the project.
+   - **Sandbox**: **Container**, **macOS VM** or **Mac**, for all folders of the project.
    - **Start the container when you select a folder**, on by default. For a VM it is off by default.
    - **Memory** of each container or VM of the project. The default is **Memory** of **Settings**.
    - **Update Automatically**: after each fetch, the main checkout moves forward to its upstream branch when no file is changed. It is on by default.
 
-   The app sets the options before it opens the project. Change them later in the **Sandbox** card and in **Overview**.
+   The app sets the options before it opens the project. Change them later in the **Overview** of each folder. A change of **Sandbox** there applies only to that folder.
 
 The app clones the repository to `<workspace>/<repository name>` and selects it.
 **Clone from GitHub** shows in place of the content, with **Back** (⌘[) at the top. While the clone runs, the page shows the progress in percent and the time. Click **Show Log** to see all output of git.
@@ -225,11 +227,10 @@ VS Code and the terminal run in the container of the selected project or worktre
 
 ### Run a folder without a container
 
-The **Sandbox** card on the page of a project selects where VS Code and the terminal of all its folders run, also of the worktrees that you add later: **Container**, **macOS VM** or **Mac**. Each option shows how secure it is and its system. **Show More** below the options shows the disk, memory, overhead and start time of each option, and what it protects. A container is the most secure: it sees only its folder, its firewall limits the hosts, and the tools that a project installs, like Python packages, Node runtimes or Java compilers, stay in it. On the **Mac**, agents can read, change and delete all your files.
+The **Sandbox** card in the **Overview** of a folder selects where VS Code and the terminal of the folder run: **Container**, **macOS VM** or **Mac**. **New Worktree** has the same options for the new worktree. Each option shows how secure it is and its system. **Show More** below the options shows the disk, memory, overhead and start time of each option, and what it protects. A container is the most secure: it sees only its folder, its firewall limits the hosts, and the tools that a project installs, like Python packages, Node runtimes or Java compilers, stay in it. On the **Mac**, agents can read, change and delete all your files.
 **Start the container when you select a folder** in the card sets if the containers of the project start when you select a folder or when the app starts. It is on by default. For a VM, the switch is **Start the VM when you select a folder** and off by default, because a VM needs more memory and time. If it is off, a folder whose container or VM does not run shows **Overview**, which has **Start**. If you select **VS Code** or **Terminal**, they also show **Start**. While the container, the VM or VS Code on the Mac starts, and after a failed start, a folder also shows **Overview**. When VS Code is ready, the folder shows the view of the setting **Open projects in**, if you did not select another view.
 **Memory** in the card sets the memory of each container and VM of the project. A project without its own value gets **Memory** of **Settings**. A container or VM gets the new value when it starts again.
-Select **Mac** to run them on the Mac.
-To run only one folder in another place, select it in the **Sandbox** card of the **Overview** of the folder. The tag **Project** marks the place of the project. Select it again to follow the project. The other folders of the project stay where they are.
+The tag **Project** marks the place of the project, from **Clone from GitHub**. A project that you did not clone with the app runs in containers. Select the place with the tag to follow the project. The other folders of the project stay where they are.
 The **Overview** of a folder on the Mac then shows a warning in place of the graphs, and has no **Network** card.
 An editor that runs or is selected starts again the other way.
 
@@ -242,9 +243,9 @@ An editor that runs or is selected starts again the other way.
 
 > **Warning:** Without a container, VS Code, its extensions, Claude Code and the scripts of the project run as your user on the Mac. They can read and change all your files and reach any host.
 
-### Run a project in a macOS VM
+### Run a folder in a macOS VM
 
-Select **macOS VM** in the **Sandbox** card on the page of a project to run its folders in macOS VMs of [Tart](https://github.com/openai/tart), for example for Xcode builds.
+Select **macOS VM** in the **Sandbox** card in the **Overview** of a folder, or in **New Worktree**, to run the folder in a macOS VM of [Tart](https://github.com/openai/tart), for example for Xcode builds.
 
 - Each folder gets its own VM, with the name `cg-` and the name of the folder. The first start downloads the image of the project, and each new VM is a copy of it.
 - Select the image in **macOS** of the **Sandbox** card: macOS 27 Golden Gate or macOS 26 Tahoe, each with Homebrew (some 34 or 27 GB) or with Xcode (some 70 GB). The default is macOS 27 Golden Gate with Homebrew. Select the edition with Xcode for builds of apps for Apple devices. The images without Homebrew are missing, because they have no guest agent of Tart, and the app needs it.

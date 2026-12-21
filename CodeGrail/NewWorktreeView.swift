@@ -42,7 +42,7 @@ struct NewWorktreeRequest: Identifiable {
     var id: String { projectPath + mode.rawValue }
 }
 
-/// **New Worktree**, a sub view: a new branch, a branch or a pull request of a project in a new worktree.
+/// **New Worktree**, a sub view: a new branch, a branch or a pull request of a project in a new worktree, and its sandbox.
 struct NewWorktreeView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -53,6 +53,8 @@ struct NewWorktreeView: View {
     @State private var baseRef = "main"
     @State private var pullRequest = ""
     @State private var branches: [String] = []
+    /// Where the new worktree runs. `nil` until the user selects it: the runtime of the project.
+    @State private var runtime: FolderRuntime?
     @State private var isWorking = false
     @State private var message: String?
 
@@ -112,6 +114,13 @@ struct NewWorktreeView: View {
                     }
                 } header: {
                     Text("New Worktree").font(.title2.weight(.semibold))
+                }
+                Section {
+                    let projectRuntime = model.settings.runtime(projectPath: projectPath)
+                    SandboxOptions(projectPath: projectPath, selected: runtime ?? projectRuntime, projectRuntime: projectRuntime) { runtime = $0 }
+                } header: {
+                    Text("Sandbox")
+                    Text("Where VS Code, the terminal and the agents of the new worktree run. Change it later in its Overview.")
                 } footer: {
                     HStack {
                         Spacer()
@@ -137,6 +146,7 @@ struct NewWorktreeView: View {
             await loadBranches()
         }
         .onChange(of: mode) { branch = "" }
+        .onChange(of: projectPath) { runtime = nil }
     }
 
     /// Shows the known branches at once, then fetches and shows the new remote branches too.
@@ -155,12 +165,12 @@ struct NewWorktreeView: View {
             do {
                 switch mode {
                 case .newBranch:
-                    try await model.createWorktree(project: project, branch: branch, createBranch: true, baseRef: baseRef)
+                    try await model.createWorktree(project: project, branch: branch, createBranch: true, baseRef: baseRef, runtime: runtime)
                 case .existingBranch:
-                    try await model.createWorktree(project: project, branch: branch, createBranch: false, baseRef: nil)
+                    try await model.createWorktree(project: project, branch: branch, createBranch: false, baseRef: nil, runtime: runtime)
                 case .pullRequest:
                     guard let number = pullRequestNumber else { break }
-                    try await model.createPullRequestWorktree(project: project, number: number)
+                    try await model.createPullRequestWorktree(project: project, number: number, runtime: runtime)
                 }
             } catch {
                 message = error.localizedDescription

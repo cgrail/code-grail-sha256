@@ -28,7 +28,7 @@ struct NetworkAccessRow: View {
 }
 
 /// Which hosts the containers and VMs of a project can reach: **Limited** to a list, or **Full**.
-/// A sub view of the page of the project or of the overview, with **Back** in the toolbar. Each change saves at once.
+/// A sub view of the overview, with **Back** in the toolbar. Each change saves at once.
 struct NetworkAccessView: View {
     @Environment(AppModel.self) private var model
     let projectPath: String
