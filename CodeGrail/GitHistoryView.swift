@@ -160,9 +160,8 @@ struct GitHistoryView: View {
             CommitForm(path: path, files: workingFiles, lines: workingLines, selected: showsChanges,
                        active: activePane == .history, select: { selectedHash = WorkingChanges.id }) { await reload() }
                 .id(path)
-            if let target = model.snapshot?.target(withPath: path), target.branch != nil,
-               BranchSync.pushDetail(model.branchSyncs[path]) != nil {
-                PushButton(target: target)
+            if let target = model.snapshot?.target(withPath: path), target.branch != nil {
+                GitSyncRow(target: target) { await readAll() }
                     .padding(.horizontal, 14)
                     .padding(.bottom, 8)
             }
@@ -244,9 +243,14 @@ struct GitHistoryView: View {
 
     /// Reads the history and the changes again after a commit, and selects the new commit.
     private func reload() async {
+        await readAll()
+        selectedHash = commits.first?.id
+    }
+
+    /// Reads the history and the changes again, for example after a fetch or an update. The selection stays.
+    private func readAll() async {
         commits = (try? await GitHistory(runner: model.runner).commits(in: path)) ?? commits
         await readChanges()
-        selectedHash = commits.first?.id
     }
 
     private func readChanges() async {

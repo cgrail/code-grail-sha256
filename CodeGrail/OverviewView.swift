@@ -15,7 +15,6 @@ struct OverviewView: View {
     @State private var files: [ChangedFile] = []
     @State private var mainStatus: MainStatus?
     @State private var isSyncing = false
-    @State private var isFetching = false
 
     var body: some View {
         CardPage {
@@ -97,12 +96,7 @@ struct OverviewView: View {
             }
             // One row of actions under the name, so the header uses the full width.
             HStack(spacing: 12) {
-                // Counts the time since the last fetch up every second.
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    ActionCardButton(systemImage: "arrow.clockwise", title: isFetching ? "Fetching…" : "Fetch",
-                                     detail: fetchDetail(now: context.date), isBusy: isFetching) { fetch() }
-                }
-                .help("Fetch the project, and count the commits of the branch again")
+                FetchButton(target: target) { await reloadChanges() }
                 if target.branch != nil { PushButton(target: target) }
                 if let mainStatus {
                     MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
@@ -126,26 +120,5 @@ struct OverviewView: View {
         }
         .toggleStyle(.checkbox)
         .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
-    }
-
-    /// For example "Last fetched 3 min. ago". Git writes the time of each fetch, also of a fetch in the terminal.
-    private func fetchDetail(now: Date) -> String {
-        guard let lastFetch = GitSync.lastFetch(projectPath: target.projectPath) else { return "Never fetched" }
-        // A fetch of this second shows "now", not "in 0 sec.".
-        let fetched = min(lastFetch, now)
-        return "Last fetched " + fetched.formatted(.relative(presentation: .named, unitsStyle: .abbreviated))
-    }
-
-    private func fetch() {
-        isFetching = true
-        Task {
-            do {
-                try await model.gitSync.fetch(projectPath: target.projectPath)
-            } catch {
-                model.errorMessage = error.localizedDescription
-            }
-            await reloadChanges()
-            isFetching = false
-        }
     }
 }

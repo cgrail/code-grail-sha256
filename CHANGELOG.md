@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Git** has **Fetch** and the card that updates the branch from the main branch, like **Overview**. They are under **Uncommitted changes**, above the last commit, with **Push**.
 - A folder shows **Overview** while its container, VM or VS Code on the Mac starts, and after a failed start. Before, it showed the page that waits for VS Code. When VS Code is ready, the folder shows the view of the settings.
 - The last row of **Port Forwarding** shows **Port** and **Same** in its empty fields, not an example port like 3000. **Add** is in the column of the trash buttons, and all ports align to the left.
 - A link to a server of the container in VS Code opens with the port on the Mac. When a program in the terminal of VS Code opens `http://localhost:3000` and **Port Forwarding** maps 3000 to 4711, the browser opens `http://localhost:4711`. Before, only links in the terminal of the app and `xdg-open` got the port on the Mac.
