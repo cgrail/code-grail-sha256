@@ -56,12 +56,6 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
         userdata.map { Unmanaged<TerminalSurfaceView>.fromOpaque($0).takeUnretainedValue() }
     }
 
-    /// Types `text` like a paste: the shell gets no Return, so the user can check the text first.
-    func type(_ text: String) {
-        guard let surface else { return }
-        text.withCString { ghostty_surface_text(surface, $0, UInt(text.utf8.count)) }
-    }
-
     /// Ends the command, for example when the container stops.
     func close() {
         onClose = nil

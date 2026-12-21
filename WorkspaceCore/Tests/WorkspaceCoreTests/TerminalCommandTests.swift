@@ -35,6 +35,12 @@ final class TerminalCommandTests: XCTestCase {
         XCTAssertEqual(TerminalCommand.shell(.container, for: target), TerminalCommand.containerShell(for: target))
     }
 
+    func testCommandButtonsRunOnlyInTheContainerAndTheVM() {
+        XCTAssertTrue(TerminalProfile.container.runsCommandButtons)
+        XCTAssertTrue(TerminalProfile.vm.runsCommandButtons)
+        XCTAssertFalse(TerminalProfile.mac(shell: "/bin/zsh").runsCommandButtons, "a program in the container can make up a command")
+    }
+
     func testFishPromptMarksSendOSC133() throws {
         guard let fish = ["/opt/homebrew/bin/fish", "/usr/local/bin/fish"].first(where: FileManager.default.isExecutableFile) else {
             throw XCTSkip("fish is not installed")

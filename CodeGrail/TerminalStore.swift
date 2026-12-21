@@ -83,16 +83,19 @@ final class TerminalStore {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target))
     }
 
-    /// Types `command` without Return into the shell with the keyboard in the selected tab of `target`, or else into a new tab
-    /// of `profile`. A pane that runs one command, like Claude Code, gets no text.
+    /// Types `command` into the shell with the keyboard in the selected tab of `target`, or else into a new tab of `profile`.
+    /// A container or VM shell runs it with Return, a shell on the Mac does not. A pane that runs one command,
+    /// like Claude Code, gets no text.
     func type(_ command: String, for target: EditorTarget, default profile: TerminalProfile) {
         let selected = tabs[target.path]?.selectedTab
         let focused = selected?.panes.first { $0.view.window?.firstResponder === $0.view } ?? selected?.panes.last
         if let focused, !focused.runsCommand {
             focused.view.type(command)
+            if focused.profile.runsCommandButtons { focused.view.pressReturn() }
             DispatchQueue.main.async { focused.view.window?.makeFirstResponder(focused.view) }
         } else {
-            tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target, input: command))
+            let runs = profile.on(runtime(target), macShells: macShells).runsCommandButtons
+            tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target, input: command + (runs ? "\n" : "")))
         }
     }
 
@@ -136,7 +139,7 @@ final class TerminalStore {
         if tabs[path]?.tabs.isEmpty == true { tabs[path] = nil }
     }
 
-    /// `input` is text that the shell gets without Return.
+    /// `input` is text that the shell gets after the start, like typed keys.
     private func pane(_ profile: TerminalProfile, for target: EditorTarget, command: (line: String, shell: String)? = nil,
                       input: String? = nil) -> TerminalPane {
         let profile = command == nil ? profile.on(runtime(target), macShells: macShells) : profile

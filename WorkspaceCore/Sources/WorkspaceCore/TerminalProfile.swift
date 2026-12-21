@@ -33,6 +33,10 @@ public enum TerminalProfile: Hashable, Sendable {
     /// `true` for the container and the VM: the shells that end when the editor of the folder stops.
     public var isSandbox: Bool { self == .container || self == .vm }
 
+    /// `true` when a command button runs its command with Return: in the container and the VM. In a shell on the Mac,
+    /// a button only types it, because each program in a terminal can make up a command (`TerminalCommand.mark`).
+    public var runsCommandButtons: Bool { isSandbox }
+
     /// The sandbox shell of a folder of `runtime`: the container, the VM, or the first shell on the Mac.
     public static func sandbox(_ runtime: FolderRuntime, macShells: [String]) -> TerminalProfile {
         switch runtime {
