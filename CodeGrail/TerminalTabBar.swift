@@ -1,7 +1,8 @@
 import SwiftUI
 import WorkspaceCore
 
-/// The tabs of the terminal view, and buttons for a new shell in the container, a new shell on the Mac and **Split**.
+/// The tabs of the terminal view with a **+** after the last tab, like in a browser,
+/// and buttons for a new shell in the container, a new shell on the Mac and **Split**.
 /// The `…` menu opens other shells and selects the default terminal.
 /// With `vertical`, the tabs are a column for the left side, with the buttons at its bottom.
 struct TerminalTabBar: View {
@@ -18,6 +19,7 @@ struct TerminalTabBar: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 2) {
                             ForEach(tabs.tabs) { tabLabel($0, isSelected: $0.id == tabs.selectedID) }
+                            newTabButton.padding(.horizontal, 6)
                         }
                     }
                     HStack(spacing: 2) { buttons }
@@ -27,6 +29,7 @@ struct TerminalTabBar: View {
             } else {
                 HStack(spacing: 2) {
                     ForEach(tabs.tabs) { tabLabel($0, isSelected: $0.id == tabs.selectedID) }
+                    newTabButton
                     Spacer()
                     buttons
                 }
@@ -35,6 +38,15 @@ struct TerminalTabBar: View {
         }
         .buttonStyle(.borderless)
         .padding(.horizontal, 8)
+    }
+
+    /// Opens a tab with the default terminal. In a VM or on the Mac, a container shell opens there.
+    private var newTabButton: some View {
+        Button { model.terminals.open(model.defaultTerminal, for: target) } label: {
+            Image(systemName: "plus").frame(width: 24, height: 22).contentShape(Rectangle())
+        }
+        .help("Open a new tab with the default terminal")
+        .accessibilityLabel("New Tab")
     }
 
     @ViewBuilder private var buttons: some View {

@@ -5,4 +5,5 @@ Todo
 - if the cli tries to open localhost:3000, but the port mapping is to another port like 4711. rewrite the open localhost:4711
 - do not show port 3000. show container port or somethign like that. or leave the field empty. and fix the layout
 - if ide is not yet started, go to overview. it's a better user experience
-- add fetch and update button to git view too. maybe above the last commit
+- add fetch and update button to git view too. maybe between last commit and uncomiited changes
+- allow executing recently used commands using 

@@ -200,6 +200,7 @@ VS Code and the terminal run in the container of the selected project or worktre
 - The terminal stays open when you switch to VS Code or to another worktree.
 - The terminal has tabs. Two buttons at the top right open a new tab: the box with a plus opens **fish · Container**, the laptop with a plus opens a shell on the Mac.
   The Mac button opens the default terminal if it is on the Mac, else the first shell. If fish is on the Mac, it comes first.
+- **+** after the last tab opens a new tab with the default terminal, like in a browser. In a VM or on the Mac, a container terminal opens there.
 - ⌘T (**File > New Container Terminal**) opens a new tab in the container. ⇧⌘T (**File > New Mac Terminal**) opens a new tab on the Mac, like the laptop button.
 - **Default Terminal** in the `…` menu, or **Terminal** in the settings, selects the shell of the first tab of a worktree. The default is **fish · Container**.
 - The `…` menu also opens the other shells on the Mac, like **zsh · Mac**.

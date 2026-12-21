@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The terminal has **+** after the last tab, like a browser. It opens a new tab with the default terminal.
 - A command button remembers the subfolder where the command ran. `npm start` in `ui` and in `server` gives two buttons, **ui: npm start** and **server: npm start**, and each runs in its subfolder. Commands outside the folder get no button. A shell gets this when it starts again, a VM when it starts again.
 - **Uncommitted changes** in **Git** has a trash button that discards all changes. It asks first. The button at the top of **Changed files** is a trash button too, in place of the arrow.
 - A command that you stop with Ctrl-C, like `npm start` or `npm run dev`, now gets a command button too. Before, only commands that ended without an error counted, and a server ends only with Ctrl-C.
