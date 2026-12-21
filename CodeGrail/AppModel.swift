@@ -61,6 +61,8 @@ final class AppModel {
     private let settingsStore = SettingsStore.standard()
     let containers: ContainerManager
     var vms: TartVM { TartVM(runner: runner) }
+    /// The firewall proxy of each VM with the host-only network, by VM name.
+    @ObservationIgnored var vmProxies: [String: HostFilterProxy] = [:]
     /// The recent stats and the data of the day of each container. `watchUsage` fills it.
     var usage = ContainerUsage.load()
     @ObservationIgnored private var idle = IdleTracker()
@@ -206,6 +208,8 @@ final class AppModel {
         await localEditor.stop()
         await containers.stopAll()
         await vms.stopAll()
+        vmProxies.values.forEach { $0.stop() }
+        vmProxies.removeAll()
     }
 
     /// Reloads the editors that were hidden for 15 minutes, so that they use the newest VS Code server
@@ -234,6 +238,7 @@ final class AppModel {
             await stopLocalEditorIfUnused()
         } else if TartVM.isVM(session.containerName) {
             proxy.setRoute(session.containerName, port: nil)
+            vmProxies.removeValue(forKey: session.containerName)?.stop()
             await vms.stop(name: session.containerName)
         } else {
             proxy.setRoute(session.containerName, port: nil)

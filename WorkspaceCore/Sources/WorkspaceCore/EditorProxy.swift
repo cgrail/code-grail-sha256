@@ -98,7 +98,7 @@ public final class EditorProxy: @unchecked Sendable {
 }
 
 /// Copies the bytes both ways between the browser and an editor, until both sides are done.
-private final class Bridge {
+final class Bridge {
     private let client: NWConnection
     private let backend: NWConnection
     private var openDirections = 2
@@ -117,7 +117,7 @@ private final class Bridge {
             }
         }
         backend.start(queue: queue)
-        backend.send(content: first, completion: .contentProcessed { _ in })
+        if !first.isEmpty { backend.send(content: first, completion: .contentProcessed { _ in }) }
         pipe(from: client, to: backend)
         pipe(from: backend, to: client)
     }

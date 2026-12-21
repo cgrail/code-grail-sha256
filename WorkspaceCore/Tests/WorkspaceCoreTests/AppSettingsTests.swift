@@ -93,7 +93,7 @@ final class AppSettingsTests: XCTestCase {
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
-                                   "projectsInVM", "pathsInVM", "pathsInContainer", "environments", "environmentIDs"])
+                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "environments", "environmentIDs"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {
@@ -143,6 +143,9 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(settings.runtime(project.mainCheckout), .vm)
         XCTAssertEqual(settings.runtime(worktree), .container, "the own selection of a folder stays")
         XCTAssertEqual(FolderRuntime.allCases.map(\.title), ["Mac", "Container", "VM"])
+        XCTAssertTrue(settings.vmFirewall(projectPath: project.path), "on by default")
+        settings.setVMFirewall(false, projectPath: project.path)
+        XCTAssertFalse(settings.vmFirewall(projectPath: project.path))
     }
 
     func testAFolderUpdatesAfterAFetchOnlyWithoutChangedFiles() throws {

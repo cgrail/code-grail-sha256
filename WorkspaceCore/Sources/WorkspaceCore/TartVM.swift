@@ -42,14 +42,52 @@ public struct TartVM: Sendable {
         return paths.enumerated().map { ("folder\($0.offset)", $0.element) }
     }
 
-    static func runArguments(for target: EditorTarget, tokenFolder: String) -> [String] {
+    /// `hostOnly` gives the VM the host-only network: it reaches only the Mac, and the proxy of the app.
+    static func runArguments(for target: EditorTarget, tokenFolder: String, hostOnly: Bool) -> [String] {
         ["run", name(for: target), "--no-graphics", "--dir=\(tokenShare):\(tokenFolder):ro"]
-            + shares(for: target).map { "--dir=\($0.name):\($0.path)" }
+            + shares(for: target).map { "--dir=\($0.name):\($0.path)" } + (hostOnly ? ["--net-host"] : [])
     }
+
+    /// The address of the Mac on the network of the VM: the first address of its subnet.
+    /// shortcut: assumes the /24 network of vmnet, where the Mac has `.1`. Read the route of the VM if this breaks.
+    public static func hostAddress(vmIP: String) -> String? {
+        let parts = vmIP.split(separator: ".")
+        guard parts.count == 4, parts.allSatisfy({ UInt8($0) != nil }) else { return nil }
+        return parts.prefix(3).joined(separator: ".") + ".1"
+    }
+
+    /// The hosts that the proxy allows for a VM of the project, or `nil` for all hosts when the environment
+    /// or the settings turn the firewall off. Like a container, plus the VS Code CLI and the git host.
+    public static func allowedHosts(settings: AppSettings) -> [String]? {
+        guard settings.firewallEnabled else { return nil }
+        let base = ImageFiles.allowedHosts.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && !$0.hasPrefix("#") }
+        return base + ["code.visualstudio.com", settings.gitHost] + settings.extraAllowedHosts
+    }
+
+    /// Sets the proxy for the system and for the shells of the VM, or removes it when `proxy` is `nil`.
+    static func proxyLines(_ proxy: (host: String, port: UInt16)?) -> [String] {
+        let q = TerminalCommand.quoted
+        let services = "networksetup -listallnetworkservices | tail -n +2 | grep -v '^\\*' | while IFS= read -r s; do "
+        guard let proxy else {
+            return ["sudo rm -f \(proxyFile)",
+                    services + #"sudo networksetup -setwebproxystate "$s" off; sudo networksetup -setsecurewebproxystate "$s" off; done"#]
+        }
+        let url = "http://\(proxy.host):\(proxy.port)"
+        let exports = "export http_proxy=\(url) https_proxy=\(url) HTTP_PROXY=\(url) HTTPS_PROXY=\(url) "
+            + "no_proxy=localhost,127.0.0.1 NO_PROXY=localhost,127.0.0.1"
+        let source = "[ -f \(proxyFile) ] && . \(proxyFile)"
+        return ["echo \(q(exports)) | sudo tee \(proxyFile) > /dev/null",
+                // Each zsh reads /etc/zshenv, also the terminal of the app.
+                "grep -q \(proxyFile) /etc/zshenv 2> /dev/null || echo \(q(source)) | sudo tee -a /etc/zshenv > /dev/null",
+                services + #"sudo networksetup -setwebproxy "$s" \#(proxy.host) \#(proxy.port); sudo networksetup -setsecurewebproxy "$s" \#(proxy.host) \#(proxy.port); done"#]
+    }
+
+    static let proxyFile = "/etc/code-grail-proxy.sh"
 
     /// Links each shared folder to its path on the Mac, so that git finds the `.git` folder of a worktree.
     /// Then starts VS Code as `admin`. The first start downloads the VS Code CLI.
-    static func setupScript(for target: EditorTarget) -> String {
+    static func setupScript(for target: EditorTarget, proxy: (host: String, port: UInt16)? = nil) -> String {
         let name = name(for: target)
         let q = TerminalCommand.quoted
         var lines = ["set -e",
@@ -60,8 +98,10 @@ public struct TartVM: Sendable {
             // shortcut: a real folder at this path in the guest stays, so the link does not replace it.
             lines.append("sudo mkdir -p \(q(parent)) && sudo rm -f \(q(share.path)) && sudo ln -s \(q(sharesPath + "/" + share.name)) \(q(share.path))")
         }
+        lines += proxyLines(proxy)
         // No line of the script has the text `.code-grail/`, so that `pkill` does not end the script itself.
         let editor = [
+            "[ -f \(proxyFile) ] && . \(proxyFile)",
             #"C="$HOME/.code-grail"; mkdir -p "$C""#,
             #"[ -x "$C/code" ] || { curl -fsSL 'https://code.visualstudio.com/sha/download?build=stable&os=cli-darwin-arm64' -o /tmp/vscode-cli.zip && ditto -x -k /tmp/vscode-cli.zip "$C"; }"#,
             // A VM that ran before has a server with an old token.
@@ -85,10 +125,10 @@ public struct TartVM: Sendable {
         }
     }
 
-    /// Clones the VM when it is missing, starts it when it does not run, and starts VS Code in it.
+    /// Clones the VM when it is missing and starts it when it does not run. `hostOnly` gives it the host-only network.
     /// The output of the VM goes to `logPath`. Returns the IP address of the VM.
-    public func start(_ target: EditorTarget, cpus: Int, memoryGB: Int, tokenFolder: String = tokenFolder.path,
-                      logPath: String, report: @escaping StartReport = { _ in }) async throws -> String {
+    public func boot(_ target: EditorTarget, cpus: Int, memoryGB: Int, hostOnly: Bool, tokenFolder: String = tokenFolder.path,
+                     logPath: String, report: @escaping StartReport = { _ in }) async throws -> String {
         let name = Self.name(for: target)
         report(.step(.services))
         let vm = try await list().first { $0.name == name }
@@ -100,16 +140,19 @@ public struct TartVM: Sendable {
             report(.step(.container))
             try await runLogged(["set", name, "--cpu", String(cpus), "--memory", String(memoryGB * 1024)], report: report)
             // The VM runs as long as `tart run` runs, also after the shell ends.
-            let run = TerminalCommand.line([Self.tool] + Self.runArguments(for: target, tokenFolder: tokenFolder))
+            let run = TerminalCommand.line([Self.tool] + Self.runArguments(for: target, tokenFolder: tokenFolder, hostOnly: hostOnly))
                 + " >> " + TerminalCommand.quoted(logPath) + " 2>&1 < /dev/null &"
             report(.output("$ " + run + "\n"))
             try await check(runner.run("/bin/sh", ["-c", run]), ["run"])
         }
-        let ip = try await runLogged(["ip", "--wait", "300", name], report: report)
+        return try await runLogged(["ip", "--wait", "300", name], report: report)
             .output.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Links the folders, sets the proxy of the VM or removes it, and starts VS Code in the VM.
+    public func startEditor(_ target: EditorTarget, proxy: (host: String, port: UInt16)?, report: @escaping StartReport = { _ in }) async throws {
         report(.step(.editor))
-        try await runLogged(["exec", name, "/bin/sh", "-c", Self.setupScript(for: target)], report: report)
-        return ip
+        try await runLogged(["exec", Self.name(for: target), "/bin/sh", "-c", Self.setupScript(for: target, proxy: proxy)], report: report)
     }
 
     public func isRunning(_ name: String) async -> Bool {

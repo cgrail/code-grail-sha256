@@ -10,7 +10,9 @@ final class TartVMTests: XCTestCase {
         runner.on(["tart", "ip"], output: "192.168.64.5\n")
         let (report, events) = eventRecorder()
 
-        let ip = try await TartVM(runner: runner).start(target, cpus: 6, memoryGB: 8, tokenFolder: "/tok", logPath: "/log/a", report: report)
+        let vm = TartVM(runner: runner)
+        let ip = try await vm.boot(target, cpus: 6, memoryGB: 8, hostOnly: true, tokenFolder: "/tok", logPath: "/log/a", report: report)
+        try await vm.startEditor(target, proxy: nil, report: report)
 
         let name = TartVM.name(for: target)
         XCTAssertEqual(ip, "192.168.64.5")
@@ -20,7 +22,7 @@ final class TartVMTests: XCTestCase {
         XCTAssertEqual(calls[2], ["tart", "set", name, "--cpu", "6", "--memory", "8192"])
         XCTAssertEqual(Array(calls[3].prefix(2)), ["/bin/sh", "-c"])
         XCTAssertEqual(calls[3][2], "tart run \(name) --no-graphics --dir=grail:/tok:ro --dir=folder0:\(target.path) "
-                       + "--dir=folder1:\(target.gitDirectoryPath) >> /log/a 2>&1 < /dev/null &")
+                       + "--dir=folder1:\(target.gitDirectoryPath) --net-host >> /log/a 2>&1 < /dev/null &")
         XCTAssertEqual(calls[4], ["tart", "ip", "--wait", "300", name])
         XCTAssertEqual(Array(calls[5].prefix(5)), ["tart", "exec", name, "/bin/sh", "-c"])
         XCTAssertEqual(events().filter { if case .step = $0 { true } else { false } },
@@ -30,15 +32,15 @@ final class TartVMTests: XCTestCase {
     func testARunningVMOnlyStartsVSCodeAgain() async throws {
         let runner = FakeRunner()
         runner.on(["tart", "list"], output: #"[{"Name":"\#(TartVM.name(for: target))","Running":true,"Source":"local"}]"#)
-        _ = try await TartVM(runner: runner).start(target, cpus: 1, memoryGB: 1, logPath: "/log")
-        XCTAssertEqual(runner.calls.map { $0[1] }, ["list", "ip", "exec"])
+        _ = try await TartVM(runner: runner).boot(target, cpus: 1, memoryGB: 1, hostOnly: false, logPath: "/log")
+        XCTAssertEqual(runner.calls.map { $0[1] }, ["list", "ip"])
     }
 
     func testAStartWithoutTartSaysHowToInstallIt() async {
         let runner = FakeRunner()
         runner.on(["tart", "list"], status: 127)
         do {
-            _ = try await TartVM(runner: runner).start(target, cpus: 1, memoryGB: 1, logPath: "/log")
+            _ = try await TartVM(runner: runner).boot(target, cpus: 1, memoryGB: 1, hostOnly: false, logPath: "/log")
             XCTFail("The start must fail.")
         } catch {
             XCTAssertEqual(error as? TartError, .notInstalled)
@@ -48,16 +50,48 @@ final class TartVMTests: XCTestCase {
 
     func testSetupScriptLinksTheFoldersAndCannotEndItself() throws {
         let script = TartVM.setupScript(for: target)
+        try assertShellSyntax(script)
+        XCTAssertTrue(script.contains("sudo ln -s '/Volumes/My Shared Files/folder0' \(target.path)"))
+        XCTAssertTrue(script.contains("sudo ln -s '/Volumes/My Shared Files/folder1' \(target.gitDirectoryPath)"))
+        XCTAssertTrue(script.contains("--server-base-path /\(TartVM.name(for: target))"))
+        XCTAssertFalse(script.contains(".code-grail/"), "pkill -f would match the script")
+    }
+
+    func testSetupScriptSetsTheProxyOrRemovesIt() throws {
+        let with = TartVM.setupScript(for: target, proxy: ("192.168.65.1", 4100))
+        try assertShellSyntax(with)
+        XCTAssertTrue(with.contains("https_proxy=http://192.168.65.1:4100"))
+        XCTAssertTrue(with.contains(#"-setsecurewebproxy "$s" 192.168.65.1 4100"#))
+        let without = TartVM.setupScript(for: target)
+        XCTAssertTrue(without.contains("sudo rm -f /etc/code-grail-proxy.sh"))
+        XCTAssertTrue(without.contains("-setsecurewebproxystate"))
+    }
+
+    func testTheMacHasTheFirstAddressOfTheVMNetwork() {
+        XCTAssertEqual(TartVM.hostAddress(vmIP: "192.168.65.7"), "192.168.65.1")
+        XCTAssertNil(TartVM.hostAddress(vmIP: "fe80::1"))
+    }
+
+    func testTheProxyAllowsTheHostsOfTheContainersAndTheEnvironment() {
+        var settings = AppSettings.defaults
+        settings.extraAllowedHosts = ["pypi.org"]
+        let hosts = TartVM.allowedHosts(settings: settings) ?? []
+        XCTAssertTrue(hosts.contains("api.anthropic.com"))
+        XCTAssertTrue(hosts.contains("code.visualstudio.com"))
+        XCTAssertTrue(hosts.contains("github.com"))
+        XCTAssertTrue(hosts.contains("pypi.org"))
+        XCTAssertFalse(hosts.contains { $0.hasPrefix("#") || $0.isEmpty })
+        settings.firewallEnabled = false
+        XCTAssertNil(TartVM.allowedHosts(settings: settings))
+    }
+
+    private func assertShellSyntax(_ script: String) throws {
         let check = Process()
         check.executableURL = URL(fileURLWithPath: "/bin/sh")
         check.arguments = ["-n", "-c", script]
         try check.run()
         check.waitUntilExit()
         XCTAssertEqual(check.terminationStatus, 0, script)
-        XCTAssertTrue(script.contains("sudo ln -s '/Volumes/My Shared Files/folder0' \(target.path)"))
-        XCTAssertTrue(script.contains("sudo ln -s '/Volumes/My Shared Files/folder1' \(target.gitDirectoryPath)"))
-        XCTAssertTrue(script.contains("--server-base-path /\(TartVM.name(for: target))"))
-        XCTAssertFalse(script.contains(".code-grail/"), "pkill -f would match the script")
     }
 
     func testStopAllStopsOnlyTheRunningVMsOfTheApp() async {

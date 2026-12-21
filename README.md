@@ -216,7 +216,9 @@ Select **macOS VM** in the **Sandbox** card on the page of a project to run its 
 - The VM sees the folder at the same path as on the Mac. A worktree also sees the `.git` folder of its project. It sees no other files of the Mac.
 - VS Code runs in the VM with `code serve-web`. The first start downloads the VS Code CLI into the VM.
 - The terminal opens **zsh · VM** as the user `admin` in place of **fish · Container**. ⌘T opens it.
-- The VM has no firewall and no network log: it can reach any host. It has no git token and no Claude Code. Install the tools that you need in the terminal of the VM. They stay in the VM.
+- **Firewall for the VMs of the project** under the options of the **Sandbox** card is on by default. The VM then gets the host-only network of Tart (`--net-host`): it reaches only your Mac. A proxy in the app lets it reach only the hosts of the **Environment** of the project, like a container. The VM uses the proxy for the system and in its shells. The proxy runs on the Mac, so the agent in the VM cannot turn it off, also with sudo. A tool that does not use the proxy cannot reach the internet. The log of the editor shows the hosts that the firewall blocks. Add them to the environment if the project needs them.
+- Turn off the firewall to let the VM reach any host and your local network. A VM that runs starts again, because Tart sets the network at the boot.
+- The VM has no git token and no Claude Code. Install the tools that you need in the terminal of the VM. They stay in the VM.
 - When the editor stops, the app stops the VM. When the app quits, it stops all its VMs.
 - macOS runs at most 2 macOS VMs at the same time.
 - To delete a VM and its data, run `tart delete <name>` in a Mac terminal.

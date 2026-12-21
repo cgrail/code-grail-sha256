@@ -33,7 +33,7 @@ struct OverviewView: View {
                     .frame(width: 400)
                 }
                 GridRow {
-                    SandboxCard(intro: "Select where VS Code, the terminal and the agents of this folder run. The other folders of the project stay where they are. An editor that runs starts again in the new place.",
+                    SandboxCard(projectPath: target.projectPath, intro: "Select where VS Code, the terminal and the agents of this folder run. The other folders of the project stay where they are. An editor that runs starts again in the new place.",
                                 selected: model.settings.runtime(target),
                                 projectRuntime: model.settings.runtime(projectPath: target.projectPath)) { model.setRuntime($0, for: target) }
                         .gridCellColumns(2)
