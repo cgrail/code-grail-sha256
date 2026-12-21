@@ -60,10 +60,10 @@ final class TerminalStore {
         tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target))
     }
 
-    /// Opens a new tab with the login shell on the Mac in the folder of `target`, types `command` into it and shows it.
+    /// Opens a new tab with `shell` on the Mac in the folder of `target`, types `command` into it and shows it.
     /// The shell stays when the command ends, and the command is in its history. `profile` names the tab.
-    func run(_ command: String, as profile: TerminalProfile, for target: EditorTarget) {
-        tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target, command: command))
+    func run(_ command: String, in shell: String, as profile: TerminalProfile, for target: EditorTarget) {
+        tabs[target.path, default: TerminalTabs()].add(pane(profile, for: target, command: (command, shell)))
     }
 
     /// Opens a shell in the selected tab next to the shell with the keyboard: to the right, or with `down` below it.
@@ -100,10 +100,10 @@ final class TerminalStore {
         if tabs[path]?.tabs.isEmpty == true { tabs[path] = nil }
     }
 
-    private func pane(_ profile: TerminalProfile, for target: EditorTarget, command: String? = nil) -> TerminalPane {
+    private func pane(_ profile: TerminalProfile, for target: EditorTarget, command: (line: String, shell: String)? = nil) -> TerminalPane {
         let profile = command == nil ? profile.on(runtime(target), macShells: macShells) : profile
         let pane = TerminalPane(profile: profile,
-                                view: command.map { TerminalSurfaceView(typing: $0, in: target.path) }
+                                view: command.map { TerminalSurfaceView(typing: $0.line, in: $0.shell, folder: target.path) }
                                     ?? TerminalSurfaceView(command: TerminalCommand.shell(profile, for: target), workingDirectory: target.path),
                                 runsCommand: command != nil)
         pane.view.focusWhenAttached = true
@@ -120,9 +120,9 @@ final class TerminalStore {
 private let loginShell = getpwuid(getuid()).flatMap { String(validatingCString: $0.pointee.pw_shell) } ?? "/bin/zsh"
 
 extension TerminalSurfaceView {
-    /// The login shell of the user on the Mac in `folder`, with `command` typed into it. The shell stays when the command ends.
-    convenience init(typing command: String, in folder: String? = nil) {
-        self.init(command: TerminalCommand.macShell(loginShell), workingDirectory: folder, input: command + "\n")
+    /// `shell` on the Mac in `folder`, with `command` typed into it. The shell stays when the command ends.
+    convenience init(typing command: String, in shell: String, folder: String? = nil) {
+        self.init(command: TerminalCommand.macShell(shell), workingDirectory: folder, input: command + "\n")
     }
 }
 
@@ -132,7 +132,7 @@ extension AppModel {
         TerminalProfile.saved(settings.defaultTerminal, macShells: terminals.macShells)
     }
 
-    /// The shell on the Mac for **New Mac Terminal** and the laptop button.
+    /// The shell on the Mac for **New Mac Terminal**, the laptop button and the commands, like installs.
     var macTerminal: TerminalProfile? {
         TerminalProfile.mac(default: settings.defaultTerminal, macShells: terminals.macShells)
     }

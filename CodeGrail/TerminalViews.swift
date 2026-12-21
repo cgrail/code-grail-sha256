@@ -100,6 +100,7 @@ struct WorkViewPicker: View {
 
 /// Runs one command on the Mac in a terminal, for example an install.
 struct CommandTerminalSheet: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let title: String
     let message: String
@@ -127,6 +128,6 @@ struct CommandTerminalSheet: View {
         }
         .padding()
         .frame(width: 720, height: 460)
-        .onAppear { terminal = TerminalSurfaceView(typing: command) }
+        .onAppear { terminal = TerminalSurfaceView(typing: command, in: model.macTerminal?.id ?? "/bin/zsh") }
     }
 }

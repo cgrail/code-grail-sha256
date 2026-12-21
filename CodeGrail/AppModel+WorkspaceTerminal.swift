@@ -27,6 +27,6 @@ extension AppModel {
     /// Shows the workspace terminal and runs `command` in a new tab. The name of the tab is `name · Mac`.
     func runInWorkspaceTerminal(_ command: String, name: String) {
         selectedPath = Self.workspaceTerminalSelection
-        terminals.run(command, as: .mac(shell: name), for: workspaceTerminalTarget)
+        terminals.run(command, in: macTerminal?.id ?? "/bin/zsh", as: .mac(shell: name), for: workspaceTerminalTarget)
     }
 }

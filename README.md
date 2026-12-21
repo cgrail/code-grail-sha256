@@ -166,7 +166,7 @@ Claude Code must be installed on the Mac. The window **Before You Start** can in
 
 ## The terminal of the workspace
 
-**Terminal** at the bottom of the sidebar, next to **Settings** (⌘,), opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Ask Claude…** and **Install with Homebrew** for Tart run in new tabs of it. The tab types the command into your login shell, so the shell stays when the command ends, and ↑ gives the command again.
+**Terminal** at the bottom of the sidebar, next to **Settings** (⌘,), opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Ask Claude…** and **Install with Homebrew** for Tart run in new tabs of it. The tab types the command into the shell on the Mac of the **Terminal** setting, fish if it is installed, so the shell stays when the command ends, and ↑ gives the command again.
 
 ## VS Code and the terminal
 

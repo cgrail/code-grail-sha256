@@ -54,7 +54,7 @@ struct SettingsView: View {
                     set: { model.settings.defaultTerminal = $0.id })) {
                     ForEach(TerminalProfile.all(macShells: model.terminals.macShells), id: \.self) { Text($0.title).tag($0) }
                 }
-                .help("The shell that a new terminal tab runs: fish in the container, or a shell on the Mac.")
+                .help("The shell that a new terminal tab runs: fish in the container, or a shell on the Mac. Installs and Ask Claude run in the shell on the Mac of this setting, else in fish.")
                 Picker("Assistant in VS Code", selection: $model.settings.editorAssistant) {
                     ForEach(EditorAssistant.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
