@@ -72,6 +72,8 @@ final class AppModel {
     let portForwarders = PortForwarders()
     /// The pages that programs in a container asked to open before their server was forwarded, by path, with the tries left.
     @ObservationIgnored var waitingPages: [String: [String: Int]] = [:]
+    /// The link that the user clicked to a port of the container that is not forwarded.
+    var portNotice: PortNotice?
     /// The recent stats and the data of the day of each container. `watchUsage` fills it.
     var usage = ContainerUsage.load()
     /// The folders whose Claude Code in VS Code waits for the user, by path. See `checkEditorAttention`.

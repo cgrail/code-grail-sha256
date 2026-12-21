@@ -264,6 +264,7 @@ A relay in the container finds the servers of the user `dev` each second. VS Cod
 The server can listen only on `localhost`: the relay makes it reachable on the address of the container.
 When the server stops, the app stops the forward and the port on the Mac is free again.
 If another program on the Mac uses the port, the app selects a free port. The **Ports** menu shows it.
+A click on a link to a port that is not forwarded shows a bar with **Forward Port**. It adds the port to **Ports** of this container and opens the link.
 
 **Ports** in the **Network** card sets ports of this container only. Press Return to apply them, without a restart:
 

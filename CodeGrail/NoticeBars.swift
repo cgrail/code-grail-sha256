@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// Bars at the top of the content, in place of alerts: the last error, and the question for the default view.
+/// Bars at the top of the content, in place of alerts: the last error, a link to a port that is not forwarded, and the question for the default view.
 struct NoticeBars: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -14,6 +14,18 @@ struct NoticeBars: View {
                 } actions: {
                     Button("Ask Claude…") { model.askClaude(problem: message) }
                     Button { model.errorMessage = nil } label: { Image(systemName: "xmark") }
+                        .buttonStyle(.borderless)
+                        .help("Close")
+                        .accessibilityLabel("Close")
+                }
+            }
+            if let notice = model.portNotice {
+                bar(systemImage: "powerplug", color: theme.warning) {
+                    Text("No server of the container is forwarded on port \(String(notice.port)). Start the server, or forward the port anyway.")
+                } actions: {
+                    Button("Forward Port \(String(notice.port))") { model.forwardPort(of: notice) }
+                        .help("Forward the port of this container to the Mac, then open \(notice.link)")
+                    Button { model.portNotice = nil } label: { Image(systemName: "xmark") }
                         .buttonStyle(.borderless)
                         .help("Close")
                         .accessibilityLabel("Close")

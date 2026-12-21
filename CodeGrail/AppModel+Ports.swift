@@ -64,8 +64,27 @@ extension AppModel {
     func openTerminalLink(_ link: String, path: String, inContainer: Bool) {
         switch ContainerPortReport.terminalLink(link, forwards: inContainer ? sessions[path]?.ports ?? [] : nil) {
         case .open(let url): NSWorkspace.shared.open(url)
-        case .wait: errorMessage = "No server of the container listens on the port of \(link). Start the server, or add its port in Ports of the Network card."
+        case .wait(let port): portNotice = PortNotice(link: link, path: path, port: port)
         case .ignore: break
         }
     }
+
+    /// **Forward Port** in the bar of a link: forwards the port of the container also without a server that the relay finds,
+    /// then opens the link.
+    func forwardPort(of notice: PortNotice) {
+        var mappings = settings.portMappings[notice.path] ?? []
+        if !mappings.contains(where: { $0.containerPort == notice.port }) {
+            mappings.append(PortMapping(containerPort: notice.port))
+            settings.portMappings[notice.path] = mappings
+        }
+        waitingPages[notice.path, default: [:]][notice.link] = 5
+        portNotice = nil
+    }
+}
+
+/// A link in a container terminal to a port that is not forwarded. A bar offers to forward it.
+struct PortNotice: Equatable {
+    let link: String
+    let path: String
+    let port: Int
 }

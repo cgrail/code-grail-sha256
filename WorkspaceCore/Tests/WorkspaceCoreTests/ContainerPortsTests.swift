@@ -19,7 +19,7 @@ final class ContainerPortsTests: XCTestCase {
         func action(_ request: String) -> ContainerPortReport.OpenAction { ContainerPortReport.action(for: request, forwards: forwards) }
         XCTAssertEqual(action("http://localhost:3000/app?x=1"), .open(URL(string: "http://localhost:4000/app?x=1")!))
         XCTAssertEqual(action("http://127.0.0.1/"), .open(URL(string: "http://localhost:8080/")!))
-        XCTAssertEqual(action("http://[::1]:5173/"), .wait)
+        XCTAssertEqual(action("http://[::1]:5173/"), .wait(port: 5173))
         XCTAssertEqual(action("https://example.com/"), .ignore)
         XCTAssertEqual(action("file:///etc/passwd"), .ignore)
         XCTAssertEqual(action("x-github-client://openRepo/https://github.com/a/b"), .ignore)
@@ -31,7 +31,7 @@ final class ContainerPortsTests: XCTestCase {
             ContainerPortReport.terminalLink(text, forwards: forwards)
         }
         XCTAssertEqual(link("http://localhost:3000/", forwards), .open(URL(string: "http://localhost:4000/")!))
-        XCTAssertEqual(link("http://localhost:5173/", forwards), .wait)
+        XCTAssertEqual(link("http://localhost:5173/", forwards), .wait(port: 5173))
         XCTAssertEqual(link("https://github.com/npm/cli", forwards), .open(URL(string: "https://github.com/npm/cli")!))
         XCTAssertEqual(link("http://localhost:3000/", nil), .open(URL(string: "http://localhost:3000/")!), "a shell on the Mac")
         XCTAssertEqual(link("file:///etc/passwd", nil), .ignore)
@@ -39,7 +39,7 @@ final class ContainerPortsTests: XCTestCase {
 
     func testReadsTheAddressOfTheContainer() async {
         let runner = FakeRunner()
-        runner.on(["container", "inspect", "ww-a"], output: #"[{"networks":[{"ipv4Address":"192.168.64.57/24"}]}]"#)
+        runner.on(["container", "inspect", "ww-a"], output: #"[{"id":"ww-a","configuration":{"networks":[{"network":"default"}]},"status":{"state":"running","networks":[{"ipv4Address":"192.168.64.57/24","ipv4Gateway":"192.168.64.1"}]}}]"#)
         runner.on(["container", "inspect", "ww-b"], output: "[]")
         let manager = ContainerManager(runner: runner)
         let address = await manager.address(name: "ww-a")

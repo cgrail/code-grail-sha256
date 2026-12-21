@@ -29,8 +29,8 @@ public struct ContainerPortReport: Equatable, Sendable {
     public enum OpenAction: Equatable, Sendable {
         /// Opens the address on the Mac: the address of a server in the container, with its port on the Mac.
         case open(URL)
-        /// The server is not forwarded yet. The app tries again with the next report.
-        case wait
+        /// No server of the container is forwarded on this port yet. The app tries again with the next report.
+        case wait(port: Int)
         /// Not the address of a server in the container, for example a page on the internet or a file.
         case ignore
     }
@@ -48,7 +48,7 @@ public struct ContainerPortReport: Equatable, Sendable {
               let host = components.host?.lowercased(), ["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"].contains(host)
         else { return .ignore }
         let port = components.port ?? (components.scheme?.lowercased() == "https" ? 443 : 80)
-        guard let forward = forwards.first(where: { $0.containerPort == port }) else { return .wait }
+        guard let forward = forwards.first(where: { $0.containerPort == port }) else { return .wait(port: port) }
         components.host = "localhost"
         components.port = forward.hostPort
         return components.url.map(OpenAction.open) ?? .ignore
@@ -68,7 +68,8 @@ extension ContainerManager {
         guard let result = try? await runner.run(Self.tool, ["inspect", name]), result.succeeded,
               let data = result.output.data(using: .utf8),
               let items = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]],
-              let networks = items.first?["networks"] as? [[String: Any]],
+              let status = items.first?["status"] as? [String: Any],
+              let networks = status["networks"] as? [[String: Any]],
               let address = networks.first?["ipv4Address"] as? String else { return nil }
         return address.split(separator: "/").first.map(String.init)
     }
