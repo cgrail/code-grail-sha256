@@ -17,16 +17,18 @@ public struct FolderCommands: Codable, Equatable, Sendable {
 
     public init() {}
 
-    /// Counts `command` for the folder in `path`.
-    public mutating func record(_ command: String, path: String) {
-        let command = command.trimmingCharacters(in: .whitespaces)
+    /// Counts `line` for the folder in `path`. A line like `cd ui && npm start` counts as `npm start` in the subfolder `ui`.
+    public mutating func record(_ line: String, path: String) {
+        let parsed = FolderCommand(line: line.trimmingCharacters(in: .whitespaces))
+        let command = parsed.command
         guard let word = command.split(separator: " ").first, !Self.skippedWords.contains(String(word)),
               !Self.skippedCommands.contains(command) else { return }
+        let key = parsed.line
         var folder = counts[path] ?? [:]
-        if folder[command] == nil, folder.count >= Self.keptCount, let least = Self.ranked(folder).last {
+        if folder[key] == nil, folder.count >= Self.keptCount, let least = Self.ranked(folder).last {
             folder[least] = nil
         }
-        folder[command, default: 0] += 1
+        folder[key, default: 0] += 1
         counts[path] = folder
     }
 
@@ -51,5 +53,65 @@ public struct FolderCommands: Codable, Equatable, Sendable {
     public func save(to url: URL = standardURL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(self).write(to: url, options: .atomic)
+    }
+}
+
+/// A command of a folder and the subfolder where it ran, like `npm start` in `ui`. `FolderCommands` saves it as one line,
+/// `cd ui && npm start`, so that the counts of older versions keep their meaning: a command of the root of the folder.
+public struct FolderCommand: Equatable, Sendable {
+    /// The subfolder, relative to the root of the folder, or empty for the root.
+    public let folder: String
+    public let command: String
+
+    public init(folder: String, command: String) {
+        self.folder = folder
+        self.command = command
+    }
+
+    /// Reads a saved line. A line that does not start with `cd <folder> && ` is a command of the root.
+    public init(line: String) {
+        guard line.hasPrefix("cd "), let (folder, rest) = Self.word(in: line.dropFirst(3)), rest.hasPrefix(" && "),
+              !folder.isEmpty, !folder.hasPrefix("/") else {
+            self.init(folder: "", command: line)
+            return
+        }
+        self.init(folder: folder, command: String(rest.dropFirst(4)))
+    }
+
+    /// The line that `FolderCommands` saves.
+    public var line: String { folder.isEmpty ? command : "cd " + TerminalCommand.quoted(folder) + " && " + command }
+
+    /// The title of the button, like `ui: npm start`.
+    public var title: String { folder.isEmpty ? command : folder + ": " + command }
+
+    /// The line that a button types into a shell of the folder in `root`. The shell can be in another subfolder,
+    /// so it goes to the subfolder by its full path. It works in fish, zsh and bash.
+    public func line(root: String) -> String {
+        folder.isEmpty ? command : "cd " + TerminalCommand.quoted(root + "/" + folder) + " && " + command
+    }
+
+    /// The first word of `text` that `TerminalCommand.quoted` wrote, without its quotes, and the text after it.
+    private static func word(in text: Substring) -> (String, Substring)? {
+        var word = ""
+        var index = text.startIndex
+        var quoted = false
+        while index < text.endIndex {
+            let char = text[index]
+            if quoted {
+                if char == "'" { quoted = false } else { word.append(char) }
+            } else if char == "'" {
+                quoted = true
+            } else if char == "\\" {
+                index = text.index(after: index)
+                guard index < text.endIndex else { return nil }
+                word.append(text[index])
+            } else if char == " " {
+                break
+            } else {
+                word.append(char)
+            }
+            index = text.index(after: index)
+        }
+        return quoted ? nil : (word, text[index...])
     }
 }

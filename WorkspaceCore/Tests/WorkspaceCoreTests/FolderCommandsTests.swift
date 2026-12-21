@@ -13,6 +13,23 @@ final class FolderCommandsTests: XCTestCase {
         XCTAssertEqual(commands.top(path: "/none"), [])
     }
 
+    func testACommandInASubfolderGetsItsOwnButton() {
+        let line = try! XCTUnwrap(TerminalCommand.reportedCommand(title: "code-grail-command-in:my ui//npm start"))
+        XCTAssertEqual(line, "cd 'my ui' && npm start")
+        var commands = FolderCommands()
+        commands.record(line, path: "/a")
+        commands.record("npm start", path: "/a")
+        commands.record("cd server && npm start", path: "/a")
+        commands.record("cd server && ls", path: "/a")
+        let shown = commands.top(path: "/a").map { FolderCommand(line: $0) }
+        XCTAssertEqual(shown.map(\.title), ["my ui: npm start", "server: npm start", "npm start"])
+        XCTAssertEqual(shown[0].line(root: "/a"), "cd '/a/my ui' && npm start")
+        XCTAssertEqual(shown[2].line(root: "/a"), "npm start")
+        XCTAssertEqual(FolderCommand(line: "cd /tmp && make").title, "cd /tmp && make", "a full path is no subfolder")
+        XCTAssertEqual(FolderCommand(line: "cd 'it'\\''s' && make").folder, "it's")
+        XCTAssertEqual(FolderCommand(line: "cd 'open && make").folder, "")
+    }
+
     func testAFullFolderDropsTheCommandWithTheLowestCount() {
         var commands = FolderCommands()
         commands.record("keep", path: "/a")
@@ -44,25 +61,32 @@ final class FolderCommandsTests: XCTestCase {
             throw XCTSkip("fish is not installed")
         }
         let events = "true; emit fish_postexec 'npm install'; false; emit fish_postexec 'npm test'; true; emit fish_postexec \\a\\nb; "
-            + "sh -c 'exit 130'; emit fish_postexec 'npm start'"
+            + "sh -c 'exit 130'; emit fish_postexec 'npm start'; "
+            + "set __grail_root /usr; cd /usr/bin; true; emit fish_postexec 'npm start'; cd /tmp; true; emit fish_postexec 'make'"
         XCTAssertEqual(try output(fish, ["--no-config", "--init-command", TerminalCommand.fishCommandReport, "-c", events]),
-                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}")
+                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}"
+                       + "\u{1B}]2;code-grail-command-in:bin//npm start\u{07}", "a subfolder, and nothing outside the folder")
     }
 
     func testZshReportsOnlyTheCommandsThatSucceed() throws {
         let script = TerminalCommand.zshCommandReport + "\n"
             + "__grail_preexec 'npm install'; true; __grail_precmd; __grail_preexec 'npm test'; false; __grail_precmd; __grail_precmd; "
-            + "__grail_preexec 'npm start'; (exit 130); __grail_precmd"
+            + "__grail_preexec 'npm start'; (exit 130); __grail_precmd; "
+            + "__grail_root=/usr; cd /usr/bin; __grail_preexec 'npm start'; true; __grail_precmd; "
+            + "cd /tmp; __grail_preexec make; true; __grail_precmd; __grail_preexec 'npm test'; false; __grail_precmd; echo \" $?\""
         XCTAssertEqual(try output("/bin/zsh", ["-f", "-c", script]),
-                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}", "Ctrl-C ends a server")
+                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}"
+                       + "\u{1B}]2;code-grail-command-in:bin//npm start\u{07} 1\n", "Ctrl-C ends a server, and the status stays")
     }
 
     func testBashReportsOnlyTheCommandsThatSucceed() throws {
         let script = "history -s old; " + TerminalCommand.bashCommandReport + "\n__grail_precmd; history -s 'npm install'; "
             + "true; __grail_precmd; __grail_precmd; history -s 'npm test'; false; __grail_precmd; history -s $'a\\nb'; __grail_precmd; "
-            + "history -s 'npm start'; (exit 130); __grail_precmd"
+            + "history -s 'npm start'; (exit 130); __grail_precmd; "
+            + "__grail_root=/usr; cd /usr/bin; history -s 'npm start'; true; __grail_precmd; cd /tmp; history -s make; true; __grail_precmd"
         XCTAssertEqual(try output("/bin/bash", ["--norc", "--noprofile", "-c", script]),
-                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}")
+                       "\u{1B}]2;code-grail-command:npm install\u{07}\u{1B}]2;code-grail-command:npm start\u{07}"
+                       + "\u{1B}]2;code-grail-command-in:bin//npm start\u{07}")
     }
 
     func testZshAndBashOnTheMacReadTheStartFilesOfTheUserAndReport() throws {
