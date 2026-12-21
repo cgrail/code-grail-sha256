@@ -7,7 +7,7 @@ struct CommitForm: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let path: String
-    let count: Int
+    let files: [ChangedFile]
     let lines: LineCounts?
     let selected: Bool
     /// `false` while **Changed files** has the keyboard focus. Then the selected title is gray, like in a Finder column without it.
@@ -21,6 +21,8 @@ struct CommitForm: View {
     @FocusState private var typing: Bool
     @State private var hovering = false
     @State private var expanded = false
+
+    private var count: Int { files.count }
 
     /// The selection color, or gray while **Changed files** has the keyboard focus.
     private var emphasized: Bool { selected && (active || typing) }
@@ -51,6 +53,10 @@ struct CommitForm: View {
                     if let lines { LineCountsText(counts: lines, onSelection: emphasized) }
                 }
                 Spacer(minLength: 0)
+                if count > 0 {
+                    DiscardAllButton(files: files, path: path) { await onCommit() }
+                        .foregroundStyle(emphasized ? theme.onSelection : theme.danger)
+                }
             }
             .lineLimit(1)
             .padding(10)

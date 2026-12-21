@@ -58,7 +58,8 @@ private struct ChangedFileMenu: ViewModifier {
     }
 }
 
-/// **Discard All Changes…** in the header of **Changed files**: asks first, then puts all files back to the last commit.
+/// **Discard All Changes…**, a trash button in the title of **Uncommitted changes** and of **Changed files** in **Git**: asks first,
+/// then puts all files back to the last commit.
 struct DiscardAllButton: View {
     @Environment(AppModel.self) private var model
     let files: [ChangedFile]
@@ -69,7 +70,7 @@ struct DiscardAllButton: View {
     private var newFiles: Int { files.filter { $0.status == "?" }.count }
 
     var body: some View {
-        Button("Discard All Changes…", systemImage: "arrow.uturn.backward") { confirms = true }
+        Button("Discard All Changes…", systemImage: "trash") { confirms = true }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
             .help("Discard all changes that are not committed")

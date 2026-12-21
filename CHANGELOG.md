@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Uncommitted changes** in **Git** has a trash button that discards all changes. It asks first. The button at the top of **Changed files** is a trash button too, in place of the arrow.
 - A command that you stop with Ctrl-C, like `npm start` or `npm run dev`, now gets a command button too. Before, only commands that ended without an error counted, and a server ends only with Ctrl-C.
 - **Port Forwarding** is a table with the port of the container and the port on the Mac. Add a port in its last row, and remove it with the trash button. Before, it was a text field like `3000, 3000:4000`. When the port on the Mac was busy for some seconds, for example after a restart of the container, the app forwarded to a random port like 51807 and kept it. Now the forward moves back to the same port when it is free.
 - **New Group…** in **Add** opens folders of different projects in one container or VM, one VS Code window and one terminal. The groups show under **Groups** at the end of the sidebar. Select a main checkout or a worktree of each project. A group has its own **Overview** with its folders, its own **Sandbox** and its own **Network Access**, and no **Git**. Commits stay in the folder of each project.

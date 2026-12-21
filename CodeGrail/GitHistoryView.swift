@@ -157,7 +157,7 @@ struct GitHistoryView: View {
 
     private var timeline: some View {
         VStack(spacing: 0) {
-            CommitForm(path: path, count: workingFiles.count, lines: workingLines, selected: showsChanges,
+            CommitForm(path: path, files: workingFiles, lines: workingLines, selected: showsChanges,
                        active: activePane == .history, select: { selectedHash = WorkingChanges.id }) { await reload() }
                 .id(path)
             if let target = model.snapshot?.target(withPath: path), target.branch != nil,
