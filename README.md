@@ -120,6 +120,13 @@ If a repository uses Git LFS and `git-lfs` is not installed, the clone stops wit
 Click **Install Git LFS**: a terminal runs `brew install git-lfs` and then checks out the files of the clone.
 The owner list shows your GitHub account and its organizations. Your account shows with the name of your profile, for example "Christian Grail (cgrail)".
 
+### Open a repository from github.com
+
+The app opens the links of **Open with GitHub Desktop** on github.com, like `x-github-client://openRepo/https://github.com/owner/name?branch=main`.
+If the workspace folder has a clone of the repository, the app selects the folder on the branch of the link, else the page of the project.
+If it has no clone, a bar at the top asks to clone it. Click **Clone** to clone it to `<workspace>/<repository name>`.
+If GitHub Desktop is installed too, macOS sends the link to one of the two apps.
+
 ## Fetch and update branches
 
 The app fetches each project when it starts, when it becomes active, when you click **Refresh** on **Home** or **Fetch** in **Overview**, and every 5 minutes.

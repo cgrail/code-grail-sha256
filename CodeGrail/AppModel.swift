@@ -41,6 +41,9 @@ final class AppModel {
     private(set) var cloneLog = StartLog()
     private(set) var cloneLogPath: String?
     var hasGitToken = GitTokenStore.load() != nil
+    /// The repository of a link that has no clone yet. A bar asks to clone it.
+    var pendingClone: GitHubRepository?
+    var isCloningPending = false
     /// The result of the last check of the tools on the Mac.
     var prerequisites: [Prerequisite] = []
     /// `true` while **Before You Start** shows as a sub view.

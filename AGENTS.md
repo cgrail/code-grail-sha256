@@ -33,6 +33,7 @@ The developer runs the app and judges how it looks and feels. End each change wi
 - **Folders without a container:** `LocalEditor` runs one `code serve-web` of the VS Code app on the Mac for all of them, behind the proxy at `/local`. Keep the folder trust of VS Code on there, and keep the token in a file with mode 0600, not in the arguments. A SIGINT to the CLI leaves its VS Code server running, so a stop ends all processes with the `local-editor` folder in their command line (`LocalEditor.stopAll`).
 - **Command buttons:** the shells of the app report each command that succeeds as a terminal title with `TerminalCommand.mark` (`fishInit`, `zshCommandReport` in `/etc/zshrc` of a VM, and the start files of `writeShellFiles` for zsh and bash on the Mac). The `.zshenv` of the app gives zsh back the `ZDOTDIR` of the user, so zsh still reads the start files of the user. Each program in the terminal can send such a title, so a button only types the command, without Return.
 - **VS Code settings:** the machine settings of VS Code come from `EditorSettings`, the same for a container, a VM and a folder on the Mac. A value `NSNull` (`null` in `machine-settings.js`) removes a setting that the app set before.
+- **Links from web pages:** each web page can send an `x-github-client` link. `RepositoryLink` accepts only plain names of a github.com repository, and a clone starts only with **Clone** in the bar.
 - **Privacy:** a call to a public service sends only the data it needs, like the address for `rdap.org`.
 
 ## Views

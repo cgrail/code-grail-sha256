@@ -20,6 +20,7 @@ struct CodeGrailApp: App {
                 .theme(model.settings.theme, appearance: model.settings.appearance,
                        terminalMatchesApp: model.settings.terminalMatchesApp)
                 .onAppear { appDelegate.model = model }
+                .onOpenURL { model.open($0) }
         }
         .commands {
             CommandGroup(replacing: .newItem) {
