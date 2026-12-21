@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import WorkspaceCore
 
-/// The state of one worktree at a glance. The header has the branch, and a column with **Fetch**, **Push** and the main branch card.
+/// The state of one worktree at a glance. The header has the branch, and a row with **Fetch**, **Push**, the main branch card and **Update Automatically**.
 /// Below it, cards show the git history and the changed files, and then the container and the network.
 /// A folder without a container has no network card.
 struct OverviewView: View {
@@ -79,20 +79,22 @@ struct OverviewView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
-            PageIcon(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
-                    Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
-                    Label(target.branch ?? "detached", systemImage: "arrow.triangle.branch")
-                        .foregroundStyle(.tint)
-                        .padding(.horizontal, 4)
-                        .chip(theme.accent)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 16) {
+                PageIcon(systemImage: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 12) {
+                        Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
+                        Label(target.branch ?? "detached", systemImage: "arrow.triangle.branch")
+                            .foregroundStyle(.tint)
+                            .padding(.horizontal, 4)
+                            .chip(theme.accent)
+                    }
+                    FolderLine(path: target.path)
                 }
-                FolderLine(path: target.path)
             }
-            Spacer(minLength: 16)
-            VStack(alignment: .leading, spacing: 8) {
+            // One row of actions under the name, so the header uses the full width.
+            HStack(spacing: 12) {
                 Button { fetch() } label: {
                     ActionCardLabel(systemImage: "arrow.clockwise", title: isFetching ? "Fetching…" : "Fetch",
                                     detail: "Get the new commits of the remote", isBusy: isFetching)
@@ -110,18 +112,18 @@ struct OverviewView: View {
                         get: { model.settings.autoUpdatePaths.contains(target.path) },
                         set: { model.settings.setUpdatesAutomatically($0, path: target.path) })) {
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("Update Automatically")
+                            Text("Update Automatically").font(.headline)
                             Text("After each fetch, get the newest commits of the remote when no file is changed")
                                 .font(.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .toggleStyle(.checkbox)
-                    .padding(.leading, 4)
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
                 }
             }
-            .frame(width: 280)
         }
         .padding(.horizontal, 4)
         .padding(.bottom, 8)
