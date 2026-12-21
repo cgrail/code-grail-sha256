@@ -43,17 +43,8 @@ struct ContentView: View {
                 if let path = model.selectedTarget?.path {
                     WorkViewPicker(path: path)
                 } else if let selection = model.selectedPath, let project = model.selectedProject {
-                    Picker("View", selection: Binding(get: { model.shownView ?? .overview },
-                                                      set: { model.terminals.pickedViews[selection] = $0 })) {
-                        ForEach(model.tabs, id: \.self) {
-                            let changed = model.changedFileCounts[project.path] ?? 0, unpushed = model.branchSyncs[project.path]?.ahead ?? 0
-                            Text($0.tabTitle(changedFiles: changed, unpushed: unpushed, in: model.tabs))
-                                .bold($0.isMarked(changedFiles: changed, unpushed: unpushed))
-                                .tag($0)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
+                    WorkViewTabs(selection: Binding(get: { model.shownView ?? .overview },
+                                                    set: { model.terminals.pickedViews[selection] = $0 }), path: project.path)
                     .help("Show the page of the project, or the git history of its main folder.")
                 }
             }

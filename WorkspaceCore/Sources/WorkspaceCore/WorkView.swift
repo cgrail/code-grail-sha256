@@ -30,13 +30,6 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         tabs.firstIndex(of: self).map { $0 + 1 }
     }
 
-    /// The title at the top of the window, with its shortcut, like "VS Code ⌘2".
-    public func tabTitle(changedFiles: Int, unpushed: Int = 0, in tabs: [WorkView]) -> String {
-        let title = title(changedFiles: changedFiles, unpushed: unpushed)
-        guard let number = shortcutNumber(in: tabs) else { return title }
-        return "\(title) ⌘\(number)"
-    }
-
     public var title: String {
         switch self {
         case .overview: return "Overview"
@@ -49,18 +42,12 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// The title at the top of the window. **Git** shows the number of changed files that are not committed,
-    /// and the number of commits that are not pushed, like "Git (3) 1↑".
-    public func title(changedFiles: Int, unpushed: Int = 0) -> String {
-        guard self == .history else { return title }
-        return [title, WorkingChanges.badge(count: changedFiles).map { "(\($0))" }, unpushed > 0 ? "\(unpushed)↑" : nil]
-            .compactMap { $0 }
-            .joined(separator: " ")
-    }
-
-    /// The tab is bold when it has a count, so that the user sees work that is not committed or not pushed.
-    public func isMarked(changedFiles: Int, unpushed: Int) -> Bool {
-        self == .history && (changedFiles > 0 || unpushed > 0)
+    /// The counts of a tab at the top of the window, or `nil`. **Git** shows the number of changed files that are not committed,
+    /// and the number of commits that are not pushed, like "(3) 1↑".
+    public func counts(changedFiles: Int, unpushed: Int) -> String? {
+        guard self == .history else { return nil }
+        let parts = [WorkingChanges.badge(count: changedFiles).map { "(\($0))" }, unpushed > 0 ? "\(unpushed)↑" : nil].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
     /// The view of a selection. A project page has only **Overview** and **Git**, of its main checkout.

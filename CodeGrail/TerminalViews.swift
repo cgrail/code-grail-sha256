@@ -98,21 +98,12 @@ struct WorkViewPicker: View {
     let path: String
 
     var body: some View {
-        Picker("View", selection: Binding(
+        WorkViewTabs(selection: Binding(
             get: { model.terminals.shownView(for: path, default: model.settings.defaultView) },
-            set: { model.terminals.pickedViews[path] = $0 })) {
-            ForEach(model.tabs, id: \.self) { view in
-                // A dot shows that Claude Code in VS Code or a program in the terminal waits for the user.
-                let waits = view == .editor ? model.editorAttention.contains(path)
-                    : view == .terminal && model.terminals.asksForAttention(path: path)
-                let changed = model.changedFileCounts[path] ?? 0, unpushed = model.branchSyncs[path]?.ahead ?? 0
-                Text(view.tabTitle(changedFiles: changed, unpushed: unpushed, in: model.tabs) + (waits ? " ●" : ""))
-                    .bold(view.isMarked(changedFiles: changed, unpushed: unpushed))
-                    .tag(view)
-            }
+            set: { model.terminals.pickedViews[path] = $0 }), path: path) { view in
+            view == .editor ? model.editorAttention.contains(path)
+                : view == .terminal && model.terminals.asksForAttention(path: path)
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
         .help("Show an overview, VS Code, the screen of the VM, a terminal, the git history or the GitHub page of this worktree.")
     }
 }
