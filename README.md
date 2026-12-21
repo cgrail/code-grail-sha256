@@ -203,6 +203,7 @@ VS Code and the terminal run in the container of the selected project or worktre
 ### Run a folder without a container
 
 The **Sandbox** card on the page of a project selects where VS Code and the terminal of all its folders run, also of the worktrees that you add later: **Container**, **macOS VM** or **Mac**. Each option shows how secure it is and its system. **Show More** below the options shows the disk, memory, overhead and start time of each option, and what it protects. A container is the most secure: it sees only its folder, its firewall limits the hosts, and the tools that a project installs, like Python packages, Node runtimes or Java compilers, stay in it. On the **Mac**, agents can read, change and delete all your files.
+**Memory** in the card sets the memory of each container and VM of the project. A project without its own value gets **Memory** of **Settings**. A container or VM gets the new value when it starts again.
 Select **Mac** to run them on the Mac.
 To run only one folder in another place, select it in the **Sandbox** card of the **Overview** of the folder. The tag **Project** marks the place of the project. Select it again to follow the project. The other folders of the project stay where they are.
 The **Overview** of a folder on the Mac then shows a warning in place of the graphs, and has no **Network** card.
@@ -224,7 +225,7 @@ Select **macOS VM** in the **Sandbox** card on the page of a project to run its 
 - Each folder gets its own VM, with the name `cg-` and the name of the folder. The first start downloads the image of the project, and each new VM is a copy of it.
 - Select the image in **macOS** of the **Sandbox** card: macOS 27 Golden Gate or macOS 26 Tahoe, each with Homebrew (some 34 or 27 GB) or with Xcode (some 70 GB). The default is macOS 27 Golden Gate with Homebrew. Select the edition with Xcode for builds of apps for Apple devices. The images without Homebrew are missing, because they have no guest agent of Tart, and the app needs it.
 - A new image deletes the VMs of the project after you approve it, with the tools that you installed in them. Your folders stay. The VMs that ran start again from the new image.
-- The VM gets the CPUs and the memory of the container settings.
+- The VM gets the CPUs of the container settings and the memory of the project.
 - The VM sees the folder at the same path as on the Mac. A worktree also sees the `.git` folder of its project. It sees no other files of the Mac.
 - VS Code runs in the VM with `code serve-web`. The first start downloads the VS Code CLI into the VM.
 - The terminal opens **zsh · VM** as the user `admin` in place of **fish · Container**. ⌘T opens it.
@@ -273,7 +274,7 @@ The header is at the top. Below it, cards show the git history and the changed f
 - **Git history** shows the last 5 commits on a time line, with their branches and tags. **Show All** switches to **Git**.
 - **Commands** shows the 5 commands that you ran most in the terminal of this folder, for example `npm install` or `mvn clean install`. Click one to type it in the terminal of the folder. Press Return to run it.
 - **Changed files** lists the files that are not committed, with their folder and their status, for example **Modified** or **Untracked**. It shows the first 8 files. **Review** switches to **Git**, where you can see the diffs and commit.
-- **Container** shows the status of the container and its name. **Restart** starts the container again. Graphs show the CPU use and the memory use of the last minutes. **Today** shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/CodeGrail/usage.json`, so it stays when the app or the container starts again.
+- **Container** shows the status of the container and its name. **Restart** starts the container again. Graphs show the CPU use and the memory use of the last minutes. When the programs use 90% or more of the memory, **Add 2 GB and Restart** gives each container and VM of the project 2 GB more and starts this one again. **Today** shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/CodeGrail/usage.json`, so it stays when the app or the container starts again.
 - **VM** shows the same for a macOS VM. The app reads the numbers in the VM through the guest agent of Tart. **Disk** shows the space that the disk of the VM uses on the Mac, and the size of the disk.
 - **Network** shows the last 3 connections of the container and, in red, how many connections the firewall blocked. **Show All** switches to **Network**. Below the connections, each forwarded port has a link, for example **localhost:3000**.
 
@@ -415,7 +416,7 @@ Install the Claude Code extension one time from the Extensions view of any edito
 | Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from **Network Access** of the project, and the git host when the container has a git token. |
 | User | The editor and Claude Code run as the user `dev`, with no Linux capabilities. |
 | Root file system | Read-only when this setting is on. |
-| Resources | CPUs and memory from the settings. |
+| Resources | CPUs from the settings, memory of the project. |
 | Forwarded ports | Only on `127.0.0.1`, and only the ports from `devcontainer.json` and the settings. |
 | Editor port | Only on `127.0.0.1`. The app connects through port 47800, with a random token for each app start. |
 | Workspace trust | Off. The container is the sandbox, so the editor has no restricted mode. |

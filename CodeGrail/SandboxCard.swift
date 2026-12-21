@@ -48,8 +48,21 @@ struct SandboxCard: View {
                 vmImage
                 vmFirewall
             }
+            if selected != .mac {
+                Divider()
+                memory
+            }
         }
         .card()
+    }
+
+    /// The memory of the containers and VMs of the project.
+    private var memory: some View {
+        Stepper("Memory: \(model.settings.memoryGB(projectPath: projectPath)) GB",
+                value: Binding(get: { model.settings.memoryGB(projectPath: projectPath) },
+                               set: { model.settings.setMemoryGB($0, projectPath: projectPath) }),
+                in: AppSettings.memoryRangeGB)
+            .help("The memory of each container and VM of the project. A container or VM gets it when it starts again.")
     }
 
     /// The macOS version and edition of the VMs of the project, with the size of the download.

@@ -110,7 +110,7 @@ final class AppSettingsTests: XCTestCase {
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
                                    "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "environments", "environmentIDs",
-                                   "hiddenViews", "terminalTabsOnLeft", "appearance", "terminalMatchesApp"])
+                                   "hiddenViews", "terminalTabsOnLeft", "appearance", "terminalMatchesApp", "projectMemoryGB"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {

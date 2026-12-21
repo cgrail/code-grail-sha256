@@ -21,7 +21,8 @@ struct SettingsView: View {
             Section {
                 Toggle("Read-only root file system", isOn: $model.settings.readOnlyRoot)
                 Stepper("CPUs: \(model.settings.cpus)", value: $model.settings.cpus, in: 1...16)
-                Stepper("Memory: \(model.settings.memoryGB) GB", value: $model.settings.memoryGB, in: 1...64)
+                Stepper("Memory: \(model.settings.memoryGB) GB", value: $model.settings.memoryGB, in: AppSettings.memoryRangeGB)
+                    .help("The memory of each container and VM. The Sandbox card of a project can give the project a different value.")
                 TextField("Forwarded ports", text: Binding(
                     get: { model.settings.forwardedPorts.map(String.init).joined(separator: ", ") },
                     set: { model.settings.forwardedPorts = $0.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) } }

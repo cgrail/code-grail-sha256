@@ -77,6 +77,7 @@ struct ContainerCard: View {
             .help("Memory use in the last minutes")
         }
         .monospacedDigit()
+        if stats?.memoryIsNearlyFull == true { moreMemory(sandbox: sandbox) }
         let today = model.usage.today[name] ?? ContainerUsage.Traffic()
         HStack(spacing: 16) {
             Text("Today").foregroundStyle(.secondary)
@@ -93,6 +94,22 @@ struct ContainerCard: View {
         }
         .monospacedDigit()
         .help("Data that the \(sandbox) received and sent today")
+    }
+
+    /// The programs use 90% or more of the memory: a button gives the project more and starts the container or VM again.
+    private func moreMemory(sandbox: String) -> some View {
+        let memory = model.settings.memoryGB(projectPath: target.projectPath) + AppSettings.memoryStepGB
+        return HStack(spacing: 12) {
+            Label("The memory of the \(sandbox) is nearly full.", systemImage: "memorychip")
+                .foregroundStyle(theme.warning)
+            Spacer()
+            Button("Add \(AppSettings.memoryStepGB) GB and Restart", systemImage: "plus") {
+                model.settings.setMemoryGB(memory, projectPath: target.projectPath)
+                model.restartEditor(for: target)
+            }
+            .disabled(memory > AppSettings.memoryRangeGB.upperBound)
+            .help("Gives each \(sandbox) of the project \(memory) GB. The programs in this \(sandbox) stop, and it starts again.")
+        }
     }
 
     /// A line graph of the recent samples, from 0 to `maximum`, with a dot at the newest sample on the right.

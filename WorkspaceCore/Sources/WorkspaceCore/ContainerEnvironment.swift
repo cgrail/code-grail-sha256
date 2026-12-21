@@ -83,8 +83,9 @@ extension AppSettings {
     /// The settings that a container of the project starts with: the environment adds its hosts,
     /// or turns the firewall off for **Full**.
     public func containerSettings(projectPath: String) -> AppSettings {
-        guard let environment = environment(projectPath: projectPath) else { return self }
         var settings = self
+        settings.memoryGB = memoryGB(projectPath: projectPath)
+        guard let environment = environment(projectPath: projectPath) else { return settings }
         switch environment.network {
         case .full: settings.firewallEnabled = false
         case .allowedHosts:

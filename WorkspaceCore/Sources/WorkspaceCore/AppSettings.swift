@@ -26,8 +26,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// `true` mounts the root file system of the container as read-only.
     public var readOnlyRoot: Bool
     public var cpus: Int
-    /// Memory per container in GB.
+    /// Memory per container and VM in GB, for the projects without a value in `projectMemoryGB`.
     public var memoryGB: Int
+    /// The memory of the containers and VMs of a project in GB, by project path. See `memoryGB(projectPath:)`.
+    public var projectMemoryGB: [String: Int] = [:]
     /// Hosts that containers can reach in addition to the built-in list: the hosts of **Network Access** of the project,
     /// from `containerSettings(projectPath:)`. Not saved: up to 0.3 the settings had hosts for all projects.
     public var extraAllowedHosts: [String]
@@ -167,6 +169,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case terminalTabsOnLeft
         case appearance
         case terminalMatchesApp
+        case projectMemoryGB
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -209,6 +212,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         terminalTabsOnLeft = try container.decodeIfPresent(Bool.self, forKey: .terminalTabsOnLeft) ?? false
         appearance = (try? container.decodeIfPresent(AppAppearance.self, forKey: .appearance)) ?? fallback.appearance
         terminalMatchesApp = try container.decodeIfPresent(Bool.self, forKey: .terminalMatchesApp) ?? false
+        projectMemoryGB = try container.decodeIfPresent([String: Int].self, forKey: .projectMemoryGB) ?? [:]
     }
 }
 
