@@ -160,7 +160,9 @@ final class AppModel {
 
     /// Reads the groups of the settings again, with the folders of the last scan.
     func updateGroups() {
-        snapshot?.groups = settings.groups.map { $0.target(projects: snapshot?.projects ?? []) }
+        // Read the projects first: the closure must not read `snapshot` while the assignment changes it.
+        let projects = snapshot?.projects ?? []
+        snapshot?.groups = settings.groups.map { $0.target(projects: projects) }
     }
 
     /// Clones a GitHub repository into the workspace folder, sets the options of the project and selects it.
