@@ -14,7 +14,7 @@
 - Drag the row of a project in the sidebar to change the order of the projects. **Home** and the lists of projects use the same order. A new project comes last.
 - **Terminal**, **Claude** and **Settings** are on top of each other at the bottom of the sidebar, so their names always fit.
 - **Claude** in **Chat** has tabs, like the terminal. **+** opens a new chat, and each tab keeps its own questions. **Ask Claude…** opens a new tab. A tab gets the first question as its name.
-- ⌥⌘1 to ⌥⌘5 run the command buttons of the selected folder, by their place. Each button shows how often the command ran, like `npm start ×12`. The command that ran most comes first.
+- ⌥⌘1 to ⌥⌘5 run the command buttons of the selected folder, by their place. Each button shows how often the command ran, and its shortcut, like `npm start ×12 ⌥⌘1`. The command that ran most comes first.
 - **Git** has **Fetch** and the card that updates the branch from the main branch, like **Overview**. They are under the title **History**, above the last commit, with **Push**.
 - A folder shows **Overview** while its container, VM or VS Code on the Mac starts, and after a failed start. Before, it showed the page that waits for VS Code. When VS Code is ready, the folder shows the view of the settings.
 - The last row of **Port Forwarding** shows **Port** and **Same** in its empty fields, not an example port like 3000. **Add** is in the column of the trash buttons, and all ports align to the left.
