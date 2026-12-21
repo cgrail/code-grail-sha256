@@ -66,7 +66,9 @@ struct ContentView: View {
                     .help("Servers in the container that your Mac can reach")
                 }
             }
-            ToolbarItem(placement: .primaryAction) { ToolbarSearchField() }
+            // `.primaryAction` is at the leading edge on macOS. The automatic placement puts the field last, at the right.
+            ToolbarItem { ToolbarSearchField() }
+                .visibilityPriority(.high)
         }
         // Open Quickly is a command palette: it picks an action and closes.
         .sheet(isPresented: $model.showsQuickOpen, onDismiss: { model.runPendingQuickAction() }) { QuickOpenView() }
