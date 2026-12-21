@@ -24,6 +24,12 @@ struct Theme {
     var warning = Color.orange
     /// Errors, a failed editor and a blocked connection.
     var danger = Color.red
+    /// The background of a page with cards or a form, like **Overview** and **Settings**.
+    var page = Color(nsColor: .underPageBackgroundColor)
+
+    /// **Retro** replaces the accent color: light blue on blue.
+    static let retro = Theme(accent: Color(hex: Retro.text), second: Color(hex: Retro.lightBlue),
+                             selection: Color(hex: Retro.lightBlue), page: Color(hex: Retro.blue))
 }
 
 extension AppTheme {
@@ -48,9 +54,13 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Gives the views below the colors of `theme`. The tint also colors buttons, links and pickers.
-    func theme(_ theme: AppTheme) -> some View {
-        environment(\.theme, theme.colors).tint(theme.colors.accent)
+    /// Gives the views below the colors of `theme`, or of **Retro**. The tint also colors buttons, links and pickers.
+    /// Gives macOS the appearance, so the web views of VS Code follow it, and the terminal its colors.
+    func theme(_ theme: AppTheme, appearance: AppAppearance, terminalMatchesApp: Bool) -> some View {
+        let colors = appearance == .retro ? Theme.retro : theme.colors
+        return environment(\.theme, colors).tint(colors.accent)
+            .fontDesign(appearance == .retro ? .monospaced : nil)
+            .modifier(AppearanceSync(appearance: appearance, terminalMatchesApp: terminalMatchesApp))
     }
 
     /// The look of the selected item in the lists of **Git**: white text on the selection color in the list with the
@@ -77,5 +87,35 @@ private struct GitSelected: ViewModifier {
                     RoundedRectangle(cornerRadius: 8).fill(active ? theme.selection : theme.inactiveSelection).padding(inset)
                 }
             }
+    }
+}
+
+private struct AppearanceSync: ViewModifier {
+    /// The appearance of the window: it follows macOS when the setting is **System**.
+    @Environment(\.colorScheme) private var colorScheme
+    let appearance: AppAppearance
+    let terminalMatchesApp: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: appearance, initial: true) {
+                NSApp.appearance = switch appearance {
+                case .system: nil
+                case .light: NSAppearance(named: .aqua)
+                case .dark, .retro: NSAppearance(named: .darkAqua)
+                }
+            }
+            .onChange(of: appearance.terminalColors(matchesApp: terminalMatchesApp, systemDark: colorScheme == .dark),
+                      initial: true) { _, colors in
+                GhosttyRuntime.shared.apply(colors: colors)
+            }
+    }
+}
+
+extension Color {
+    /// A color from hex like `352879`, without `#`.
+    init(hex: String) {
+        let value = Int(hex, radix: 16) ?? 0
+        self.init(red: Double(value >> 16 & 0xff) / 255, green: Double(value >> 8 & 0xff) / 255, blue: Double(value & 0xff) / 255)
     }
 }

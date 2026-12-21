@@ -62,7 +62,7 @@ struct CloneProjectView: View {
             }
             .padding(.vertical, 20)
         }
-        .background(Color(nsColor: .underPageBackgroundColor))
+        .background(theme.page)
         .task { await loadOwners() }
         .task(id: owner) { await loadRepositories() }
     }

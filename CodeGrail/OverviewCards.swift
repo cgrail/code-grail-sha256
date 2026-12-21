@@ -21,6 +21,7 @@ extension View {
 
 /// A page of cards that scrolls, on a gray background.
 struct CardPage<Content: View>: View {
+    @Environment(\.theme) private var theme
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -30,7 +31,7 @@ struct CardPage<Content: View>: View {
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity)
         }
-        .background(Color(nsColor: .underPageBackgroundColor))
+        .background(theme.page)
     }
 }
 

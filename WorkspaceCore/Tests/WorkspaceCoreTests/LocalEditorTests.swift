@@ -17,18 +17,6 @@ final class LocalEditorTests: XCTestCase {
         XCTAssertEqual(runner.calls, [["pkill", "-f", #"\/Users\/me\/Library\/Application Support\/CodeGrail\/local-editor"#]])
     }
 
-    func testMachineSettingsKeepTheOtherSettings() throws {
-        let off = try XCTUnwrap(LocalEditor.machineSettings(old: Data(#"{"a":1}"#.utf8), aiFeatures: false))
-        let settings = try XCTUnwrap(JSONSerialization.jsonObject(with: off) as? [String: Any])
-        XCTAssertEqual(settings["a"] as? Int, 1)
-        XCTAssertEqual(settings["chat.disableAIFeatures"] as? Bool, true)
-
-        let on = try XCTUnwrap(LocalEditor.machineSettings(old: off, aiFeatures: true))
-        XCTAssertNil(try XCTUnwrap(JSONSerialization.jsonObject(with: on) as? [String: Any])["chat.disableAIFeatures"])
-        XCTAssertNotNil(LocalEditor.machineSettings(old: nil, aiFeatures: false))
-        XCTAssertNil(LocalEditor.machineSettings(old: Data("// comment".utf8), aiFeatures: false))
-    }
-
     func testAFolderWithoutContainerOpensAShellOnTheMac() {
         XCTAssertEqual(TerminalProfile.container.on(.mac, macShells: ["/bin/fish", "/bin/zsh"]), .mac(shell: "/bin/fish"))
         XCTAssertEqual(TerminalProfile.container.on(.mac, macShells: []), .mac(shell: "/bin/zsh"))

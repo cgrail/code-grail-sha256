@@ -58,6 +58,13 @@ final class TartVMTests: XCTestCase {
         XCTAssertFalse(script.contains(".code-grail/"), "pkill -f would match the script")
     }
 
+    func testSetupScriptWritesTheEditorSettingsWithoutTheRemovedOnes() throws {
+        let script = TartVM.setupScript(for: target, editorSettings: EditorSettings.values(aiFeatures: true, appearance: .dark))
+        try assertShellSyntax(script)
+        XCTAssertTrue(script.contains(#"{"window.autoDetectColorScheme":true}"#))
+        XCTAssertTrue(script.contains("/server/data/Machine/settings.json"))
+    }
+
     func testSetupScriptSetsTheProxyOrRemovesIt() throws {
         let with = TartVM.setupScript(for: target, proxy: ("192.168.65.1", 4100))
         try assertShellSyntax(with)

@@ -26,17 +26,4 @@ public enum LocalEditor {
         // pkill gives the status 1 when no process matches.
         _ = try? await runner.run("pkill", ["-f", NSRegularExpression.escapedPattern(for: folder)])
     }
-
-    /// The machine settings of the server from `old`, the JSON of the file: `aiFeatures` false turns off
-    /// the chat and the AI features of VS Code, like `machine-settings.js` in the container.
-    /// `nil` when `old` is not plain JSON: the file then stays as it is.
-    public static func machineSettings(old: Data?, aiFeatures: Bool) -> Data? {
-        var settings: [String: Any] = [:]
-        if let old {
-            guard let parsed = try? JSONSerialization.jsonObject(with: old) as? [String: Any] else { return nil }
-            settings = parsed
-        }
-        settings["chat.disableAIFeatures"] = aiFeatures ? nil : true
-        return try? JSONSerialization.data(withJSONObject: settings, options: [.prettyPrinted, .sortedKeys])
-    }
 }

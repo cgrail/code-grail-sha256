@@ -109,7 +109,7 @@ struct NewWorktreeView: View {
             // The form fills the page, so the scroll bar is at its edge. The margins keep the rows 680 points wide.
             .contentMargins(.horizontal, max(0, (geometry.size.width - 680) / 2), for: .scrollContent)
         }
-        .background(Color(nsColor: .underPageBackgroundColor))
+        .background(theme.page)
         .onAppear {
             if project == nil, let first = projects.first { projectPath = first.path }
         }

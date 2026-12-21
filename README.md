@@ -174,7 +174,7 @@ Claude Code must be installed on the Mac. The page **Before You Start** can inst
 At the top of the window, switch between **Overview**, **VS Code** and **Terminal**.
 VS Code and the terminal run in the container of the selected project or worktree.
 
-- The terminal is a Ghostty terminal. It uses your Ghostty settings from `~/.config/ghostty/config`, for example the font and the theme.
+- The terminal is a Ghostty terminal. It uses your Ghostty settings from `~/.config/ghostty/config`, for example the font and the theme. If **Terminal colors** is **Same as the app**, the colors of the app **Theme** replace the colors of your settings.
 - The terminal runs `fish` as the user `dev` in the folder of the worktree. `claude`, `git-lfs`, `vim`, `vi` and `wget` are installed.
 - The prompt shows the name of the current folder and `@container`, for example `project1-main@container> `.
 - `ls` runs as `ls -1hF`: one entry per line, sizes like `4.0K`, and `/` after folders. `command ls` runs the plain `ls`.
@@ -454,7 +454,9 @@ Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settin
 - **Network Access…** in the **Sandbox** card shows the network rules of the containers and VMs of a project in place of the page. **Back** (⌘[) returns. Each change saves at once. **Limited** allows the hosts of the list, one host per line. Up to version 0.3 the settings had **Firewall** and **More allowed hosts** for all projects. They do not apply anymore: add such hosts to the list of each project. To turn the firewall off, select **Full**. A host does not include its subdomains. In a VM, `*.example.com` allows all subdomains of `example.com`. The firewall of a container skips these lines, because it allows exact host names only. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
 - **Forwarded ports**: ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
 - **Views**: turn off **VS Code**, **Git** or **GitHub** if you do not use them. A view that is off has no place at the top of the window and no shortcut, and the shortcuts of the views after it move one number down. A link in a card, like **Show All** in the history, still opens it.
-- **Theme**: the colors of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**.
+- **Theme**: **System** (the default, follows macOS), **Light**, **Dark** or **Retro**, for the app, VS Code and the terminal. **Retro** is blue and light blue, like the start screen of an 8-bit home computer. VS Code changes between light and dark at once. **Retro** applies to VS Code when an editor starts again.
+- **Accent color**: the color of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**. **Retro** has its own colors.
+- **Terminal colors**: **Dark** (the default) keeps the colors of your Ghostty settings, also when the app is light. **Same as the app** gives the terminal light colors in **Light** and blue colors in **Retro**.
 - **Open projects in**: VS Code or the terminal.
 - **Assistant in VS Code**: **Claude Code** turns off the chat and the AI features that VS Code has built in, like Copilot. The Claude Code extension stays. **Copilot** keeps them. The default is **Claude Code**. The app writes `chat.disableAIFeatures` to the machine settings of the VS Code server, so it wins over your own VS Code settings.
 - **Update branches after each fetch**: moves the branches forward to their upstream branches. Off by default.

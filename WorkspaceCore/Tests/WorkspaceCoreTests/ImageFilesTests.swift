@@ -31,11 +31,11 @@ final class ImageFilesTests: XCTestCase {
         XCTAssertTrue(ImageFiles.fishPrompt.contains(#"echo -n "@container> ""#))
     }
 
-    func testEntrypointSetsTheAIFeaturesInTheMachineSettings() {
+    func testEntrypointSetsTheEditorSettingsInTheMachineSettings() {
         XCTAssertEqual(ImageFiles.all["machine-settings.js"], ImageFiles.machineSettings)
         XCTAssertTrue(ImageFiles.containerfile.contains(" machine-settings.js /usr/local/share/code-grail/"))
-        XCTAssertTrue(ImageFiles.entrypoint.contains(#"node /usr/local/share/code-grail/machine-settings.js "${WW_AI_FEATURES:-on}""#))
-        XCTAssertTrue(ImageFiles.machineSettings.contains(#"settings["chat.disableAIFeatures"] = true"#))
+        XCTAssertTrue(ImageFiles.entrypoint.contains(#"node /usr/local/share/code-grail/machine-settings.js "${WW_EDITOR_SETTINGS:-null}""#))
+        XCTAssertTrue(ImageFiles.machineSettings.contains("delete settings[key];"))
     }
 
     func testLsListsOneEntryPerLineWithSizesAndMarks() {

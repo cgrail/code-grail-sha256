@@ -19,7 +19,7 @@ final class LocalEditorServer {
     }
 
     /// Starts the server unless it runs, and returns its port.
-    func start(token: String, aiFeatures: Bool) throws -> Int {
+    func start(token: String, editorSettings: [String: Any]) throws -> Int {
         if let port, isRunning { return port }
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: LocalEditor.bundleID) else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey:
@@ -37,7 +37,7 @@ final class LocalEditorServer {
             throw CocoaError(.fileWriteUnknown, userInfo: [NSLocalizedDescriptionKey: "The app cannot write \(tokenFile.path)."])
         }
         let settingsFile = machine.appendingPathComponent("settings.json")
-        if let settings = LocalEditor.machineSettings(old: try? Data(contentsOf: settingsFile), aiFeatures: aiFeatures) {
+        if let settings = EditorSettings.merged(old: try? Data(contentsOf: settingsFile), values: editorSettings) {
             try settings.write(to: settingsFile)
         }
 

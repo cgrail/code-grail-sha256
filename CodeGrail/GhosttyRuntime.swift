@@ -9,14 +9,12 @@ final class GhosttyRuntime {
     static let shared = GhosttyRuntime()
 
     private(set) var app: ghostty_app_t?
+    /// The colors of `AppAppearance.terminalColors` that the terminals have. `nil`: the colors of the user.
+    private var colors: String?
 
     private init() {
         guard ghostty_init(UInt(CommandLine.argc), CommandLine.unsafeArgv) == GHOSTTY_SUCCESS,
-              let config = ghostty_config_new() else { return }
-        // The Ghostty settings of the user, for example the font and the theme.
-        ghostty_config_load_default_files(config)
-        ghostty_config_load_recursive_files(config)
-        ghostty_config_finalize(config)
+              let config = Self.config(colors: nil) else { return }
 
         var runtime = ghostty_runtime_config_s(
             userdata: nil,
@@ -69,6 +67,27 @@ final class GhosttyRuntime {
         app = ghostty_app_new(&runtime, config)
         ghostty_config_free(config)
         if let app { ghostty_app_set_focus(app, NSApp.isActive) }
+    }
+
+    /// Gives all terminals `colors`, also the open ones.
+    func apply(colors: String?) {
+        guard let app, colors != self.colors, let config = Self.config(colors: colors) else { return }
+        self.colors = colors
+        ghostty_app_update_config(app, config)
+        ghostty_config_free(config)
+    }
+
+    /// The Ghostty settings of the user, for example the font and the theme, then `colors`.
+    private static func config(colors: String?) -> ghostty_config_t? {
+        guard let config = ghostty_config_new() else { return nil }
+        ghostty_config_load_default_files(config)
+        ghostty_config_load_recursive_files(config)
+        if let colors {
+            let file = AppFolders.applicationSupport.appendingPathComponent("terminal-colors.conf")
+            if (try? Data(colors.utf8).write(to: file)) != nil { ghostty_config_load_file(config, file.path) }
+        }
+        ghostty_config_finalize(config)
+        return config
     }
 
     private func tick() {

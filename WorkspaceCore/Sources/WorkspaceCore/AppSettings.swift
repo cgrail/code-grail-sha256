@@ -46,8 +46,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// Ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
     public var forwardedPorts: [Int] = []
     public var editorAssistant = EditorAssistant.claude
-    /// The colors of the app.
+    /// The accent color of the app.
     public var theme = AppTheme.ocean
+    /// Light, dark or retro, for the app, VS Code and the terminal.
+    public var appearance = AppAppearance.system
+    /// `false` keeps the terminal dark, also in light mode. `true` gives it the colors of `appearance`.
+    public var terminalMatchesApp = false
     /// The `TerminalProfile.id` that a new terminal tab runs.
     public var defaultTerminal = TerminalProfile.container.id
     /// The targets whose branch moves forward after each fetch when no file is changed, by path.
@@ -161,6 +165,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case environmentIDs
         case hiddenViews
         case terminalTabsOnLeft
+        case appearance
+        case terminalMatchesApp
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -201,6 +207,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         // An unknown view from a newer version shows all views again.
         hiddenViews = (try? container.decodeIfPresent([WorkView].self, forKey: .hiddenViews)) ?? []
         terminalTabsOnLeft = try container.decodeIfPresent(Bool.self, forKey: .terminalTabsOnLeft) ?? false
+        appearance = (try? container.decodeIfPresent(AppAppearance.self, forKey: .appearance)) ?? fallback.appearance
+        terminalMatchesApp = try container.decodeIfPresent(Bool.self, forKey: .terminalMatchesApp) ?? false
     }
 }
 

@@ -64,9 +64,13 @@ final class ContainerSpecTests: XCTestCase {
 
     func testClaudeCodeTurnsOffTheAIFeaturesOfVSCode() {
         var settings = AppSettings.defaults
-        XCTAssertTrue(values(after: "--env", in: spec(worktree, settings: settings).runArguments).contains("WW_AI_FEATURES=off"))
+        func editorSettings() -> String? {
+            values(after: "--env", in: spec(worktree, settings: settings).runArguments)
+                .first { $0.hasPrefix("WW_EDITOR_SETTINGS=") }
+        }
+        XCTAssertEqual(editorSettings()?.contains(#""chat.disableAIFeatures":true"#), true)
         settings.editorAssistant = .copilot
-        XCTAssertTrue(values(after: "--env", in: spec(worktree, settings: settings).runArguments).contains("WW_AI_FEATURES=on"))
+        XCTAssertEqual(editorSettings()?.contains(#""chat.disableAIFeatures":null"#), true)
     }
 
     func testEnvironment() {

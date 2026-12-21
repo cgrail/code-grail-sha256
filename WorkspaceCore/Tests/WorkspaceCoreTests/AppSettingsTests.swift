@@ -28,6 +28,8 @@ final class AppSettingsTests: XCTestCase {
         settings.cpus = 2
         settings.defaultView = .terminal
         settings.terminalTabsOnLeft = true
+        settings.appearance = .retro
+        settings.terminalMatchesApp = true
         settings.markRecent("/Users/me/ws/project1")
         settings.environments = [ContainerEnvironment(name: "Python", hosts: ["pypi.org"])]
         settings.setEnvironment(settings.environments[0].id, projectPath: "/Users/me/ws/project1")
@@ -50,6 +52,8 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(settings.gitHost, "github.com")
         XCTAssertNil(settings.defaultView)
         XCTAssertFalse(settings.terminalTabsOnLeft)
+        XCTAssertEqual(settings.appearance, .system)
+        XCTAssertFalse(settings.terminalMatchesApp)
     }
 
     func testUnknownDefaultViewAsksAgain() throws {
@@ -65,6 +69,9 @@ final class AppSettingsTests: XCTestCase {
         let unknown = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"theme":"neon"}"#.utf8))
         XCTAssertEqual(unknown.theme, .ocean)
         XCTAssertEqual(AppTheme.allCases.map(\.title), ["Ocean", "Grape", "Forest", "Graphite"])
+        XCTAssertEqual(AppAppearance.allCases.map(\.title), ["System", "Light", "Dark", "Retro"])
+        let unknownLook = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"appearance":"neon"}"#.utf8))
+        XCTAssertEqual(unknownLook.appearance, .system)
         XCTAssertEqual(WorkView.allCases.map(\.title), ["Overview", "VS Code", "Terminal", "Network", "Git", "GitHub", "VM"])
         XCTAssertEqual(EditorAssistant.allCases.map(\.title), ["Claude Code", "Copilot"])
     }
@@ -103,7 +110,7 @@ final class AppSettingsTests: XCTestCase {
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
                                    "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "environments", "environmentIDs",
-                                   "hiddenViews", "terminalTabsOnLeft"])
+                                   "hiddenViews", "terminalTabsOnLeft", "appearance", "terminalMatchesApp"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {

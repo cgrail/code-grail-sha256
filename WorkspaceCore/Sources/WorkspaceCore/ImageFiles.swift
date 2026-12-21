@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 27
+    public static let version = 28
     public static let imageTag = "code-grail:\(version)"
 
     public static let all: [String: String] = [
@@ -139,9 +139,9 @@ public enum ImageFiles {
         node /usr/local/share/code-grail/port-relay.js &
     fi
 
-    # The assistant of the app settings. The machine settings of VS Code come after the user settings in the browser.
-    setpriv --reuid=dev --regid=dev --init-groups node /usr/local/share/code-grail/machine-settings.js "${WW_AI_FEATURES:-on}" \
-      || echo "WARNING: The assistant from the app settings does not apply." >&2
+    # The VS Code settings of the app, like the assistant and Retro. They come after the user settings in the browser.
+    setpriv --reuid=dev --regid=dev --init-groups node /usr/local/share/code-grail/machine-settings.js "${WW_EDITOR_SETTINGS:-null}" \
+      || echo "WARNING: The VS Code settings from the app do not apply." >&2
 
     token="${WW_TOKEN:?WW_TOKEN is not set}"
     unset WW_TOKEN

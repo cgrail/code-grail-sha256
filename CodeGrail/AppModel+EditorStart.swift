@@ -95,7 +95,7 @@ extension AppModel {
         }
         do {
             try proxy.start()
-            let port = try localEditor.start(token: editorToken, aiFeatures: settings.editorAssistant == .copilot)
+            let port = try localEditor.start(token: editorToken, editorSettings: settings.editorSettings)
             proxy.setRoute(LocalEditor.routeName, port: port)
             let url = ContainerSpec.editorURL(port: Int(EditorProxy.standardPort), basePath: "/" + LocalEditor.routeName,
                                               token: editorToken, folder: target.path)

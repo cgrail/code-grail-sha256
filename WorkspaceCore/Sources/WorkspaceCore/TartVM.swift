@@ -90,7 +90,9 @@ public struct TartVM: Sendable {
 
     /// Links each shared folder to its path on the Mac, so that git finds the `.git` folder of a worktree.
     /// Then starts VS Code as `admin`. The first start downloads the VS Code CLI.
-    static func setupScript(for target: EditorTarget, proxy: (host: String, port: UInt16)? = nil) -> String {
+    /// `editorSettings` are the machine settings of VS Code from the app.
+    static func setupScript(for target: EditorTarget, proxy: (host: String, port: UInt16)? = nil,
+                            editorSettings: [String: Any] = [:]) -> String {
         let name = name(for: target)
         let q = TerminalCommand.quoted
         var lines = ["set -e",
@@ -109,7 +111,10 @@ public struct TartVM: Sendable {
         // No line of the script has the text `.code-grail/`, so that `pkill` does not end the script itself.
         let editor = [
             "[ -f \(proxyFile) ] && . \(proxyFile)",
-            #"C="$HOME/.code-grail"; mkdir -p "$C""#,
+            #"C="$HOME/.code-grail"; mkdir -p "$C/server/data/Machine""#,
+            // shortcut: the file of the app replaces other machine settings in the VM. Merge them if a user needs own ones.
+            "printf '%s' " + q(EditorSettings.json(editorSettings.filter { !($0.value is NSNull) }))
+                + #" > "$C/server/data/Machine/settings.json""#,
             #"[ -x "$C/code" ] || { curl -fsSL 'https://code.visualstudio.com/sha/download?build=stable&os=cli-darwin-arm64' -o /tmp/vscode-cli.zip && ditto -x -k /tmp/vscode-cli.zip "$C"; }"#,
             // A VM that ran before has a server with an old token.
             "pkill -f '[.]code-grail/' || true",
@@ -159,9 +164,11 @@ public struct TartVM: Sendable {
     }
 
     /// Links the folders, sets the proxy of the VM or removes it, and starts VS Code in the VM.
-    public func startEditor(_ target: EditorTarget, proxy: (host: String, port: UInt16)?, report: @escaping StartReport = { _ in }) async throws {
+    public func startEditor(_ target: EditorTarget, proxy: (host: String, port: UInt16)?, editorSettings: [String: Any] = [:],
+                            report: @escaping StartReport = { _ in }) async throws {
         report(.step(.editor))
-        try await runLogged(["exec", Self.name(for: target), "/bin/sh", "-c", Self.setupScript(for: target, proxy: proxy)], report: report)
+        let script = Self.setupScript(for: target, proxy: proxy, editorSettings: editorSettings)
+        try await runLogged(["exec", Self.name(for: target), "/bin/sh", "-c", script], report: report)
     }
 
     /// The IP address of the running VM, or `nil` when it has none.

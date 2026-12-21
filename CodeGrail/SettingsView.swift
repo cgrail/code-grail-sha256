@@ -4,6 +4,7 @@ import WorkspaceCore
 /// The settings of the app, as a page of the main window.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.theme) private var theme
     @State private var newGitToken = ""
 
     var body: some View {
@@ -49,11 +50,25 @@ struct SettingsView: View {
                 Text("A view that is off has no place at the top of the window and no shortcut. A link in a card still opens it. Overview and Terminal stay.")
             }
 
-            Section("Appearance") {
-                Picker("Theme", selection: $model.settings.theme) {
+            Section {
+                Picker("Theme", selection: $model.settings.appearance) {
+                    ForEach(AppAppearance.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .help("Light, dark or retro, for the app, VS Code and the terminal")
+                Picker("Accent color", selection: $model.settings.theme) {
                     ForEach(AppTheme.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
-                .help("The color of buttons, links and selected items")
+                .disabled(model.settings.appearance == .retro)
+                .help("The color of buttons, links and selected items. Retro has its own colors.")
+                Picker("Terminal colors", selection: $model.settings.terminalMatchesApp) {
+                    Text("Dark").tag(false)
+                    Text("Same as the app").tag(true)
+                }
+                .help("Dark keeps the colors of your Ghostty settings, also when the app is light.")
+            } header: {
+                Text("Appearance")
+            } footer: {
+                Text("VS Code changes between light and dark at once. Retro applies to VS Code when an editor starts again.")
             }
 
             Section {
@@ -124,6 +139,6 @@ struct SettingsView: View {
         // The form fills the page, so the scroll bar is at its edge. The margins keep the rows 680 points wide.
         .contentMargins(.horizontal, max(0, (geometry.size.width - 680) / 2), for: .scrollContent)
         }
-        .background(Color(nsColor: .underPageBackgroundColor))
+        .background(theme.page)
     }
 }

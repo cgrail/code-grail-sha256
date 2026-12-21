@@ -29,7 +29,7 @@ extension AppModel {
                 vmProxies[name] = filter
                 proxyAddress = (host, filter.port)
             }
-            try await vms.startEditor(target, proxy: proxyAddress, report: report)
+            try await vms.startEditor(target, proxy: proxyAddress, editorSettings: settings.editorSettings, report: report)
             proxy.setRoute(name, port: TartVM.editorPort, host: ip)
             let url = ContainerSpec.editorURL(port: Int(EditorProxy.standardPort), basePath: "/" + name,
                                               token: editorToken, folder: target.path)

@@ -17,7 +17,8 @@ struct CodeGrailApp: App {
         Window("Code Grail", id: "main") {
             ContentView()
                 .environment(model)
-                .theme(model.settings.theme)
+                .theme(model.settings.theme, appearance: model.settings.appearance,
+                       terminalMatchesApp: model.settings.terminalMatchesApp)
                 .onAppear { appDelegate.model = model }
         }
         .commands {
