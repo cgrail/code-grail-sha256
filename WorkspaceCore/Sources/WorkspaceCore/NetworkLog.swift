@@ -62,12 +62,12 @@ public enum NetworkLog {
     }
 }
 
-/// What **Allow** or **Block** in the network log does to the allowed hosts in the settings.
+/// What **Allow** or **Block** in the network log does to the hosts of **Network Access** of the project.
 public enum FirewallChange: Equatable, Sendable {
     case allow(String)
     case block(String)
 
-    /// Allow for a blocked connection. Block only for a host from the settings: the built-in hosts stay allowed.
+    /// Allow for a blocked connection. Block only for a host of the list in `extraAllowedHosts`: the built-in hosts stay allowed.
     /// An address without a host name uses the address.
     public static func change(for connection: NetworkConnection, extraAllowedHosts: [String]) -> FirewallChange? {
         let name = connection.host ?? connection.address

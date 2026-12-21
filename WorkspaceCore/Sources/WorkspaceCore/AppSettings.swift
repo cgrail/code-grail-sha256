@@ -20,14 +20,16 @@ public enum EditorAssistant: String, Codable, CaseIterable, Sendable {
 public struct AppSettings: Codable, Equatable, Sendable {
     /// Folder that holds the projects and the `worktrees` folder.
     public var workspaceRootPath: String?
-    /// `true` blocks all outgoing traffic except the allowed hosts.
+    /// `true` blocks all outgoing traffic except the allowed hosts. `containerSettings(projectPath:)` turns it off
+    /// for a project with the network **Full**. Not saved: up to 0.3 the settings had a switch for all projects.
     public var firewallEnabled: Bool
     /// `true` mounts the root file system of the container as read-only.
     public var readOnlyRoot: Bool
     public var cpus: Int
     /// Memory per container in GB.
     public var memoryGB: Int
-    /// Hosts that containers can reach in addition to the built-in list.
+    /// Hosts that containers can reach in addition to the built-in list: the hosts of **Network Access** of the project,
+    /// from `containerSettings(projectPath:)`. Not saved: up to 0.3 the settings had hosts for all projects.
     public var extraAllowedHosts: [String]
     /// The app stops an editor that was not selected for this many minutes. 0 means never.
     public var idleStopMinutes: Int
@@ -109,7 +111,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         readOnlyRoot: true,
         cpus: 4,
         memoryGB: 4,
-        extraAllowedHosts: ["registry.npmjs.org"],
+        extraAllowedHosts: [],
         idleStopMinutes: 30,
         gitHost: "github.com",
         defaultView: nil
@@ -131,11 +133,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case workspaceRootPath
-        case firewallEnabled
         case readOnlyRoot
         case cpus
         case memoryGB
-        case extraAllowedHosts
         case idleStopMinutes
         case gitHost
         case defaultView
@@ -165,12 +165,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let fallback = AppSettings.defaults
         workspaceRootPath = try container.decodeIfPresent(String.self, forKey: .workspaceRootPath)
-        firewallEnabled = try container.decodeIfPresent(Bool.self, forKey: .firewallEnabled) ?? fallback.firewallEnabled
+        // The switch and the hosts for all projects of older versions do not apply anymore. Network Access of each project replaces them.
+        firewallEnabled = fallback.firewallEnabled
         readOnlyRoot = try container.decodeIfPresent(Bool.self, forKey: .readOnlyRoot) ?? fallback.readOnlyRoot
         cpus = try container.decodeIfPresent(Int.self, forKey: .cpus) ?? fallback.cpus
         memoryGB = try container.decodeIfPresent(Int.self, forKey: .memoryGB) ?? fallback.memoryGB
-        extraAllowedHosts = try container.decodeIfPresent([String].self, forKey: .extraAllowedHosts)
-            ?? fallback.extraAllowedHosts
+        extraAllowedHosts = fallback.extraAllowedHosts
         idleStopMinutes = try container.decodeIfPresent(Int.self, forKey: .idleStopMinutes) ?? fallback.idleStopMinutes
         gitHost = try container.decodeIfPresent(String.self, forKey: .gitHost) ?? fallback.gitHost
         // An unknown value from a newer version asks again.

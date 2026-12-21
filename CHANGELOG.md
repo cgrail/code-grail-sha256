@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Settings** has no **Firewall** switch and no **More allowed hosts** anymore. **Network Access** of each project sets its hosts, and the old values do not apply. **Allow** and **Block** in the network log change **Network Access** of the project.
 - **Views** in **Settings** turns off **VS Code**, **Git** or **GitHub**. A view that is off has no place at the top of the window and no shortcut.
 - **Overview** and the bottom of the terminal show the 5 commands that you ran most in the folder, like `npm install`. A click types the command into the terminal. Press Return to run it.
 - **Open Quickly** (⌘G) also finds **Home**, **Terminal** and **Settings**. They show at the top of the list.

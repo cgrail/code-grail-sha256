@@ -81,7 +81,7 @@ extension AppSettings {
     }
 
     /// The settings that a container of the project starts with: the environment adds its hosts,
-    /// or turns the firewall off for **Full**. The firewall stays off when the settings turn it off.
+    /// or turns the firewall off for **Full**.
     public func containerSettings(projectPath: String) -> AppSettings {
         guard let environment = environment(projectPath: projectPath) else { return self }
         var settings = self

@@ -347,8 +347,8 @@ Each address shows the host name that the container looked up. A small DNS cache
 An address shows without a name if the container connected without a DNS lookup.
 For such an address, **About** shows the company that owns the network, for example Microsoft.
 The app asks the public address registry at `rdap.org` for it, and sends only the address.
-**Allow** adds a blocked host to **More allowed hosts** in the settings. For an address without a host name, it adds the address.
-**Block** removes a host that you added there. The built-in hosts have no button.
+**Allow** adds a blocked host to **Network Access** of the project. For an address without a host name, it adds the address.
+**Block** removes a host of that list. The built-in hosts have no button.
 You can also right-click a connection and select **Allow** or **Block**.
 Blocked connections show a red **Blocked** icon in the first column.
 The firewall uses the changed hosts when the editor starts again. Click **Restart Editor** above the list.
@@ -394,7 +394,7 @@ Each container gets the Claude Code setup of your Mac when it starts:
 - `~/.claude/skills` and `~/.claude/plugins`: the container mounts them read-only.
 
 Install and update plugins on the Mac, then restart the editor.
-If a plugin needs a host that the firewall blocks, add the host in the settings.
+If a plugin needs a host that the firewall blocks, add the host in **Network Access** of the project.
 
 ## Install the Claude Code extension
 
@@ -407,7 +407,7 @@ Install the Claude Code extension one time from the Extensions view of any edito
 | --- | --- |
 | Files | The worktree, and the `.git` folder of its project. A main checkout mounts only its own folder. |
 | Claude Code setup | Read-only: `~/.claude/skills` and `~/.claude/plugins`. A copy of `~/.claude/settings.json`, with its `env` values. |
-| Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from the settings and from **Network Access** of the project, and the git host when the container has a git token. |
+| Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from **Network Access** of the project, and the git host when the container has a git token. |
 | User | The editor and Claude Code run as the user `dev`, with no Linux capabilities. |
 | Root file system | Read-only when this setting is on. |
 | Resources | CPUs and memory from the settings. |
@@ -446,10 +446,8 @@ Protect important branches on the git host, for example `main`.
 
 Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settings…** (⌘,). The settings show in the main window.
 
-- **Firewall**: turn it off only if the container runtime cannot run `iptables`. The editor does not start when the firewall setup fails.
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
-- **More allowed hosts**: for example `registry.npmjs.org`.
-- **Network Access…** in the **Sandbox** card shows the network rules of the containers and VMs of a project in place of the page. **Back** (⌘[) returns. Each change saves at once. **Limited** allows the hosts of the list, one host per line, in addition to **More allowed hosts**. A host does not include its subdomains. In a VM, `*.example.com` allows all subdomains of `example.com`. The firewall of a container skips these lines, because it allows exact host names only. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
+- **Network Access…** in the **Sandbox** card shows the network rules of the containers and VMs of a project in place of the page. **Back** (⌘[) returns. Each change saves at once. **Limited** allows the hosts of the list, one host per line. Up to version 0.3 the settings had **Firewall** and **More allowed hosts** for all projects. They do not apply anymore: add such hosts to the list of each project. To turn the firewall off, select **Full**. A host does not include its subdomains. In a VM, `*.example.com` allows all subdomains of `example.com`. The firewall of a container skips these lines, because it allows exact host names only. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
 - **Forwarded ports**: ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
 - **Views**: turn off **VS Code**, **Git** or **GitHub** if you do not use them. A view that is off has no place at the top of the window and no shortcut, and the shortcuts of the views after it move one number down. A link in a card, like **Show All** in the history, still opens it.
 - **Theme**: the colors of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**.

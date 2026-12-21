@@ -18,14 +18,9 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("Firewall: allow only listed hosts", isOn: $model.settings.firewallEnabled)
                 Toggle("Read-only root file system", isOn: $model.settings.readOnlyRoot)
                 Stepper("CPUs: \(model.settings.cpus)", value: $model.settings.cpus, in: 1...16)
                 Stepper("Memory: \(model.settings.memoryGB) GB", value: $model.settings.memoryGB, in: 1...64)
-                TextField("More allowed hosts", text: Binding(
-                    get: { model.settings.extraAllowedHosts.joined(separator: ", ") },
-                    set: { model.settings.extraAllowedHosts = ContainerEnvironment.hosts(in: $0) }),
-                          prompt: Text("registry.npmjs.org, pypi.org"))
                 TextField("Forwarded ports", text: Binding(
                     get: { model.settings.forwardedPorts.map(String.init).joined(separator: ", ") },
                     set: { model.settings.forwardedPorts = $0.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) } }
@@ -33,7 +28,7 @@ struct SettingsView: View {
             } header: {
                 Text("Containers")
             } footer: {
-                Text("Changes apply when an editor starts again. Claude Code and the VS Code server hosts are always allowed. The forwarded ports add to forwardPorts in .devcontainer/devcontainer.json.")
+                Text("Changes apply when an editor starts again. Network Access in the Sandbox card of a project sets the hosts that its containers and VMs can reach. The forwarded ports add to forwardPorts in .devcontainer/devcontainer.json.")
             }
 
             Section {

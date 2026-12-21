@@ -11,17 +11,14 @@ final class ContainerEnvironmentTests: XCTestCase {
         XCTAssertEqual(settings.containerSettings(projectPath: "/p"), settings, "Default keeps the settings")
         settings.setEnvironment(python.id, projectPath: "/p")
         XCTAssertEqual(settings.environment(projectPath: "/p"), python)
-        XCTAssertEqual(settings.containerSettings(projectPath: "/p").extraAllowedHosts, ["registry.npmjs.org", "pypi.org"])
+        XCTAssertEqual(settings.containerSettings(projectPath: "/p").extraAllowedHosts, ["pypi.org", "registry.npmjs.org"])
         XCTAssertTrue(settings.containerSettings(projectPath: "/p").firewallEnabled)
         XCTAssertEqual(settings.containerSettings(projectPath: "/other"), settings)
 
         settings.setEnvironment(open.id, projectPath: "/p")
         XCTAssertFalse(settings.containerSettings(projectPath: "/p").firewallEnabled)
 
-        settings.firewallEnabled = false
         settings.setEnvironment(python.id, projectPath: "/p")
-        XCTAssertFalse(settings.containerSettings(projectPath: "/p").firewallEnabled, "the settings can turn the firewall off")
-
         settings.environments = [open]
         XCTAssertNil(settings.environment(projectPath: "/p"), "a removed environment gives Default")
         XCTAssertEqual(ContainerEnvironment.Network.allCases.map(\.title), ["Limited", "Full"])

@@ -9,6 +9,14 @@ final class AppSettingsTests: XCTestCase {
         return SettingsStore(fileURL: url)
     }
 
+    func testTheOldFirewallSwitchAndHostsForAllProjectsDoNotApply() throws {
+        let old = Data(#"{"firewallEnabled":false,"extraAllowedHosts":["pypi.org"],"cpus":2}"#.utf8)
+        let settings = try JSONDecoder().decode(AppSettings.self, from: old)
+        XCTAssertTrue(settings.firewallEnabled)
+        XCTAssertEqual(settings.extraAllowedHosts, [])
+        XCTAssertEqual(settings.cpus, 2)
+    }
+
     func testMissingFileGivesDefaults() {
         XCTAssertEqual(temporaryStore().load(), .defaults)
     }
@@ -17,7 +25,6 @@ final class AppSettingsTests: XCTestCase {
         let store = temporaryStore()
         var settings = AppSettings.defaults
         settings.workspaceRootPath = "/Users/me/ws"
-        settings.firewallEnabled = false
         settings.cpus = 2
         settings.defaultView = .terminal
         settings.markRecent("/Users/me/ws/project1")
@@ -89,7 +96,7 @@ final class AppSettingsTests: XCTestCase {
         all.defaultView = .editor
         let data = try JSONEncoder().encode(all)
         let keys = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any]).keys
-        XCTAssertEqual(Set(keys), ["firewallEnabled", "readOnlyRoot", "cpus", "memoryGB", "extraAllowedHosts",
+        XCTAssertEqual(Set(keys), ["readOnlyRoot", "cpus", "memoryGB",
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",

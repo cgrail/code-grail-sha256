@@ -91,7 +91,7 @@ final class ContainerSpecTests: XCTestCase {
         let push = ContainerSpec(target: worktree, settings: settings, hostPort: 1, token: "t",
                                  gitIdentity: nil, gitToken: "secret")
         let env = values(after: "--env", in: push.runArguments)
-        XCTAssertTrue(env.contains("WW_EXTRA_HOSTS=registry.npmjs.org,github.com"))
+        XCTAssertTrue(env.contains("WW_EXTRA_HOSTS=github.com"))
         XCTAssertTrue(env.contains("WW_GIT_HOST=github.com"))
         XCTAssertTrue(env.contains("WW_GIT_TOKEN=secret"))
         XCTAssertTrue(env.contains("GIT_CONFIG_COUNT=2"))

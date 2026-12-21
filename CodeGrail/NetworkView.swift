@@ -9,7 +9,7 @@ struct NetworkView: View {
     @State private var connections: [NetworkConnection] = []
     /// The owner of each address without a host name. An empty owner marks a failed lookup.
     @State private var owners: [String: String] = [:]
-    /// The settings changed the allowed hosts. The firewall reads them when the container starts.
+    /// Network Access of the project changed. The firewall reads its hosts when the container starts.
     @State private var needsRestart = false
     @State private var selection = Set<NetworkConnection.ID>()
 
@@ -18,7 +18,7 @@ struct NetworkView: View {
             if let projectPath = model.snapshot?.target(withPath: path)?.projectPath,
                !model.settings.containerSettings(projectPath: projectPath).firewallEnabled {
                 ContentUnavailableView("The Firewall Is Off", systemImage: "network",
-                                       description: Text("The firewall writes the network log. Turn it on in the settings or select Limited in Network Access of the Sandbox card, and restart the editor."))
+                                       description: Text("The firewall writes the network log. Select Limited in Network Access of the Sandbox card, and restart the editor."))
             } else if connections.isEmpty {
                 ContentUnavailableView("No Connections Yet", systemImage: "network",
                                        description: Text("New connections of the container show here."))
@@ -47,7 +47,7 @@ struct NetworkView: View {
                         TableColumn("Port") { Text(String($0.port)).monospacedDigit() }.width(60)
                         TableColumn("Connections") { Text(String($0.count)).monospacedDigit() }.width(90)
                         TableColumn("Firewall") { connection in
-                            if let change = FirewallChange.change(for: connection, extraAllowedHosts: model.settings.extraAllowedHosts) {
+                            if let change = FirewallChange.change(for: connection, extraAllowedHosts: access?.hosts ?? []) {
                                 Button(change.title) { apply(change) }.help(change.help)
                             }
                         }
@@ -56,7 +56,7 @@ struct NetworkView: View {
                     .contextMenu(forSelectionType: NetworkConnection.ID.self) { ids in
                         // shortcut: one row only; apply to all selected rows if people select several.
                         if ids.count == 1, let connection = connections.first(where: { ids.contains($0.id) }),
-                           let change = FirewallChange.change(for: connection, extraAllowedHosts: model.settings.extraAllowedHosts) {
+                           let change = FirewallChange.change(for: connection, extraAllowedHosts: access?.hosts ?? []) {
                             Button(change.title + " " + (connection.host ?? connection.address)) { apply(change) }
                         }
                     }
@@ -91,8 +91,17 @@ struct NetworkView: View {
         }
     }
 
+    /// The network access of the project of the folder, or `nil` when the folder is not in a project.
+    private var access: ContainerEnvironment? {
+        model.snapshot?.target(withPath: path).map {
+            model.settings.networkAccess(projectPath: $0.projectPath, name: ($0.projectPath as NSString).lastPathComponent)
+        }
+    }
+
     private func apply(_ change: FirewallChange) {
-        model.settings.extraAllowedHosts = change.applied(to: model.settings.extraAllowedHosts)
+        guard var access, let projectPath = model.snapshot?.target(withPath: path)?.projectPath else { return }
+        access.hosts = change.applied(to: access.hosts)
+        model.settings.setNetworkAccess(access, projectPath: projectPath)
         needsRestart = true
     }
 }

@@ -17,7 +17,6 @@ struct NetworkAccessRow: View {
     }
 
     private var summary: String {
-        guard model.settings.firewallEnabled else { return "Any host: the settings turn the firewall off" }
         guard let access = model.settings.environment(projectPath: projectPath) else { return "Limited to the standard hosts" }
         switch access.network {
         case .full: return "Full: any host"
@@ -79,7 +78,7 @@ struct NetworkAccessView: View {
                                     .allowsHitTesting(false)
                             }
                         }
-                    Text("One host per line. Use *.example.com to include the subdomains: only the VMs support it, the containers skip it. The hosts of Claude Code, VS Code and the settings are always allowed.")
+                    Text("One host per line. Use *.example.com to include the subdomains: only the VMs support it, the containers skip it. The hosts of Claude Code and VS Code are always allowed.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
