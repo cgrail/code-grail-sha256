@@ -16,7 +16,7 @@ struct ToolbarSearch: ViewModifier {
             .searchable(text: $query, placement: .toolbar, prompt: "Search  ⌘G")
             .searchSuggestions {
                 ForEach(Array(search.results.prefix(Self.limit).enumerated()), id: \.element.id) { index, item in
-                    Label("\(item.title)   \(item.detail)", systemImage: QuickOpenView.icon(item.kind))
+                    Label("\(item.title)   \(item.detail)", systemImage: QuickOpenView.icon(item))
                         .searchCompletion(QuickOpen.completion(index: index))
                 }
             }

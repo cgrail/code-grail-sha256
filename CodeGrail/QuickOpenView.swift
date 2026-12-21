@@ -62,7 +62,7 @@ struct QuickOpenView: View {
 
     private func row(_ item: QuickOpenItem, selected: Bool) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: Self.icon(item.kind))
+            Image(systemName: Self.icon(item))
                 .foregroundStyle(selected ? theme.onSelection : .secondary)
                 .frame(width: 18)
             Text(item.title).fontWeight(.medium).lineLimit(1)
@@ -76,8 +76,15 @@ struct QuickOpenView: View {
         .background(selected ? theme.selection : .clear, in: RoundedRectangle(cornerRadius: 5))
     }
 
-    static func icon(_ kind: QuickOpenItem.Kind) -> String {
-        switch kind {
+    /// The icon of the item, like in the sidebar.
+    static func icon(_ item: QuickOpenItem) -> String {
+        switch item.kind {
+        case .page:
+            switch item.selection {
+            case AppModel.homeSelection: return "house"
+            case AppModel.workspaceTerminalSelection: return "terminal"
+            default: return "gearshape"
+            }
         case .project: return "book.closed"
         case .folder: return "arrow.triangle.branch"
         case .file: return "doc"

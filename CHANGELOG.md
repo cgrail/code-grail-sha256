@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Open Quickly** (⌘G) also finds **Home**, **Terminal** and **Settings**. They show at the top of the list.
 - In **Git**, drag the line between **History**, **Changed files** and the diff to change their size. The app keeps the sizes.
 - **Disk Space** on **Home** shows the row **macOS images**: the space of the images that Tart downloaded. All VMs of an image share one download. **Delete…** deletes the images.
 - The start of a VM shows the download size of the image of the project, like "The first download of macOS 27 Golden Gate with Homebrew is 34 GB", not "some 50 GB".

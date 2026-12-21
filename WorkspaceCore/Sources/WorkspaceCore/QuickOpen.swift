@@ -1,9 +1,9 @@
 import Foundation
 
-/// One line of **Open Quickly**: a project, a folder, a file of a folder, or an action.
+/// One line of **Open Quickly**: a page of the sidebar, a project, a folder, a file of a folder, or an action.
 public struct QuickOpenItem: Hashable, Identifiable, Sendable {
     public enum Kind: Int, Hashable, Sendable {
-        case project, folder, file, action
+        case page, project, folder, file, action
     }
 
     public let kind: Kind
@@ -37,6 +37,13 @@ public enum QuickOpen {
     }
 
     static let completionMark = "\u{2063}"
+
+    /// The pages of the sidebar that are not a project: **Home**, **Terminal** and **Settings**, with their selections.
+    public static func pages(home: String, terminal: String, settings: String) -> [QuickOpenItem] {
+        [("Home", home), ("Terminal", terminal), ("Settings", settings)].map {
+            QuickOpenItem(kind: .page, title: $0.0, detail: "Page", selection: $0.1, file: nil)
+        }
+    }
 
     /// The projects and their folders.
     public static func items(of snapshot: WorkspaceSnapshot) -> [QuickOpenItem] {

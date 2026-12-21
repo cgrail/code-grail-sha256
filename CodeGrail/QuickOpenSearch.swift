@@ -2,7 +2,7 @@ import Foundation
 import WorkspaceCore
 
 /// The search of **Open Quickly**, for the palette of ⌘G and for the search field of the toolbar.
-/// It shows the projects and folders at once. Git reads the files at the first key. After `>`, it finds actions.
+/// It shows the pages of the sidebar, the projects and the folders at once. Git reads the files at the first key. After `>`, it finds actions.
 @MainActor
 @Observable
 final class QuickOpenSearch {
@@ -20,7 +20,9 @@ final class QuickOpenSearch {
             searching = false
             return
         }
-        let folders = model.snapshot.map(QuickOpen.items(of:)) ?? []
+        let folders = QuickOpen.pages(home: AppModel.homeSelection, terminal: AppModel.workspaceTerminalSelection,
+                                      settings: AppModel.settingsSelection)
+            + (model.snapshot.map(QuickOpen.items(of:)) ?? [])
         results = QuickOpen.matches(folders, query: query)
         guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
             searching = false
