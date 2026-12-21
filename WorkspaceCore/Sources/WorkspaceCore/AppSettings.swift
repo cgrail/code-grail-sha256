@@ -8,24 +8,27 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
     case network
     case history
     case github
+    /// The screen of a macOS VM.
+    case vm
 
     /// The views that a project can open in. The others are for a look at the container.
     public static let openable: [WorkView] = [.editor, .terminal]
 
     /// The views at the top of the window, in order. A project page has only **Overview** and **Git**, of its main checkout.
-    public static func tabs(isProject: Bool) -> [WorkView] {
-        isProject ? [.overview, .history] : [.overview] + openable + [.history, .github]
+    /// A folder in a VM also has **VM** after **VS Code**.
+    public static func tabs(isProject: Bool, vm: Bool = false) -> [WorkView] {
+        isProject ? [.overview, .history] : [.overview, .editor] + (vm ? [.vm] : []) + [.terminal, .history, .github]
     }
 
-    /// The number of the shortcut ⌘1 to ⌘5 that shows the view: its place in the tabs of the page. **Network** has none.
-    public func shortcutNumber(isProject: Bool) -> Int? {
-        Self.tabs(isProject: isProject).firstIndex(of: self).map { $0 + 1 }
+    /// The number of the shortcut ⌘1 to ⌘6 that shows the view: its place in the tabs of the page. **Network** has none.
+    public func shortcutNumber(isProject: Bool, vm: Bool = false) -> Int? {
+        Self.tabs(isProject: isProject, vm: vm).firstIndex(of: self).map { $0 + 1 }
     }
 
     /// The title at the top of the window, with its shortcut, like "VS Code ⌘2".
-    public func tabTitle(changedFiles: Int, isProject: Bool) -> String {
+    public func tabTitle(changedFiles: Int, isProject: Bool, vm: Bool = false) -> String {
         let title = title(changedFiles: changedFiles)
-        guard let number = shortcutNumber(isProject: isProject) else { return title }
+        guard let number = shortcutNumber(isProject: isProject, vm: vm) else { return title }
         return "\(title) ⌘\(number)"
     }
 
@@ -37,6 +40,7 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         case .network: return "Network"
         case .history: return "Git"
         case .github: return "GitHub"
+        case .vm: return "VM"
         }
     }
 

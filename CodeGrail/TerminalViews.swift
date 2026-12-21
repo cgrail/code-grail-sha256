@@ -88,13 +88,13 @@ struct WorkViewPicker: View {
         Picker("View", selection: Binding(
             get: { model.terminals.shownView(for: path, default: model.settings.defaultView) },
             set: { model.terminals.pickedViews[path] = $0 })) {
-            ForEach(WorkView.tabs(isProject: false), id: \.self) {
-                Text($0.tabTitle(changedFiles: model.changedFileCounts[path] ?? 0, isProject: false)).tag($0)
+            ForEach(WorkView.tabs(isProject: false, vm: model.selectedIsVM), id: \.self) {
+                Text($0.tabTitle(changedFiles: model.changedFileCounts[path] ?? 0, isProject: false, vm: model.selectedIsVM)).tag($0)
             }
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .help("Show an overview, VS Code, a terminal, the git history or the GitHub page of this worktree.")
+        .help("Show an overview, VS Code, the screen of the VM, a terminal, the git history or the GitHub page of this worktree.")
     }
 }
 

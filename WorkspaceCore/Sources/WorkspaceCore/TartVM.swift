@@ -13,6 +13,8 @@ public enum TartError: Error, Equatable, LocalizedError {
 public struct TartVM: Sendable {
     public static let tool = "tart"
     public static let user = "admin"
+    /// The password of `user` in the images of Cirrus Labs.
+    static let password = "admin"
     public static let namePrefix = "cg-"
     /// Installs Tart with Homebrew, in a terminal on the Mac.
     public static let installCommand = "brew trust openai/tools; brew install openai/tools/tart"
@@ -156,6 +158,18 @@ public struct TartVM: Sendable {
     public func startEditor(_ target: EditorTarget, proxy: (host: String, port: UInt16)?, report: @escaping StartReport = { _ in }) async throws {
         report(.step(.editor))
         try await runLogged(["exec", Self.name(for: target), "/bin/sh", "-c", Self.setupScript(for: target, proxy: proxy)], report: report)
+    }
+
+    /// The IP address of the running VM, or `nil` when it has none.
+    public func ip(name: String) async -> String? {
+        guard let result = try? await runner.run(Self.tool, ["ip", name]), result.succeeded else { return nil }
+        let ip = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ip.isEmpty ? nil : ip
+    }
+
+    /// Opens the screen of the VM in Screen Sharing. The images of Cirrus Labs have Screen Sharing on.
+    public static func screenURL(ip: String) -> URL? {
+        URL(string: "vnc://\(user):\(password)@\(ip)")
     }
 
     public func isRunning(_ name: String) async -> Bool {

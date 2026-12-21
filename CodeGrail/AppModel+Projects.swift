@@ -15,9 +15,14 @@ extension AppModel {
         return WorkView.shown(picked: terminals.pickedViews[selectedPath], default: nil, isProject: true)
     }
 
+    /// `true` when the selected folder runs in a VM, so it has the **VM** tab.
+    var selectedIsVM: Bool {
+        selectedTarget.map { settings.runtime($0) == .vm } ?? false
+    }
+
     /// `true` when the selection has `view` at the top of the window.
     func canShow(_ view: WorkView) -> Bool {
-        if selectedTarget != nil { return WorkView.tabs(isProject: false).contains(view) }
+        if selectedTarget != nil { return WorkView.tabs(isProject: false, vm: selectedIsVM).contains(view) }
         return selectedProject != nil && WorkView.tabs(isProject: true).contains(view)
     }
 

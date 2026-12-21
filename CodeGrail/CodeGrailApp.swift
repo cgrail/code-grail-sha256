@@ -43,11 +43,12 @@ struct CodeGrailApp: App {
                 .keyboardShortcut("f", modifiers: .command)
             }
             CommandGroup(after: .toolbar) {
-                // ⌘1 to ⌘5: the views at the top of the window, by their place. A project page has only Overview ⌘1 and Git ⌘2.
+                // ⌘1 to ⌘6: the views at the top of the window, by their place. A project page has only Overview ⌘1 and Git ⌘2.
                 let isProject = model.selectedTarget == nil && model.selectedProject != nil
-                ForEach(WorkView.tabs(isProject: isProject), id: \.self) { view in
+                let vm = model.selectedIsVM
+                ForEach(WorkView.tabs(isProject: isProject, vm: vm), id: \.self) { view in
                     Button("Show \(view.title)") { model.show(view) }
-                        .keyboardShortcut(KeyEquivalent(Character(String(view.shortcutNumber(isProject: isProject) ?? 0))), modifiers: .command)
+                        .keyboardShortcut(KeyEquivalent(Character(String(view.shortcutNumber(isProject: isProject, vm: vm) ?? 0))), modifiers: .command)
                         .disabled(!model.canShow(view))
                 }
                 Button("Open Quickly…") { model.showsQuickOpen = true }

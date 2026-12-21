@@ -42,7 +42,7 @@ extension AppModel {
 
     /// The actions that **Open Quickly** shows after `>`.
     var quickActions: [QuickAction] {
-        QuickAction.available(views: WorkView.tabs(isProject: selectedTarget == nil).filter(canShow),
+        QuickAction.available(views: WorkView.tabs(isProject: selectedTarget == nil, vm: selectedIsVM).filter(canShow),
                               hasProjects: !(snapshot?.projects.isEmpty ?? true),
                               hasPullRequests: !(newWorktreeProjectPath.flatMap { openPullRequests[$0] } ?? []).isEmpty,
                               containerTerminal: selectedTarget.map { settings.runtime($0) != .mac } ?? false,

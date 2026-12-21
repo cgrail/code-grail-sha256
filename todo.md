@@ -1,7 +1,7 @@
 Todo
 
 - [x] offer memory, cpu, storage information for tart as well. similar as for containers
-- [ ] for tart offer a vm tab view next to vs code
+- [x] for tart offer a vm tab view next to vs code
 - [ ] download tart image should not say some 50 gb, but the size is known
 - [ ] is the tart image shared? 40gb is pretty big. don't want to re-download it every time. should be shared and it should also appear as file size with a clear option.
 - [ ] git view does not offer resize of views

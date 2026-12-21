@@ -56,7 +56,7 @@ final class AppSettingsTests: XCTestCase {
         let unknown = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"theme":"neon"}"#.utf8))
         XCTAssertEqual(unknown.theme, .ocean)
         XCTAssertEqual(AppTheme.allCases.map(\.title), ["Ocean", "Grape", "Forest", "Graphite"])
-        XCTAssertEqual(WorkView.allCases.map(\.title), ["Overview", "VS Code", "Terminal", "Network", "Git", "GitHub"])
+        XCTAssertEqual(WorkView.allCases.map(\.title), ["Overview", "VS Code", "Terminal", "Network", "Git", "GitHub", "VM"])
         XCTAssertEqual(EditorAssistant.allCases.map(\.title), ["Claude Code", "Copilot"])
     }
 
@@ -184,6 +184,13 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, isProject: false), "Git (4) ⌘4")
         XCTAssertEqual(WorkView.history.tabTitle(changedFiles: 4, isProject: true), "Git (4) ⌘2")
         XCTAssertEqual(WorkView.network.tabTitle(changedFiles: 0, isProject: false), "Network")
+    }
+
+    func testAFolderInAVMHasTheVMTabAfterVSCode() {
+        XCTAssertEqual(WorkView.tabs(isProject: false, vm: true), [.overview, .editor, .vm, .terminal, .history, .github])
+        XCTAssertEqual(WorkView.vm.tabTitle(changedFiles: 0, isProject: false, vm: true), "VM ⌘3")
+        XCTAssertEqual(WorkView.github.shortcutNumber(isProject: false, vm: true), 6)
+        XCTAssertNil(WorkView.vm.shortcutNumber(isProject: false))
     }
 
     func testStandardStoreIsInApplicationSupport() {

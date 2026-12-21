@@ -166,6 +166,9 @@ struct EditorArea: View {
         } else if let target = model.selectedTarget,
                   model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .github {
             GitHubView(target: target).id(target.path)
+        } else if let target = model.selectedTarget,
+                  model.terminals.shownView(for: target.path, default: model.settings.defaultView) == .vm {
+            VMScreenView(target: target).id(target.path)
         } else if let target = model.selectedTarget {
             let session = model.sessions[target.path]
             switch session?.state {

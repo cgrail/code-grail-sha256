@@ -111,6 +111,17 @@ final class TartVMTests: XCTestCase {
         XCTAssertEqual(Array(runner.calls.dropFirst()), [["tart", "stop", "cg-a", "--timeout", "10"], ["tart", "delete", "cg-a"]])
     }
 
+    func testScreenSharingOpensTheVMAtItsAddress() async {
+        let runner = FakeRunner()
+        runner.on(["tart", "ip", "cg-a"], output: "192.168.64.5\n")
+        let ip = await TartVM(runner: runner).ip(name: "cg-a")
+        XCTAssertEqual(ip, "192.168.64.5")
+        XCTAssertEqual(TartVM.screenURL(ip: "192.168.64.5")?.absoluteString, "vnc://admin:admin@192.168.64.5")
+        runner.on(["tart", "ip", "cg-b"], status: 1)
+        let none = await TartVM(runner: runner).ip(name: "cg-b")
+        XCTAssertNil(none)
+    }
+
     func testImagesAreTheEditionsWithTheGuestAgent() {
         XCTAssertEqual(VMImage.all.map(\.reference), ["ghcr.io/cirruslabs/macos-golden-gate-base:latest",
                                                       "ghcr.io/cirruslabs/macos-golden-gate-xcode:latest",
