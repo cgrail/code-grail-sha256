@@ -109,6 +109,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var projectsWithoutContainer: [String] = []
     /// The projects whose folders run in a macOS VM of Tart, by project path.
     public var projectsInVM: [String] = []
+    /// The targets that run in a VM in place of the runtime of their project, by path.
+    public var pathsInVM: [String] = []
+    /// The targets that run in a container in place of the runtime of their project, by path.
+    public var pathsInContainer: [String] = []
     /// The environments that the projects can pick, in the order of the settings.
     public var environments: [ContainerEnvironment] = []
     /// The `ContainerEnvironment.id` of each project, by project path. A project without one uses **Default**.
@@ -119,10 +123,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// `false` when the folder runs on the Mac or in a VM.
     public func usesContainer(_ target: EditorTarget) -> Bool { runtime(target) == .container }
 
-    /// `false` runs the folder on the Mac in place of the container or the VM of its project.
-    public mutating func setUsesContainer(_ uses: Bool, path: String) {
-        Self.set(!uses, path: path, in: &pathsWithoutContainer)
-    }
 
     public mutating func setUpdatesAutomatically(_ updates: Bool, path: String) {
         Self.set(updates, path: path, in: &autoUpdatePaths)
@@ -198,6 +198,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case autoUpdatePaths
         case projectsWithoutContainer
         case projectsInVM
+        case pathsInVM
+        case pathsInContainer
         case environments
         case environmentIDs
     }
@@ -231,6 +233,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         autoUpdatePaths = try container.decodeIfPresent([String].self, forKey: .autoUpdatePaths) ?? []
         projectsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .projectsWithoutContainer) ?? []
         projectsInVM = try container.decodeIfPresent([String].self, forKey: .projectsInVM) ?? []
+        pathsInVM = try container.decodeIfPresent([String].self, forKey: .pathsInVM) ?? []
+        pathsInContainer = try container.decodeIfPresent([String].self, forKey: .pathsInContainer) ?? []
         environments = try container.decodeIfPresent([ContainerEnvironment].self, forKey: .environments) ?? []
         environmentIDs = try container.decodeIfPresent([String: UUID].self, forKey: .environmentIDs) ?? [:]
     }

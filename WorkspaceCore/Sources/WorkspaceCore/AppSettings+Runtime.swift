@@ -21,7 +21,22 @@ extension AppSettings {
     }
 
     public func runtime(_ target: EditorTarget) -> FolderRuntime {
-        pathsWithoutContainer.contains(target.path) ? .mac : runtime(projectPath: target.projectPath)
+        folderRuntime(path: target.path) ?? runtime(projectPath: target.projectPath)
+    }
+
+    /// The runtime that the folder selected in place of the runtime of its project, or `nil`.
+    public func folderRuntime(path: String) -> FolderRuntime? {
+        if pathsWithoutContainer.contains(path) { return .mac }
+        if pathsInVM.contains(path) { return .vm }
+        return pathsInContainer.contains(path) ? .container : nil
+    }
+
+    /// Selects the runtime of one folder. The runtime of its project removes the own selection of the folder.
+    public mutating func setRuntime(_ runtime: FolderRuntime, for target: EditorTarget) {
+        let own = runtime == self.runtime(projectPath: target.projectPath) ? nil : runtime
+        Self.set(own == .mac, path: target.path, in: &pathsWithoutContainer)
+        Self.set(own == .vm, path: target.path, in: &pathsInVM)
+        Self.set(own == .container, path: target.path, in: &pathsInContainer)
     }
 
     public mutating func setRuntime(_ runtime: FolderRuntime, projectPath: String) {

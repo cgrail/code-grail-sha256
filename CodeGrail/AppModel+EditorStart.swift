@@ -128,9 +128,9 @@ extension AppModel {
         await localEditor.stop()
     }
 
-    /// Turns the container of `target` on or off, and starts its editor again the other way.
-    func setUsesContainer(_ uses: Bool, for target: EditorTarget) {
-        changeContainers(of: [target]) { $0.setUsesContainer(uses, path: target.path) }
+    /// Runs `target` on the Mac, in a container or in a VM, and starts its editor again the new way.
+    func setRuntime(_ runtime: FolderRuntime, for target: EditorTarget) {
+        changeContainers(of: [target]) { $0.setRuntime(runtime, for: target) }
     }
 
     /// Runs all folders of `project` on the Mac, in containers or in VMs.

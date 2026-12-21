@@ -93,19 +93,20 @@ final class AppSettingsTests: XCTestCase {
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
-                                   "projectsInVM", "environments", "environmentIDs"])
+                                   "projectsInVM", "pathsInVM", "pathsInContainer", "environments", "environmentIDs"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {
         let target = Sample.worktree("a", project: "app")
         var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         XCTAssertTrue(settings.usesContainer(target))
-        settings.setUsesContainer(false, path: target.path)
-        settings.setUsesContainer(false, path: target.path)
+        settings.setRuntime(.mac, for: target)
+        settings.setRuntime(.mac, for: target)
         XCTAssertEqual(settings.pathsWithoutContainer, [target.path])
         XCTAssertFalse(settings.usesContainer(target))
-        settings.setUsesContainer(true, path: target.path)
+        settings.setRuntime(.container, for: target)
         XCTAssertTrue(settings.usesContainer(target))
+        XCTAssertNil(settings.folderRuntime(path: target.path), "the runtime of the project needs no own selection")
     }
 
     func testTheSwitchOfAProjectTurnsOffTheContainersOfAllItsFolders() throws {
@@ -130,9 +131,17 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(settings.projectsWithoutContainer, [])
         XCTAssertEqual(settings.runtime(project.mainCheckout), .vm)
         XCTAssertFalse(settings.usesContainer(worktree))
-        settings.setUsesContainer(false, path: worktree.path)
+        settings.setRuntime(.mac, for: worktree)
         XCTAssertEqual(settings.runtime(worktree), .mac)
         XCTAssertEqual(settings.runtime(projectPath: project.path), .vm)
+        settings.setRuntime(.container, for: worktree)
+        XCTAssertEqual(settings.pathsWithoutContainer, [])
+        XCTAssertEqual(settings.pathsInContainer, [worktree.path])
+        XCTAssertEqual(settings.runtime(worktree), .container)
+        settings.setRuntime(.mac, projectPath: project.path)
+        settings.setRuntime(.vm, for: project.mainCheckout)
+        XCTAssertEqual(settings.runtime(project.mainCheckout), .vm)
+        XCTAssertEqual(settings.runtime(worktree), .container, "the own selection of a folder stays")
         XCTAssertEqual(FolderRuntime.allCases.map(\.title), ["Mac", "Container", "VM"])
     }
 

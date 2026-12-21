@@ -3,7 +3,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// The container of a worktree in the overview: its status, **Restart**, graphs of its CPU and memory use,
-/// and the data it received and sent today. **Use a Container** off runs VS Code and the terminal on the Mac.
+/// and the data it received and sent today. The **Sandbox** card above it selects the container, the VM or the Mac.
 struct ContainerCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -13,8 +13,6 @@ struct ContainerCard: View {
         let session = model.sessions[target.path]
         let runtime = model.settings.runtime(target)
         let usesContainer = runtime == .container
-        let projectRuntime = model.settings.runtime(projectPath: target.projectPath)
-        let sandbox = projectRuntime == .vm ? "VM" : "Container"
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: TerminalProfile.sandbox(runtime, macShells: []).symbol).foregroundStyle(.secondary)
@@ -25,15 +23,6 @@ struct ContainerCard: View {
                         .lineLimit(1).textSelection(.enabled)
                 }
                 Spacer()
-                Toggle("Use a \(sandbox)", isOn: Binding(get: { runtime != .mac },
-                                                          set: { model.setUsesContainer($0, for: target) }))
-                    .toggleStyle(.switch)
-                    .disabled(projectRuntime == .mac)
-                    .help(projectRuntime == .mac
-                          ? "The project runs all its folders on the Mac. Select Container or VM in the page of the project."
-                          : runtime != .mac
-                          ? "Turn off to run VS Code and the terminal on the Mac. Then the sandbox of the \(sandbox.lowercased()) does not protect your Mac."
-                          : "VS Code and the terminal run on the Mac, without the sandbox of a \(sandbox.lowercased()).")
                 Button(session == nil ? "Start" : "Restart", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
                     .controlSize(.large)
             }
@@ -54,13 +43,6 @@ struct ContainerCard: View {
             if let name = session?.containerName, usesContainer {
                 Divider()
                 usage(name)
-            }
-            if runtime == .vm {
-                Divider()
-                Label("macOS with Xcode runs in a VM of Tart. The VM sees only this folder, but it has no firewall: it can reach any host.",
-                      systemImage: "info.circle")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             if runtime == .mac {
                 Divider()

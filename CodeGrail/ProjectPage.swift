@@ -39,7 +39,8 @@ struct ProjectPage: View {
             }
             .padding(.horizontal, 4)
             .padding(.bottom, 8)
-            SandboxCard(project: project)
+            SandboxCard(intro: "Select where VS Code, the terminal and the agents of all folders of this project run, also of new worktrees. An editor that runs starts again in the new place.",
+                        selected: model.settings.runtime(projectPath: project.path)) { model.setRuntime($0, for: project) }
             worktreesCard
             BranchesCard(project: project)
             if !pullRequests.isEmpty {
