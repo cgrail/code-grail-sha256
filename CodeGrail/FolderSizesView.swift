@@ -2,9 +2,11 @@ import SwiftUI
 import WorkspaceCore
 
 /// What uses the disk space of a folder: a list of its files and folders, and a map where the area shows the size.
-/// A click on a folder shows its content. A sub view of the overview, with **Back** in the toolbar.
+/// A click on a folder shows its content. A sub view of the overview, a project page or **Home**, with **Back** in the toolbar.
+/// On a project page and **Home**, a menu at the top right selects the main checkout or a worktree.
 struct FolderSizesView: View {
     @Environment(\.theme) private var theme
+    @Environment(AppModel.self) private var model
     let path: String
     @State private var root: FolderSize?
     @State private var isMeasuring = true
@@ -18,6 +20,14 @@ struct FolderSizesView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Folder Sizes").font(.largeTitle.weight(.bold))
                     FolderLine(path: ([path] + shown).joined(separator: "/"))
+                }
+                Spacer(minLength: 16)
+                if projectFolders.count > 1 {
+                    Picker("Folder", selection: Binding(get: { path }, set: { model.folderSizesPath = $0 })) {
+                        ForEach(projectFolders) { Text($0.name).tag($0.path) }
+                    }
+                    .fixedSize()
+                    .help("Show the main checkout or a worktree of the project")
                 }
             }
             if let folder = root?.folder(at: shown) {
@@ -43,6 +53,13 @@ struct FolderSizesView: View {
             root = await FolderSize.scan(path: path)
             isMeasuring = false
         }
+    }
+
+    /// The folders of the project. Empty on the overview of a folder, which shows only its own sizes.
+    private var projectFolders: [EditorTarget] {
+        guard model.selectedTarget == nil, let projectPath = model.snapshot?.target(withPath: path)?.projectPath,
+              let project = model.snapshot?.projects.first(where: { $0.path == projectPath }) else { return [] }
+        return [project.mainCheckout] + project.worktrees
     }
 
     private func open(_ item: FolderSize) {

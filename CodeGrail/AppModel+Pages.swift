@@ -17,11 +17,9 @@ extension AppModel {
         return nil
     }
 
-    /// The folder of **Folder Sizes** when it shows on the overview of the folder.
+    /// The folder of **Folder Sizes** when it shows on **Home**, or on the overview of the folder or its project.
     var shownFolderSizesPath: String? {
-        guard let path = folderSizesPath, path == selectedPath,
-              terminals.shownView(for: path, default: defaultView(for: path)) == .overview else { return nil }
-        return path
+        shownView == nil || shownView == .overview ? folderSizesPath : nil
     }
 
     /// `true` while a sub view shows in place of the content, with **Back** at the top.

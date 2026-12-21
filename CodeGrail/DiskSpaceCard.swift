@@ -2,7 +2,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// The disk space of projects: their folders and the data of their containers.
-/// **Clean Up…** deletes the data of the containers that do not run, and runs `git gc` in the project.
+/// A click on a project shows **Folder Sizes** of its main checkout. **Clean Up…** deletes the data of the containers that do not run, and runs `git gc` in the project.
 /// With `showsUnused`, a last row shows the data of folders that are gone, for example of removed worktrees,
 /// and a row shows the macOS images that Tart downloaded for the VMs.
 struct DiskSpaceCard: View {
@@ -75,7 +75,19 @@ struct DiskSpaceCard: View {
 
     private func row(_ cleanUp: CleanUp, folders: Int64?, data: Int64) -> some View {
         GridRow {
-            Text(cleanUp.name).fontWeight(.medium).lineLimit(1)
+            if let project = cleanUp.project {
+                Button { model.folderSizesPath = project.mainCheckout.path } label: {
+                    HStack(spacing: 6) {
+                        Text(cleanUp.name).fontWeight(.medium).lineLimit(1)
+                        Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(.tertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Show the folder sizes of \(project.name)")
+            } else {
+                Text(cleanUp.name).fontWeight(.medium).lineLimit(1)
+            }
             Text(folders.map(Self.text) ?? "")
             Text(Self.text(data))
             if running.contains(cleanUp.name) {
