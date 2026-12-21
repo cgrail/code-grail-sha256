@@ -93,6 +93,7 @@ final class AppModel {
         terminals.runtime = { [weak self] in self?.runtime($0) ?? .container }
         terminals.commandRan = { [weak self] in self?.recordCommand($0, path: $1) }
         terminals.linkClicked = { [weak self] in self?.openTerminalLink($0, path: $1, inContainer: $2) }
+        webViews.openLink = { [weak self] in self?.openEditorLink($0, editor: $1, path: $2) }
         terminals.hiddenViews = { [weak self] in self?.settings.hiddenViews ?? [] }
         Task {
             await localEditor.stop()

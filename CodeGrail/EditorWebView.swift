@@ -9,11 +9,15 @@ final class WebViewStore {
     private var views: [String: EditorWebView] = [:]
     /// Files to open, by target path, for editors that have no web view yet.
     private var pendingFiles: [String: String] = [:]
+    /// Opens a link of the editor in `path` on the Mac: the link, the address of the editor and the path.
+    var openLink: (URL, URL, String) -> Void = { url, _, _ in NSWorkspace.shared.open(url) }
 
     func webView(path: String, url: URL) -> EditorWebView {
         if let view = views[path], view.editorURL == url { return view }
         let file = pendingFiles.removeValue(forKey: path)
-        let view = EditorWebView(editorURL: url, loading: file.map { QuickOpen.editorURL(url, opening: $0) } ?? url)
+        let view = EditorWebView(editorURL: url, loading: file.map { QuickOpen.editorURL(url, opening: $0) } ?? url) { [weak self] in
+            self?.openLink($0, url, path)
+        }
         views[path] = view
         return view
     }
@@ -43,6 +47,7 @@ final class WebViewStore {
 /// A web view that sends the editor shortcuts to the editor instead of the app menu.
 final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     let editorURL: URL
+    private let openLink: (URL) -> Void
 
     /// Shortcuts that stay with the app: quit, hide, minimize, settings and the Edit menu.
     private static let appKeys: Set<String> = ["q", "h", "m", ",", "c", "v", "x", "a", "z"]
@@ -51,8 +56,10 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     private static let menuKeys: Set<String> = ["1", "2", "3", "4", "5", "g"]
 
     /// - Parameter url: the first address to load: `editorURL`, or an address that also opens a file.
-    init(editorURL: URL, loading url: URL) {
+    /// - Parameter openLink: opens a link on the Mac, with the port on the Mac for a server in the container.
+    init(editorURL: URL, loading url: URL, openLink: @escaping (URL) -> Void) {
         self.editorURL = editorURL
+        self.openLink = openLink
         let configuration = WKWebViewConfiguration()
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
         super.init(frame: .zero, configuration: configuration)
@@ -102,7 +109,7 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     // Links and sign-in pages open in the default browser of the Mac.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = navigationAction.request.url { NSWorkspace.shared.open(url) }
+        if let url = navigationAction.request.url { openLink(url) }
         return nil
     }
 
@@ -114,7 +121,7 @@ final class EditorWebView: WKWebView, WKUIDelegate, WKNavigationDelegate {
             decisionHandler(.allow)
             return
         }
-        NSWorkspace.shared.open(url)
+        openLink(url)
         decisionHandler(.cancel)
     }
 }

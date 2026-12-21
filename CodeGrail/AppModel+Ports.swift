@@ -62,7 +62,20 @@ extension AppModel {
     /// Opens a link that the user clicked in a terminal. In a container, a link to one of its servers,
     /// like `http://localhost:3000`, opens with the port on the Mac.
     func openTerminalLink(_ link: String, path: String, inContainer: Bool) {
-        switch ContainerPortReport.terminalLink(link, forwards: inContainer ? sessions[path]?.ports ?? [] : nil) {
+        open(ContainerPortReport.terminalLink(link, forwards: inContainer ? sessions[path]?.ports ?? [] : nil), link: link, path: path)
+    }
+
+    /// Opens a link of VS Code, like a page that a program in its terminal opens with `$BROWSER`.
+    /// In a container, a link to one of its servers opens with the port on the Mac.
+    func openEditorLink(_ url: URL, editor: URL, path: String) {
+        let name = sessions[path]?.containerName
+        let inContainer = name.map { !TartVM.isVM($0) && $0 != LocalEditor.routeName } ?? false
+        open(ContainerPortReport.editorLink(url, editor: editor, forwards: inContainer ? sessions[path]?.ports ?? [] : nil),
+             link: url.absoluteString, path: path)
+    }
+
+    private func open(_ action: ContainerPortReport.OpenAction, link: String, path: String) {
+        switch action {
         case .open(let url): NSWorkspace.shared.open(url)
         case .wait(let port): portNotice = PortNotice(link: link, path: path, port: port)
         case .ignore: break

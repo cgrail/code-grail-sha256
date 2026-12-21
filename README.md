@@ -291,7 +291,7 @@ The ports in `forwardPorts` of `.devcontainer/devcontainer.json` stay forwarded 
 
 A click on a link in a terminal opens it in the browser on the Mac. In a container terminal, a link to a server of the container, like `http://localhost:3000/`, opens with its port on the Mac. If no server listens on the port, a bar at the top tells you. The terminal opens only `http` and `https` links.
 
-When a program in the container opens a page with `xdg-open`, like `vite --open`, the browser on the Mac opens it with the port on the Mac.
+When a program in the container opens a page with `xdg-open`, like `vite --open`, the browser on the Mac opens it with the port on the Mac. A link in VS Code, and a page that a program in the terminal of VS Code opens, also get the port on the Mac: with the mapping 3000 to 4711, `http://localhost:3000` opens as `http://localhost:4711`.
 The app opens only pages of servers in the container, like `http://localhost:3000`. It does not open other addresses, because a program in the container sends them.
 
 ## Open Quickly

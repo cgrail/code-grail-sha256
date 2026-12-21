@@ -37,6 +37,20 @@ final class ContainerPortsTests: XCTestCase {
         XCTAssertEqual(link("file:///etc/passwd", nil), .ignore)
     }
 
+    func testALinkOfVSCodeToAServerOfTheContainerOpensWithItsPortOnTheMac() {
+        let editor = URL(string: "http://localhost:4711/container/abc/")!
+        let forwards = [PortForward(containerPort: 3000, hostPort: 4711 + 1)]
+        func link(_ text: String, _ forwards: [PortForward]?) -> ContainerPortReport.OpenAction {
+            ContainerPortReport.editorLink(URL(string: text)!, editor: editor, forwards: forwards)
+        }
+        XCTAssertEqual(link("http://localhost:3000/login", forwards), .open(URL(string: "http://localhost:4712/login")!))
+        XCTAssertEqual(link("http://127.0.0.1:5173/", forwards), .wait(port: 5173))
+        XCTAssertEqual(link("http://localhost:4711/other", forwards), .open(URL(string: "http://localhost:4711/other")!),
+                       "a page of VS Code itself")
+        XCTAssertEqual(link("mailto:a@b.c", forwards), .open(URL(string: "mailto:a@b.c")!))
+        XCTAssertEqual(link("http://localhost:3000/", nil), .open(URL(string: "http://localhost:3000/")!), "VS Code on the Mac")
+    }
+
     func testReadsTheAddressOfTheContainer() async {
         let runner = FakeRunner()
         runner.on(["container", "inspect", "ww-a"], output: #"[{"id":"ww-a","configuration":{"networks":[{"network":"default"}]},"status":{"state":"running","networks":[{"ipv4Address":"192.168.64.57/24","ipv4Gateway":"192.168.64.1"}]}}]"#)

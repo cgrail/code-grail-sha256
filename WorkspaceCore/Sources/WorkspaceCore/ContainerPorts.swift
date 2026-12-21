@@ -43,6 +43,15 @@ public struct ContainerPortReport: Equatable, Sendable {
         return .open(url)
     }
 
+    /// What a link of VS Code opens, like a page that a program in its terminal opens. `editor` is the address of VS Code,
+    /// `forwards` the ports of its container, or `nil` without a container. The pages of VS Code itself
+    /// and links that are not web pages open as they are.
+    public static func editorLink(_ url: URL, editor: URL, forwards: [PortForward]?) -> OpenAction {
+        let isEditor = url.host == editor.host && url.port == editor.port
+        guard !isEditor, forwards != nil, ["http", "https"].contains(url.scheme?.lowercased()) else { return .open(url) }
+        return terminalLink(url.absoluteString, forwards: forwards)
+    }
+
     public static func action(for request: String, forwards: [PortForward]) -> OpenAction {
         guard var components = URLComponents(string: request), ["http", "https"].contains(components.scheme?.lowercased()),
               let host = components.host?.lowercased(), ["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"].contains(host)
