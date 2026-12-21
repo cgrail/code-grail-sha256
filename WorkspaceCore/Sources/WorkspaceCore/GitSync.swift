@@ -51,6 +51,12 @@ public struct GitSync: Sendable {
         try await runner.runChecked("git", HostGit.arguments(in: projectPath, Self.gitHubSignIn + ["fetch", "--all", "--prune", "--quiet"]))
     }
 
+    /// The time of the last fetch of a project, also of a fetch in a terminal or a container:
+    /// git writes `.git/FETCH_HEAD` on each fetch. `nil` before the first fetch.
+    public static func lastFetch(projectPath: String) -> Date? {
+        try? FileManager.default.attributesOfItem(atPath: projectPath + "/.git/FETCH_HEAD")[.modificationDate] as? Date
+    }
+
     /// `nil` when the branch has no upstream branch or git fails.
     public func status(of target: EditorTarget, against other: String = "@{upstream}") async -> BranchSync? {
         let arguments = HostGit.arguments(in: target.path, ["rev-list", "--left-right", "--count", "HEAD..." + other])

@@ -267,7 +267,8 @@ A folder in a macOS VM also has **VM** after **VS Code** (⌘3). The views after
 The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network.
 
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder.
-- A row under the name has buttons in one style: an icon, a title and a line under it. **Fetch** fetches the project and counts the commits again. Next to it are **Push** and the button of the main branch. **Update Automatically** is at the end of the row. After each fetch, it moves the branch to the newest commits of the remote when no file is changed and the branch has no own commits.
+- A row under the name has buttons in one style: an icon, a title and a line under it. **Fetch** fetches the project and counts the commits again. Its line shows the time of the last fetch, for example "Last fetched 3 min. ago", also of a fetch in the terminal. Next to it are **Push** and the button of the main branch.
+- **Update Automatically** is at the top right. After each fetch, it moves the branch to the newest commits of the remote when no file is changed and the branch has no own commits.
 - **Push** shows when the branch has commits that its upstream branch does not have, with a line like **3 commits not pushed** and a badge with the count. It pushes them with git on the Mac, without the hooks of the project. A branch without an upstream branch shows **The branch is not on the remote**: the push makes the branch of the same name on `origin`. **Git** shows the same button above the history.
 - **Git history** shows the last 5 commits on a time line, with their branches and tags. **Show All** switches to **Git**.
 - **Commands** shows the 5 commands that you ran most in the terminal of this folder, for example `npm install` or `mvn clean install`. Click one to type it in the terminal of the folder. Press Return to run it.

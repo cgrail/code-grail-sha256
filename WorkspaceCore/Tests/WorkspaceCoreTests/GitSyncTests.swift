@@ -16,6 +16,17 @@ final class GitSyncTests: XCTestCase {
         XCTAssertEqual(BranchSync(ahead: 0, behind: 0).summary, "Up to date")
     }
 
+    func testLastFetchIsTheTimeOfFetchHead() throws {
+        let project = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: project) }
+        try FileManager.default.createDirectory(at: project.appendingPathComponent(".git"), withIntermediateDirectories: true)
+        XCTAssertNil(GitSync.lastFetch(projectPath: project.path))
+        let fetched = Date(timeIntervalSince1970: 1_700_000_000)
+        FileManager.default.createFile(atPath: project.path + "/.git/FETCH_HEAD", contents: Data(),
+                                       attributes: [.modificationDate: fetched])
+        XCTAssertEqual(GitSync.lastFetch(projectPath: project.path), fetched)
+    }
+
     func testFastForwardOnlyWhenBehindWithoutOwnCommits() {
         XCTAssertTrue(BranchSync(ahead: 0, behind: 2).canFastForward)
         XCTAssertFalse(BranchSync(ahead: 1, behind: 2).canFastForward)

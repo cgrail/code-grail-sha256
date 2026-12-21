@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import WorkspaceCore
 
-/// The state of one worktree at a glance. The header has the branch, and a row with **Fetch**, **Push**, the main branch card and **Update Automatically**.
+/// The state of one worktree at a glance. The header has the branch, and a row with **Fetch**, **Push**, and the main branch card. **Update Automatically** is at the top right.
 /// Below it, cards show the git history and the changed files, and then the container and the network.
 /// A folder without a container has no network card.
 struct OverviewView: View {
@@ -92,12 +92,17 @@ struct OverviewView: View {
                     }
                     FolderLine(path: target.path)
                 }
+                Spacer(minLength: 16)
+                if target.branch != nil { updateToggle.frame(maxWidth: 360, alignment: .trailing) }
             }
             // One row of actions under the name, so the header uses the full width.
             HStack(spacing: 12) {
                 Button { fetch() } label: {
-                    ActionCardLabel(systemImage: "arrow.clockwise", title: isFetching ? "Fetching…" : "Fetch",
-                                    detail: "Get the new commits of the remote", isBusy: isFetching)
+                    // Counts the time since the last fetch up every second.
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        ActionCardLabel(systemImage: "arrow.clockwise", title: isFetching ? "Fetching…" : "Fetch",
+                                        detail: fetchDetail(now: context.date), isBusy: isFetching)
+                    }
                 }
                 .buttonStyle(.plain)
                 .actionCard()
@@ -107,26 +112,33 @@ struct OverviewView: View {
                 if let mainStatus {
                     MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
                 }
-                if target.branch != nil {
-                    Toggle(isOn: Binding(
-                        get: { model.settings.autoUpdatePaths.contains(target.path) },
-                        set: { model.settings.setUpdatesAutomatically($0, path: target.path) })) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Update Automatically").font(.headline)
-                            Text("After each fetch, move the branch and its files to the newest commit of the remote. Only when there are no changed files and no own commits.")
-                                .font(.caption).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .toggleStyle(.checkbox)
-                    .padding(.horizontal, 14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
-                }
             }
         }
         .padding(.horizontal, 4)
         .padding(.bottom, 8)
+    }
+
+    private var updateToggle: some View {
+        Toggle(isOn: Binding(
+            get: { model.settings.autoUpdatePaths.contains(target.path) },
+            set: { model.settings.setUpdatesAutomatically($0, path: target.path) })) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Update Automatically").font(.headline)
+                Text("After each fetch, move the branch and its files to the newest commit of the remote. Only when there are no changed files and no own commits.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .toggleStyle(.checkbox)
+        .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
+    }
+
+    /// For example "Last fetched 3 min. ago". Git writes the time of each fetch, also of a fetch in the terminal.
+    private func fetchDetail(now: Date) -> String {
+        guard let lastFetch = GitSync.lastFetch(projectPath: target.projectPath) else { return "Never fetched" }
+        // A fetch of this second shows "now", not "in 0 sec.".
+        let fetched = min(lastFetch, now)
+        return "Last fetched " + fetched.formatted(.relative(presentation: .named, unitsStyle: .abbreviated))
     }
 
     private func fetch() {
