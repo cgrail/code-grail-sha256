@@ -16,6 +16,8 @@ struct SandboxCard: View {
     let selected: FolderRuntime
     /// On the overview of a folder: the runtime of its project, which the card marks.
     var projectRuntime: FolderRuntime?
+    /// On the overview of a folder: the folder, for the ports of its container.
+    var folderPath: String?
     let select: (FolderRuntime) -> Void
 
     var body: some View {
@@ -41,6 +43,10 @@ struct SandboxCard: View {
                 Divider()
                 if model.containerToolMissing { ContainerToolMissingNotice() }
                 NetworkAccessRow(projectPath: projectPath)
+                if let folderPath {
+                    Divider()
+                    PortForwardingRow(path: folderPath)
+                }
             }
             if selected == .vm {
                 Divider()

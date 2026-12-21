@@ -258,15 +258,15 @@ The Mac can reach servers in the container, for example a web app on port 3000. 
 
 1. Start the server in the container, for example `npm run dev`.
 2. Within some seconds, the app forwards its port to the same port on the Mac.
-3. Click **Ports** in the toolbar and select the port, or click its link in the **Network** card of **Overview**. The browser opens `http://localhost:<port>`.
+3. Click **Ports** in the toolbar and select the port, or click its link in **Port Forwarding** of the **Sandbox** card in **Overview**. The browser opens `http://localhost:<port>`.
 
 A relay in the container finds the servers of the user `dev` each second. VS Code and its extensions stay out.
 The server can listen only on `localhost`: the relay makes it reachable on the address of the container.
 When the server stops, the app stops the forward and the port on the Mac is free again.
 If another program on the Mac uses the port, the app selects a free port. The **Ports** menu shows it.
-A click on a link to a port that is not forwarded shows a bar with **Forward Port**. It adds the port to **Ports** of this container and opens the link.
+A click on a link to a port that is not forwarded shows a bar with **Forward Port**. It adds the port to **Port Forwarding** of this container and opens the link.
 
-**Ports** in the **Network** card sets ports of this container only. Press Return to apply them, without a restart:
+The field under **Port Forwarding** in the **Sandbox** card of a folder sets ports of this container only. Press Return to apply them, without a restart:
 
 - `3000` forwards port 3000 also before a server listens on it.
 - `3000:4000` forwards port 3000 of the container to port 4000 on the Mac.
@@ -304,7 +304,7 @@ The header is at the top. Below it, cards show the git history and the changed f
 - **Changed files** lists the files that are not committed, with their folder and their status, for example **Modified** or **Untracked**. It shows the first 8 files. **Review** switches to **Git**, where you can see the diffs and commit.
 - **Container** shows the status of the container and its name. **Restart** starts the container again. Graphs show the CPU use and the memory use of the last minutes. When the programs use 90% or more of the memory, **Add 2 GB and Restart** gives each container and VM of the project 2 GB more and starts this one again. **Today** shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/CodeGrail/usage.json`, so it stays when the app or the container starts again.
 - **VM** shows the same for a macOS VM. The app reads the numbers in the VM through the guest agent of Tart. **Disk** shows the space that the disk of the VM uses on the Mac, and the size of the disk.
-- **Network** shows the last 3 connections of the container and, in red, how many connections the firewall blocked. **Show All** switches to **Network**. Below the connections, each forwarded port has a link, for example **localhost:3000**.
+- **Network** shows the last 3 connections of the container and, in red, how many connections the firewall blocked. **Show All** switches to **Network**.
 
 The button of the main branch in the header compares the branch with the default branch of `origin`, for example `origin/main`. Its line shows how many commits the branch is ahead and behind, for example "1 ahead, 3 behind". The arrow at its right opens a menu with all actions.
 The app fetches first. Then:
@@ -482,7 +482,7 @@ Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settin
 
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
 - **Network Access…** in the **Sandbox** card shows the network rules of the containers and VMs of a project in place of the page. **Back** (⌘[) returns. Each change saves at once. **Limited** allows the hosts of the list, one host per line. Up to version 0.3 the settings had **Firewall** and **More allowed hosts** for all projects. They do not apply anymore: add such hosts to the list of each project. To turn the firewall off, select **Full**. A host does not include its subdomains. In a VM, `*.example.com` allows all subdomains of `example.com`. The firewall of a container skips these lines, because it allows exact host names only. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
-- **Forwarded ports** is gone: each container finds its servers, and the **Network** card of a folder sets its ports. The ports of this setting up to version 0.3 do not apply anymore.
+- **Forwarded ports** is gone: each container finds its servers, and **Port Forwarding** in the **Sandbox** card of a folder sets its ports. The ports of this setting up to version 0.3 do not apply anymore.
 - **Views**: turn off **VS Code**, **Git** or **GitHub** if you do not use them. A view that is off has no place at the top of the window and no shortcut, and the shortcuts of the views after it move one number down. A link in a card, like **Show All** in the history, still opens it.
 - **Theme**: **System** (the default, follows macOS), **Light**, **Dark** or **Retro**, for the app, VS Code and the terminal. **Retro** is blue and light blue, like the start screen of an 8-bit home computer. VS Code changes between light and dark at once. **Retro** applies to VS Code when an editor starts again.
 - **Accent color**: the color of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**. **Retro** has its own colors.

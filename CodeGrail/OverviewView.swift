@@ -18,7 +18,6 @@ struct OverviewView: View {
     @State private var isFetching = false
 
     var body: some View {
-        let session = model.sessions[target.path]
         CardPage {
             header
             Grid(horizontalSpacing: 20, verticalSpacing: 20) {
@@ -39,14 +38,15 @@ struct OverviewView: View {
                 GridRow {
                     SandboxCard(projectPath: target.projectPath, intro: "Where VS Code, the terminal and the agents of this folder run. The other folders stay.",
                                 selected: model.settings.runtime(target),
-                                projectRuntime: model.settings.runtime(projectPath: target.projectPath)) { model.setRuntime($0, for: target) }
+                                projectRuntime: model.settings.runtime(projectPath: target.projectPath),
+                                folderPath: target.path) { model.setRuntime($0, for: target) }
                         .gridCellColumns(2)
                 }
                 GridRow {
                     // On the Mac, the app sees no network of the folder: the firewall is in the container.
                     if model.settings.usesContainer(target) {
                         ContainerCard(target: target)
-                        NetworkCard(path: target.path, connections: model.settings.containerSettings(projectPath: target.projectPath).firewallEnabled ? connections : nil, ports: session?.ports ?? []) {
+                        NetworkCard(connections: model.settings.containerSettings(projectPath: target.projectPath).firewallEnabled ? connections : nil) {
                             model.terminals.showNetwork(path: target.path, default: model.settings.defaultView)
                         }
                         .frame(width: 400)

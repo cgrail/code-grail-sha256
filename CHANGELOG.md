@@ -2,7 +2,8 @@
 
 ## 0.3.0
 
-- The app forwards the servers of a container again. Before, it did not find the address of the container, so it forwarded no port. A click on a link in a container terminal to a port that is not forwarded shows a bar with **Forward Port**: it adds the port to **Ports** of the container and opens the link.
+- **Port Forwarding** is in the **Sandbox** card of a folder, below **Network**. It shows a link for each forwarded port and the field for the ports of this container. The **Network** card shows only the connections.
+- The app forwards the servers of a container again. Before, it did not find the address of the container, so it forwarded no port. A click on a link in a container terminal to a port that is not forwarded shows a bar with **Forward Port**: it adds the port to **Port Forwarding** of the container and opens the link.
 - A command button runs its command in a container or VM shell at once. In a shell on the Mac, it still only types the command, because a program in the container can make up a command.
 - A click on a link in a terminal opens it in the browser. Before, nothing happened. In a container terminal, a link like `http://localhost:3000/` opens with the port of the server on the Mac.
 - The app forwards the servers of a container to the Mac by itself, for example a web app on port 3000. A relay in the container finds them each second, also servers that listen only on `localhost`. When a server stops, its port on the Mac is free again. **Ports** in the **Network** card of a folder sets ports of this container only, like `3000:4000` for port 4000 on the Mac. **Forwarded ports** in **Settings** is gone. `xdg-open` in the container, like `vite --open`, opens the page in the browser on the Mac. The image version is 29, so the app builds the image again.
