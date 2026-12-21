@@ -63,7 +63,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// The `TerminalProfile.id` that a new terminal tab runs.
     public var defaultTerminal = TerminalProfile.container.id
     /// The targets whose branch moves forward after each fetch when no file is changed, by path.
+    /// Since **Update Automatically** is on by default, `pathsWithoutAutoUpdate` decides. Older versions read this key.
     public var autoUpdatePaths: [String] = []
+    /// The targets where the user turned **Update Automatically** off, by path.
+    public var pathsWithoutAutoUpdate: [String] = []
     /// The targets that run VS Code and the terminal on the Mac, without a container, by path.
     public var pathsWithoutContainer: [String] = []
     /// The projects whose folders all run without a container, also the worktrees that come later, by project path.
@@ -93,14 +96,18 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public func usesContainer(_ target: EditorTarget) -> Bool { runtime(target) == .container }
 
 
+    /// **Update Automatically** of the folder in `path`. It is on by default.
+    public func updatesAutomatically(_ path: String) -> Bool { !pathsWithoutAutoUpdate.contains(path) }
+
     public mutating func setUpdatesAutomatically(_ updates: Bool, path: String) {
         Self.set(updates, path: path, in: &autoUpdatePaths)
+        Self.set(!updates, path: path, in: &pathsWithoutAutoUpdate)
     }
 
     /// Tells if a fetch moves the branch of `path` forward: with the setting for all branches,
     /// or with the switch of the folder when `changedFiles` is 0.
     public func updatesAfterFetch(_ path: String, changedFiles: Int?) -> Bool {
-        autoUpdateBranches || (autoUpdatePaths.contains(path) && changedFiles == 0)
+        autoUpdateBranches || (updatesAutomatically(path) && changedFiles == 0)
     }
 
     static func set(_ isIn: Bool, path: String, in paths: inout [String]) {
@@ -163,6 +170,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case defaultTerminal
         case pathsWithoutContainer
         case autoUpdatePaths
+        case pathsWithoutAutoUpdate
         case projectsWithoutContainer
         case projectsInVM
         case pathsInVM
@@ -208,6 +216,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         defaultTerminal = try container.decodeIfPresent(String.self, forKey: .defaultTerminal) ?? fallback.defaultTerminal
         pathsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .pathsWithoutContainer) ?? []
         autoUpdatePaths = try container.decodeIfPresent([String].self, forKey: .autoUpdatePaths) ?? []
+        pathsWithoutAutoUpdate = try container.decodeIfPresent([String].self, forKey: .pathsWithoutAutoUpdate) ?? []
         projectsWithoutContainer = try container.decodeIfPresent([String].self, forKey: .projectsWithoutContainer) ?? []
         projectsInVM = try container.decodeIfPresent([String].self, forKey: .projectsInVM) ?? []
         pathsInVM = try container.decodeIfPresent([String].self, forKey: .pathsInVM) ?? []

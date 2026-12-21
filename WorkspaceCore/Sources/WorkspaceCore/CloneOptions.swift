@@ -8,7 +8,7 @@ public struct CloneOptions: Equatable, Sendable {
     public var startsAutomatically: Bool?
     public var memoryGB: Int
     /// The main checkout moves forward to its upstream branch after each fetch, when no file is changed.
-    public var updatesAutomatically = false
+    public var updatesAutomatically = true
 
     public init(memoryGB: Int) {
         self.memoryGB = memoryGB

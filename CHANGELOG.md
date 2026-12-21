@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Update Automatically** is on by default, in the **Overview** of each folder and in **Clone from GitHub**. A folder updates only when no file is changed and the branch has no own commits. Clear the switch to stop the updates of a folder.
 - **Allow package managers** in **Network Access** is on by default. So `npm install`, `pip install` and the other package managers work in a new project without a change of its rules. A project whose rules you saved keeps them.
 - A folder whose container, VM or VS Code on the Mac does not run shows **Overview**, which has **Start**. Before, it showed a page with only **Start**. A tab that you select stays.
 - **Port Forwarding** is in the **Sandbox** card of a folder, below **Network**. It shows a link for each forwarded port and the field for the ports of this container. The **Network** card shows only the connections.

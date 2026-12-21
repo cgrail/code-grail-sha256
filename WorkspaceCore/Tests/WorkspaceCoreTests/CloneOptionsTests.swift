@@ -11,13 +11,14 @@ final class CloneOptionsTests: XCTestCase {
         XCTAssertFalse(options.startsAutomaticallyShown, "a VM gets its own default")
         options.startsAutomatically = true
         options.memoryGB = 8
-        options.updatesAutomatically = true
+        XCTAssertTrue(options.updatesAutomatically, "on by default")
+        options.updatesAutomatically = false
         let project = Sample.project("app")
         settings.apply(options, projectPath: project.path)
         XCTAssertEqual(settings.runtime(project.mainCheckout), .vm)
         XCTAssertTrue(settings.startsAutomatically(project.mainCheckout))
         XCTAssertEqual(settings.memoryGB(projectPath: project.path), 8)
-        XCTAssertTrue(settings.updatesAfterFetch(project.mainCheckout.path, changedFiles: 0))
+        XCTAssertFalse(settings.updatesAfterFetch(project.mainCheckout.path, changedFiles: 0))
         settings.apply(settings.cloneOptions, projectPath: "/other")
         XCTAssertEqual(settings.projectMemoryGB.keys.sorted(), [project.path], "the default memory needs no own value")
     }

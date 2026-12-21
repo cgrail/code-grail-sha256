@@ -15,7 +15,7 @@ extension AppModel {
             await loadPullRequests(of: project.path)
             for target in [project.mainCheckout] + project.worktrees {
                 var sync = await gitSync.status(of: target)
-                let changedFiles = settings.autoUpdatePaths.contains(target.path)
+                let changedFiles = settings.updatesAutomatically(target.path)
                     ? (try? await WorkingChanges(runner: runner).files(in: target.path))?.count : nil
                 // Git refuses when changes are in the way. The next fetch tries again, with no message.
                 if updatesBranches || settings.updatesAfterFetch(target.path, changedFiles: changedFiles),

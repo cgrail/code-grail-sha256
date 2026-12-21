@@ -108,7 +108,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(Set(keys), ["readOnlyRoot", "cpus", "memoryGB",
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
-                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
+                                   "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "pathsWithoutAutoUpdate", "projectsWithoutContainer",
                                    "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "environments", "environmentIDs",
                                    "hiddenViews", "terminalTabsOnLeft", "appearance", "terminalMatchesApp", "projectMemoryGB",
                                    "projectsWithoutAutoStart", "projectsWithVMAutoStart", "portMappings"])
@@ -168,12 +168,13 @@ final class AppSettingsTests: XCTestCase {
 
     func testAFolderUpdatesAfterAFetchOnlyWithoutChangedFiles() throws {
         var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
-        XCTAssertFalse(settings.updatesAfterFetch("/ws/a", changedFiles: 0))
-        settings.setUpdatesAutomatically(true, path: "/ws/a")
-        XCTAssertTrue(settings.updatesAfterFetch("/ws/a", changedFiles: 0))
+        XCTAssertTrue(settings.updatesAfterFetch("/ws/a", changedFiles: 0), "on by default")
         XCTAssertFalse(settings.updatesAfterFetch("/ws/a", changedFiles: 2))
         XCTAssertFalse(settings.updatesAfterFetch("/ws/a", changedFiles: nil), "git could not count the files")
+        settings.setUpdatesAutomatically(false, path: "/ws/b")
         XCTAssertFalse(settings.updatesAfterFetch("/ws/b", changedFiles: 0))
+        settings.setUpdatesAutomatically(true, path: "/ws/a")
+        XCTAssertEqual(settings.autoUpdatePaths, ["/ws/a"], "older versions read the switch")
         settings.autoUpdateBranches = true
         XCTAssertTrue(settings.updatesAfterFetch("/ws/b", changedFiles: 2))
     }

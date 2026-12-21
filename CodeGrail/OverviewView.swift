@@ -115,7 +115,7 @@ struct OverviewView: View {
 
     private var updateToggle: some View {
         Toggle(isOn: Binding(
-            get: { model.settings.autoUpdatePaths.contains(target.path) },
+            get: { model.settings.updatesAutomatically(target.path) },
             set: { model.settings.setUpdatesAutomatically($0, path: target.path) })) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Update Automatically").font(.headline)
