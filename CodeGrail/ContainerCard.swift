@@ -2,17 +2,17 @@ import Charts
 import SwiftUI
 import WorkspaceCore
 
-/// The container of a worktree in the overview: its status, **Restart**, graphs of its CPU and memory use,
-/// and the data it received and sent today. The **Sandbox** card above it selects the container, the VM or the Mac.
+/// The container or VM of a worktree in the overview: its status, **Restart**, graphs of its CPU and memory use,
+/// the data it received and sent today, and for a VM its disk. The **Sandbox** card above it selects the container, the VM or the Mac.
 struct ContainerCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let target: EditorTarget
+    @State private var disk: VMDisk?
 
     var body: some View {
         let session = model.sessions[target.path]
         let runtime = model.settings.runtime(target)
-        let usesContainer = runtime == .container
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: TerminalProfile.sandbox(runtime, macShells: []).symbol).foregroundStyle(.secondary)
@@ -28,9 +28,9 @@ struct ContainerCard: View {
             }
             if let session { problem(session) }
             // The graphs show as soon as the container has a session; the first stats come some seconds later.
-            if let name = session?.containerName, usesContainer {
+            if let name = session?.containerName, runtime != .mac {
                 Divider()
-                usage(name)
+                usage(name, sandbox: runtime == .vm ? "VM" : "container")
             }
             if runtime == .mac {
                 Divider()
@@ -41,9 +41,13 @@ struct ContainerCard: View {
             }
         }
         .card()
+        .task(id: session.map { "\($0.containerName) \($0.state)" }) {
+            guard let name = session?.containerName, TartVM.isVM(name) else { return disk = nil }
+            disk = await model.vms.disk(name: name)
+        }
     }
 
-    @ViewBuilder private func usage(_ name: String) -> some View {
+    @ViewBuilder private func usage(_ name: String, sandbox: String) -> some View {
         let samples = model.usage.samples[name] ?? []
         let stats = samples.last
         HStack(alignment: .top, spacing: 20) {
@@ -78,9 +82,17 @@ struct ContainerCard: View {
             Text("Today").foregroundStyle(.secondary)
             Label(today.received.formatted(.byteCount(style: .file)), systemImage: "arrow.down")
             Label(today.sent.formatted(.byteCount(style: .file)), systemImage: "arrow.up")
+            if let disk {
+                Spacer()
+                Text("Disk").foregroundStyle(.secondary)
+                Text(disk.usedBytes.formatted(.byteCount(style: .file))).fontWeight(.medium)
+                    .help("Space that the disk of the VM uses on the Mac")
+                Text("of " + disk.sizeBytes.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
+                    .help("Size of the disk in the VM")
+            }
         }
         .monospacedDigit()
-        .help("Data that the container received and sent today")
+        .help("Data that the \(sandbox) received and sent today")
     }
 
     /// A line graph of the recent samples, from 0 to `maximum`, with a dot at the newest sample on the right.

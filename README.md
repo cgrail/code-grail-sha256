@@ -207,7 +207,7 @@ An editor that runs or is selected starts again the other way.
 - VS Code asks if you trust the folder, because no sandbox protects the Mac.
 - When the app quits, or the last folder without a container stops, the app ends VS Code on the Mac with all its processes. When the app starts, it also ends the processes that a crash left.
 - The terminal opens shells on the Mac in place of **fish · Container**. The terminal has no button and no menu item for a container terminal, and **New Container Terminal** (⌘T) is off.
-- The firewall, the network log, the forwarded ports and the usage graphs need a container. Without one, they do not apply.
+- Without a container or a VM, the firewall, the network log, the forwarded ports and the usage graphs do not apply.
 
 > **Warning:** Without a container, VS Code, its extensions, Claude Code and the scripts of the project run as your user on the Mac. They can read and change all your files and reach any host.
 
@@ -263,6 +263,7 @@ The header is at the top. Below it, cards show the git history and the changed f
 - **Git history** shows the last 5 commits on a time line, with their branches and tags. **Show All** switches to **Git**.
 - **Changed files** lists the files that are not committed, with their folder and their status, for example **Modified** or **Untracked**. It shows the first 8 files. **Review** switches to **Git**, where you can see the diffs and commit.
 - **Container** shows the status of the container and its name. **Restart** starts the container again. Graphs show the CPU use and the memory use of the last minutes. **Today** shows the data that the container received and sent today. The app keeps this number in `~/Library/Application Support/CodeGrail/usage.json`, so it stays when the app or the container starts again.
+- **VM** shows the same for a macOS VM. The app reads the numbers in the VM through the guest agent of Tart. **Disk** shows the space that the disk of the VM uses on the Mac, and the size of the disk.
 - **Network** shows the last 3 connections of the container and, in red, how many connections the firewall blocked. **Show All** switches to **Network**. Below the connections, each forwarded port has a link, for example **localhost:3000**.
 
 The buttons of the main branch in the header compare the branch with the default branch of `origin`, for example `origin/main`.
