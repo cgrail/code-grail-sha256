@@ -31,14 +31,11 @@ struct TerminalLayer: View {
                                 .allowsHitTesting(isFront)
                             }
                             if tabs.tabs.isEmpty {
-                                ContentUnavailableView {
-                                    Label("No Terminal", systemImage: "terminal")
-                                } actions: {
-                                    Button("New Terminal") { terminals.open(model.defaultTerminal, for: target) }
-                                }
+                                EmptyTerminalView(target: target)
                             }
                         }
-                        if !model.commands.top(path: path).isEmpty {
+                        // Without a tab, the empty view shows the commands.
+                        if !tabs.tabs.isEmpty && !model.commands.top(path: path).isEmpty {
                             Divider()
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack { CommandButtons(target: target) }

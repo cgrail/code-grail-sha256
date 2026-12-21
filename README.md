@@ -221,7 +221,7 @@ VS Code and the terminal run in the container of the selected project or worktre
 - ⌘W in a terminal closes it: in a split tab only the shell with the keyboard, else the tab. Outside the terminal, ⌘W closes the window.
 - In a Mac terminal, git ignores the hooks and the file monitor of the project, like the other git commands of the app.
   The container can write the `.git` folder, so its hooks must not run on the Mac.
-- If a shell ends, it closes. A tab closes with its last shell. If no tab is open, click **New Terminal**.
+- If a shell ends, it closes. A tab closes with its last shell. If no tab is open, the page shows **New Container Terminal** (or **New VM Terminal**), **New Mac Terminal** and the **Commands** of the folder. Click one to open a terminal.
 - If the container stops, its shells close. The shells on the Mac stay open.
 - The first time you select a project, a bar at the top asks if the app opens projects in VS Code or in the terminal. You can change this in the settings.
 
