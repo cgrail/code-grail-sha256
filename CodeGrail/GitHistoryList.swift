@@ -3,7 +3,7 @@ import WorkspaceCore
 
 /// **History** in **Git**: the commits with a filter for their messages.
 /// When the selected commit scrolls out of view, a copy of it stays at the top or bottom edge. A click on the copy scrolls back to it.
-struct GitHistoryList: View {
+struct GitHistoryList<Actions: View>: View {
     @Environment(AppModel.self) private var model
     let commits: [Commit]
     /// An error that git gave instead of the commits.
@@ -19,6 +19,8 @@ struct GitHistoryList: View {
     let active: Bool
     /// Gives a column the selection color and the arrow keys.
     let activate: (GitPane) -> Void
+    /// The buttons between the title and the first commit. They do not scroll with the commits.
+    @ViewBuilder let actions: Actions
     @State private var filter = ""
     @State private var pinned: PinnedEdge?
     @State private var listFrame = CGRect.zero
@@ -36,6 +38,7 @@ struct GitHistoryList: View {
             }
             .gitPaneHeader()
             Divider()
+            actions
             if let message {
                 Text(message).foregroundStyle(.secondary).padding(16)
                 Spacer()

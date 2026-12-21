@@ -160,14 +160,15 @@ struct GitHistoryView: View {
             CommitForm(path: path, files: workingFiles, lines: workingLines, selected: showsChanges,
                        active: activePane == .history, select: { selectedHash = WorkingChanges.id }) { await reload() }
                 .id(path)
-            if let target = model.snapshot?.target(withPath: path), target.branch != nil {
-                GitSyncRow(target: target) { await readAll() }
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 8)
-            }
             GitHistoryList(commits: commits, message: message, selectedHash: $selectedHash,
                            revealed: showsChanges ? nil : selectedHash, hasChanges: !workingFiles.isEmpty,
-                           hasFiles: !shownFiles.isEmpty, active: activePane == .history, activate: activate)
+                           hasFiles: !shownFiles.isEmpty, active: activePane == .history, activate: activate) {
+                if let target = model.snapshot?.target(withPath: path), target.branch != nil {
+                    GitSyncRow(target: target) { await readAll() }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                }
+            }
         }
     }
 

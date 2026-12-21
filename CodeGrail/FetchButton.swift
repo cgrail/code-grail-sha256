@@ -40,7 +40,7 @@ struct FetchButton: View {
     }
 }
 
-/// **Fetch**, the card of the main branch and **Push** in **Git**, between the changes that are not committed
+/// **Fetch**, the card of the main branch and **Push** in **Git**, between the title **History**
 /// and the last commit. The card of the main branch shows only when the main branch has new commits:
 /// **Overview** always shows it, with **Reset**.
 struct GitSyncRow: View {
