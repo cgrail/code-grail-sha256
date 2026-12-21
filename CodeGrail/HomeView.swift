@@ -12,8 +12,6 @@ struct HomeView: View {
     @State private var repositories: [GitHubRepository] = []
     /// `false` until the first answer of GitHub, so the card shows "Loading…".
     @State private var repositoriesLoaded = false
-    @State private var cloningID: GitHubRepository.ID?
-    @State private var cloneMessage: String?
     @State private var isRefreshing = false
     /// Counts the clicks on Refresh, so that the page reads its lists again.
     @State private var reloads = 0
@@ -113,24 +111,16 @@ struct HomeView: View {
                     IconBadge(systemImage: repository.isPrivate ? "lock" : "book.closed", color: .secondary)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(repository.nameWithOwner).fontWeight(.medium).lineLimit(1)
-                        Text(cloningID == repository.id ? model.cloneLog.lastLine : repository.description ?? "")
+                        Text(repository.description ?? "")
                             .foregroundStyle(.secondary).lineLimit(1)
                         if let pushedAt = repository.pushedAt {
                             Text(Age.text(of: pushedAt, now: now)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     Spacer()
-                    if cloningID == repository.id {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Button("Clone") { clone(repository) }
-                            .disabled(cloningID != nil)
-                            .help("Clone the project into the workspace folder and open it")
-                    }
+                    Button("Clone…") { model.showClone(repository) }
+                        .help("Show the options of the project, then clone it into the workspace folder")
                 }
-            }
-            if let cloneMessage {
-                Text(cloneMessage).foregroundStyle(theme.danger).textSelection(.enabled)
             }
         }
         .card()
@@ -158,19 +148,6 @@ struct HomeView: View {
             }
         }
         .card()
-    }
-
-    private func clone(_ repository: GitHubRepository) {
-        cloningID = repository.id
-        cloneMessage = nil
-        Task {
-            do {
-                try await model.cloneProject(repository)
-            } catch {
-                cloneMessage = error.localizedDescription
-            }
-            cloningID = nil
-        }
     }
 
     @ViewBuilder

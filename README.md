@@ -66,7 +66,7 @@ Home looks like **Overview**: a header with **Refresh**, and cards below it.
 **Refresh** on Home fetches all projects. Then it moves each branch forward to its upstream branch when the branch has no own commits.
 If changes that are not committed are in the way, the branch stays as it is.
 
-- **Projects on GitHub** lists the 3 projects with the newest pushes that you made, committed to or opened pull requests in, and that are not in the workspace folder. Archived projects do not show. **Clone** clones a project into the workspace folder and opens it.
+- **Projects on GitHub** lists the 3 projects with the newest pushes that you made, committed to or opened pull requests in, and that are not in the workspace folder. Archived projects do not show. **Clone…** shows **Clone from GitHub** with only this project, with its options.
 - Below, a card for each project shows the last 3 commits of its main branch. **Open** shows the page of the project.
 - Below the projects, **Recent Branches and Pull Requests** lists the 10 newest branches of `origin` and open pull requests of all projects, for example "2 hours ago". A branch shows the time of its last commit, because git does not keep the time when the branch was made. Click a pull request to open it in the browser. If there are no branches and no pull requests, the card does not show.
 - **Disk Space** at the bottom shows, for each project, the space of its folders and of the data of its containers. **Clean Up…** works like on the page of the project. The row **Folders that are gone** shows the container data of folders that are not in the workspace anymore, for example of removed worktrees. **Delete Container Data…** deletes it.
@@ -112,7 +112,14 @@ The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the s
 1. Install the GitHub CLI with `brew install gh`.
 2. Run `gh auth login` in Terminal.
 3. Click **Add** at the top of the sidebar, then **Clone from GitHub…**.
-4. Select the owner and the repository, then click **Clone**. The list does not show the repositories that are already projects in the workspace folder.
+4. Select the owner and the repository. The list does not show the repositories that are already projects in the workspace folder.
+5. Set the options of the project, then click **Clone**:
+   - **Sandbox**: **Container**, **macOS VM** or **Mac**, like the **Sandbox** card of the project.
+   - **Start the container when you select a folder**, on by default. For a VM it is off by default.
+   - **Memory** of each container or VM of the project. The default is **Memory** of **Settings**.
+   - **Update Automatically**: after each fetch, the main checkout moves forward to its upstream branch when no file is changed.
+
+   The app sets the options before it opens the project. Change them later in the **Sandbox** card and in **Overview**.
 
 The app clones the repository to `<workspace>/<repository name>` and selects it.
 **Clone from GitHub** shows in place of the content, with **Back** (⌘[) at the top. While the clone runs, the page shows the progress in percent and the time. Click **Show Log** to see all output of git.
@@ -124,7 +131,7 @@ The owner list shows your GitHub account and its organizations. Your account sho
 
 The app opens the links of **Open with GitHub Desktop** on github.com, like `x-github-client://openRepo/https://github.com/owner/name?branch=main`.
 If the workspace folder has a clone of the repository, the app selects the folder on the branch of the link, else the page of the project.
-If it has no clone, a bar at the top asks to clone it. Click **Clone** to clone it to `<workspace>/<repository name>`.
+If it has no clone, **Clone from GitHub** shows with only this repository and its options. Click **Clone** to clone it to `<workspace>/<repository name>`.
 If GitHub Desktop is installed too, macOS sends the link to one of the two apps. To select the app, open **Settings** and set **Open with GitHub Desktop opens** in **Links from GitHub** to **Code Grail**. The list shows each app that can open the links, so you can select GitHub Desktop again.
 
 ## Fetch and update branches

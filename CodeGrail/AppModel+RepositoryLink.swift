@@ -3,7 +3,7 @@ import WorkspaceCore
 
 /// The links of **Open with GitHub Desktop** on github.com.
 extension AppModel {
-    /// Selects the folder or the project of the link. For a repository without a clone, a bar asks to clone it.
+    /// Selects the folder or the project of the link. For a repository without a clone, **Clone from GitHub** shows it.
     func open(_ url: URL) {
         guard let link = RepositoryLink(url) else { return }
         Task {
@@ -13,23 +13,15 @@ extension AppModel {
             if let selection = link.selection(in: snapshot) {
                 selectedPath = selection
             } else {
-                pendingClone = link.repository
+                showClone(link.repository)
             }
         }
     }
 
-    /// **Clone** in the bar of a link.
-    func clonePending() {
-        guard let repository = pendingClone else { return }
-        isCloningPending = true
-        Task {
-            do {
-                try await cloneProject(repository)
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-            isCloningPending = false
-            pendingClone = nil
-        }
+    /// Shows **Clone from GitHub** with only `repository`, from a link or from **Home**.
+    func showClone(_ repository: GitHubRepository) {
+        closeSubViews()
+        pendingClone = repository
+        showsCloneProject = true
     }
 }

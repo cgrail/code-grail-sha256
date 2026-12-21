@@ -27,7 +27,7 @@ extension AppModel {
     func closeSubView() {
         if showsPrerequisites { showsPrerequisites = false }
         else if newWorktreeRequest != nil { newWorktreeRequest = nil }
-        else if showsCloneProject { showsCloneProject = false }
+        else if showsCloneProject { showsCloneProject = false; pendingClone = nil }
         else { networkAccessPath = nil }
     }
 
@@ -36,6 +36,7 @@ extension AppModel {
         showsPrerequisites = false
         newWorktreeRequest = nil
         showsCloneProject = false
+        pendingClone = nil
         networkAccessPath = nil
     }
 }

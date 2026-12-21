@@ -2,8 +2,9 @@
 
 ## 0.3.0
 
+- **Clone from GitHub** has the options of the new project above **Clone**: **Sandbox**, **Start the container when you select a folder**, **Memory** and **Update Automatically**. **Clone…** on **Home** and a link of **Open with GitHub Desktop** show **Clone from GitHub** with only their repository.
 - **Open with GitHub Desktop opens** in **Settings** selects the app that opens the links of **Open with GitHub Desktop** on github.com: Code Grail, GitHub Desktop or another app that can open them.
-- The app opens the links of **Open with GitHub Desktop** on github.com. It selects the folder on the branch of the link, or the page of the project. For a repository without a clone, a bar asks to clone it.
+- The app opens the links of **Open with GitHub Desktop** on github.com. It selects the folder on the branch of the link, or the page of the project. For a repository without a clone, **Clone from GitHub** shows with only this repository.
 - **Home** shows **Recent Branches and Pull Requests** below the projects. If there are no branches and no pull requests, the card does not show. **Projects on GitHub** is at the top.
 - The app works without Apple's container tool. **Before You Start** lists it as optional and no longer shows at each start when it is missing. When **Container** is selected and the tool is missing, the **Sandbox** card of the project and of each folder, and the page in place of VS Code, show **Download the Container Tool**, **Check Again** and **Ask Claude…**, like for Tart. **Check Again** starts the containers that waited for the tool.
 - **Start the container when you select a folder** in the **Sandbox** card of a project sets if its containers start when you select a folder or when the app starts. For a VM, the switch is off by default, because a VM needs more memory and time. A folder whose container or VM does not run shows **Start**.

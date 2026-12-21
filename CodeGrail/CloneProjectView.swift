@@ -2,6 +2,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// **Clone from GitHub**, a sub view: lists the GitHub repositories of the `gh` sign-in and clones one into the workspace folder.
+/// From a link or from **Home**, it shows only that repository. The options of the new project are above **Clone**.
 struct CloneProjectView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -19,6 +20,7 @@ struct CloneProjectView: View {
     /// The folder of a clone that failed because git-lfs is missing.
     @State private var gitLFSClonePath: String?
     @State private var showsGitLFSInstall = false
+    @State private var options = AppSettings.defaults.cloneOptions
     /// The width of the controls. The list fills the page, so its scroll bar is at the window edge.
     private let width: CGFloat = 680
 
@@ -28,7 +30,7 @@ struct CloneProjectView: View {
         } ?? repositories
         return GitHubProjects.filter(notCloned, matching: query)
     }
-    private var selected: GitHubRepository? { repositories.first { $0.id == selection } }
+    private var selected: GitHubRepository? { model.pendingClone ?? repositories.first { $0.id == selection } }
 
     var body: some View {
         GeometryReader { geometry in
@@ -36,35 +38,44 @@ struct CloneProjectView: View {
             VStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Clone from GitHub").font(.title2.weight(.semibold))
-                    HStack {
-                        Picker("Owner", selection: $owner) {
-                            ForEach(owners, id: \.login) { Text($0.title).tag($0.login) }
+                    if let linked = model.pendingClone {
+                        row(linked)
+                    } else {
+                        HStack {
+                            Picker("Owner", selection: $owner) {
+                                ForEach(owners, id: \.login) { Text($0.title).tag($0.login) }
+                            }
+                            .disabled(owners.isEmpty)
+                            TextField("Search", text: $query, prompt: Text("Name or description"))
                         }
-                        .disabled(owners.isEmpty)
-                        TextField("Search", text: $query, prompt: Text("Name or description"))
                     }
                 }
                 .padding(.horizontal, margin)
 
-                List(shown, selection: $selection) { repository in
-                    row(repository).tag(repository.id)
-                }
-                .contentMargins(.horizontal, margin - 10, for: .scrollContent)
-                .overlay {
-                    if isLoading {
-                        ProgressView()
-                    } else if shown.isEmpty && message == nil {
-                        Text("No repositories").foregroundStyle(.secondary)
-                    }
-                }
-
+                if model.pendingClone == nil { list(margin: margin) }
                 footer.padding(.horizontal, margin)
+                Spacer(minLength: 0)
             }
             .padding(.vertical, 20)
         }
         .background(theme.page)
-        .task { await loadOwners() }
+        .onAppear { options = model.settings.cloneOptions }
+        .task { if model.pendingClone == nil { await loadOwners() } }
         .task(id: owner) { await loadRepositories() }
+    }
+
+    private func list(margin: CGFloat) -> some View {
+        List(shown, selection: $selection) { repository in
+            row(repository).tag(repository.id)
+        }
+        .contentMargins(.horizontal, margin - 10, for: .scrollContent)
+        .overlay {
+            if isLoading {
+                ProgressView()
+            } else if shown.isEmpty && message == nil {
+                Text("No repositories").foregroundStyle(.secondary)
+            }
+        }
     }
 
     private var footer: some View {
@@ -74,6 +85,8 @@ struct CloneProjectView: View {
                     Text(GitHubProjects.clonePath(for: selected, rootPath: root)).foregroundStyle(.secondary)
                 }
             }
+            CloneOptionsForm(options: $options)
+                .disabled(isCloning)
             if let cloneStartedAt {
                 cloneProgress(startedAt: cloneStartedAt)
             }
@@ -175,7 +188,7 @@ struct CloneProjectView: View {
         gitLFSClonePath = nil
         Task {
             do {
-                try await model.cloneProject(selected)
+                try await model.cloneProject(selected, options: options)
             } catch {
                 message = error.localizedDescription
                 if case .gitLFSMissing(let path) = error as? GitHubProjectsError { gitLFSClonePath = path }

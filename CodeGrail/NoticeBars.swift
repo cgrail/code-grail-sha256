@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// Bars at the top of the content, in place of alerts: the last error, the clone of a link, and the question for the default view.
+/// Bars at the top of the content, in place of alerts: the last error, and the question for the default view.
 struct NoticeBars: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -17,23 +17,6 @@ struct NoticeBars: View {
                         .buttonStyle(.borderless)
                         .help("Close")
                         .accessibilityLabel("Close")
-                }
-            }
-            if let repository = model.pendingClone {
-                bar(systemImage: "icloud.and.arrow.down", color: theme.accent) {
-                    Text(model.isCloningPending ? "Cloning \(repository.nameWithOwner)… " + model.cloneLog.lastLine
-                         : "Clone \(repository.nameWithOwner) from GitHub into the workspace folder?")
-                        .lineLimit(1)
-                } actions: {
-                    if model.isCloningPending {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Button("Clone") { model.clonePending() }
-                        Button { model.pendingClone = nil } label: { Image(systemName: "xmark") }
-                            .buttonStyle(.borderless)
-                            .help("Close")
-                            .accessibilityLabel("Close")
-                    }
                 }
             }
             // With VS Code hidden, the terminal is the only choice.

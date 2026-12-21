@@ -41,9 +41,8 @@ final class AppModel {
     private(set) var cloneLog = StartLog()
     private(set) var cloneLogPath: String?
     var hasGitToken = GitTokenStore.load() != nil
-    /// The repository of a link that has no clone yet. A bar asks to clone it.
+    /// The repository that **Clone from GitHub** shows alone, from a link or from **Home**. `nil` shows the list.
     var pendingClone: GitHubRepository?
-    var isCloningPending = false
     /// The result of the last check of the tools on the Mac.
     var prerequisites: [Prerequisite] = []
     /// `true` while **Before You Start** shows as a sub view.
@@ -148,8 +147,8 @@ final class AppModel {
         }
     }
 
-    /// Clones a GitHub repository into the workspace folder and selects it.
-    func cloneProject(_ repository: GitHubRepository) async throws {
+    /// Clones a GitHub repository into the workspace folder, sets the options of the project and selects it.
+    func cloneProject(_ repository: GitHubRepository, options: CloneOptions) async throws {
         guard let root = workspaceRootPath else { return }
         cloneLog = StartLog()
         let logPath = LogFile.create(name: "clone-" + repository.name)
@@ -160,6 +159,8 @@ final class AppModel {
             LogFile.append(text, to: logPath)
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.cloneLog.append(text) } }
         })
+        // Before the selection, which starts the editor of the project.
+        settings.apply(options, projectPath: path)
         await selectClonedProject(at: path)
     }
 
