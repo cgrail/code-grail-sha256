@@ -70,6 +70,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var environments: [ContainerEnvironment] = []
     /// The `ContainerEnvironment.id` of each project, by project path. A project without one uses **Default**.
     public var environmentIDs: [String: UUID] = [:]
+    /// `true` shows the tabs of the terminal in a column on the left, not in a bar at the top.
+    public var terminalTabsOnLeft = false
     /// The views that the user turned off in the settings, like **GitHub**. See `WorkView.hideable`.
     public var hiddenViews: [WorkView] = []
     /// The paths of the last used targets, the newest first.
@@ -158,6 +160,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case environments
         case environmentIDs
         case hiddenViews
+        case terminalTabsOnLeft
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -197,6 +200,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         environmentIDs = try container.decodeIfPresent([String: UUID].self, forKey: .environmentIDs) ?? [:]
         // An unknown view from a newer version shows all views again.
         hiddenViews = (try? container.decodeIfPresent([WorkView].self, forKey: .hiddenViews)) ?? []
+        terminalTabsOnLeft = try container.decodeIfPresent(Bool.self, forKey: .terminalTabsOnLeft) ?? false
     }
 }
 

@@ -62,6 +62,8 @@ struct SettingsView: View {
                     set: { model.settings.defaultView = $0 })) {
                     ForEach(WorkView.openable.filter { !model.settings.hiddenViews.contains($0) }, id: \.self) { Text($0.title).tag($0) }
                 }
+                Toggle("Terminal tabs on the left", isOn: $model.settings.terminalTabsOnLeft)
+                    .help("Show the tabs of the terminal in a column on the left, not in a bar at the top.")
                 Picker("Terminal", selection: Binding(
                     get: { model.defaultTerminal },
                     set: { model.settings.defaultTerminal = $0.id })) {

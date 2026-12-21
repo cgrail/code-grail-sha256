@@ -11,36 +11,41 @@ struct TerminalLayer: View {
         let terminals = model.terminals
         if let target = model.terminalTarget(path: path) {
             if let tabs = terminals.tabs[path] {
-                VStack(spacing: 0) {
-                    TerminalTabBar(target: target, tabs: tabs)
+                let onLeft = model.settings.terminalTabsOnLeft
+                // One layout for both places, so that the terminals keep their views when the setting changes.
+                let layout = onLeft ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+                layout {
+                    TerminalTabBar(target: target, tabs: tabs, vertical: onLeft)
                     Divider()
-                    ZStack {
-                        ForEach(tabs.tabs) { tab in
-                            let isFront = isShown && tab.id == tabs.selectedID
-                            DraggableSplit(axis: .horizontal, ids: tab.columns.map { $0[0].id }) { columnIndex in
-                                let column = tab.columns[columnIndex]
-                                DraggableSplit(axis: .vertical, ids: column.map(\.id)) { row in
-                                    paneView(column[row], in: tab, isFront: isFront)
+                    VStack(spacing: 0) {
+                        ZStack {
+                            ForEach(tabs.tabs) { tab in
+                                let isFront = isShown && tab.id == tabs.selectedID
+                                DraggableSplit(axis: .horizontal, ids: tab.columns.map { $0[0].id }) { columnIndex in
+                                    let column = tab.columns[columnIndex]
+                                    DraggableSplit(axis: .vertical, ids: column.map(\.id)) { row in
+                                        paneView(column[row], in: tab, isFront: isFront)
+                                    }
+                                }
+                                .opacity(isFront ? 1 : 0)
+                                .allowsHitTesting(isFront)
+                            }
+                            if tabs.tabs.isEmpty {
+                                ContentUnavailableView {
+                                    Label("No Terminal", systemImage: "terminal")
+                                } actions: {
+                                    Button("New Terminal") { terminals.open(model.defaultTerminal, for: target) }
                                 }
                             }
-                            .opacity(isFront ? 1 : 0)
-                            .allowsHitTesting(isFront)
                         }
-                        if tabs.tabs.isEmpty {
-                            ContentUnavailableView {
-                                Label("No Terminal", systemImage: "terminal")
-                            } actions: {
-                                Button("New Terminal") { terminals.open(model.defaultTerminal, for: target) }
+                        if !model.commands.top(path: path).isEmpty {
+                            Divider()
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack { CommandButtons(target: target) }
+                                    .padding(.horizontal, 8).padding(.vertical, 5)
                             }
+                            .background(.bar)
                         }
-                    }
-                    if !model.commands.top(path: path).isEmpty {
-                        Divider()
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack { CommandButtons(target: target) }
-                                .padding(.horizontal, 8).padding(.vertical, 5)
-                        }
-                        .background(.bar)
                     }
                 }
                 .background(.background)

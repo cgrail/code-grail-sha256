@@ -27,6 +27,7 @@ final class AppSettingsTests: XCTestCase {
         settings.workspaceRootPath = "/Users/me/ws"
         settings.cpus = 2
         settings.defaultView = .terminal
+        settings.terminalTabsOnLeft = true
         settings.markRecent("/Users/me/ws/project1")
         settings.environments = [ContainerEnvironment(name: "Python", hosts: ["pypi.org"])]
         settings.setEnvironment(settings.environments[0].id, projectPath: "/Users/me/ws/project1")
@@ -48,6 +49,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(settings.idleStopMinutes, 30)
         XCTAssertEqual(settings.gitHost, "github.com")
         XCTAssertNil(settings.defaultView)
+        XCTAssertFalse(settings.terminalTabsOnLeft)
     }
 
     func testUnknownDefaultViewAsksAgain() throws {
@@ -101,7 +103,7 @@ final class AppSettingsTests: XCTestCase {
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
                                    "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "environments", "environmentIDs",
-                                   "hiddenViews"])
+                                   "hiddenViews", "terminalTabsOnLeft"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {

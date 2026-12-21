@@ -10,7 +10,7 @@ Todo
 - [x] offer a enable features in settings. for example some people don't like vs code or the git view or the github view. threfor they don't need the tabs
 - [x] for container get rid allowed hosts etc. isn't that replaced with environments?
 - [x] offer a push commit button in git view and overview page to allow pushing commits. also indicate that there are open commits
-- [ ] allow to put the terminal tabs on the left side. could be a setting. 
+- [x] allow to put the terminal tabs on the left side. could be a setting. 
 - [ ] allow icon if claude for example has questions in terminal view. indicate that there is an open question or when you need to confirm someting like that.
 - [ ] indicate confirmation needed also for vscode if claude is ready with some task
 - [ ] add themes in settings like dark/light and also a commodore 64 one. the themes should be applied throughout the app. in vs code as well as in terminal. but in light mode, terminal should still stay dark. or at least offer an option light vscode, light terminal. and light vs code dark terminal.

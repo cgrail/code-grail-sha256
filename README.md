@@ -178,6 +178,7 @@ VS Code and the terminal run in the container of the selected project or worktre
 - The terminal runs `fish` as the user `dev` in the folder of the worktree. `claude`, `git-lfs`, `vim`, `vi` and `wget` are installed.
 - The prompt shows the name of the current folder and `@container`, for example `project1-main@container> `.
 - `ls` runs as `ls -1hF`: one entry per line, sizes like `4.0K`, and `/` after folders. `command ls` runs the plain `ls`.
+- **Terminal tabs on the left** in the settings, or **Tabs on the Left** in the `…` menu of the tabs, shows the tabs in a column on the left. The buttons for new terminals are at the bottom of the column.
 - The bar at the bottom of the terminal shows the commands that you ran most in this folder, like **Commands** in **Overview**. A click types the command into the shell with the keyboard, or into a new tab. The command does not run until you press Return.
 - The app counts each command that succeeds in fish (in the container and on the Mac) and in zsh (in a VM). It skips commands like `cd`, `ls` and `git status`. zsh and bash on the Mac report no commands. The counts are in `~/Library/Application Support/CodeGrail/commands.json`.
 - The terminal stays open when you switch to VS Code or to another worktree.

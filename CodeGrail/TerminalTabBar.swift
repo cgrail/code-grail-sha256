@@ -3,77 +3,99 @@ import WorkspaceCore
 
 /// The tabs of the terminal view, and buttons for a new shell in the container, a new shell on the Mac and **Split**.
 /// The `…` menu opens other shells and selects the default terminal.
+/// With `vertical`, the tabs are a column for the left side, with the buttons at its bottom.
 struct TerminalTabBar: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     let tabs: TerminalTabs<TerminalPane>
+    var vertical = false
 
     var body: some View {
+        Group {
+            if vertical {
+                VStack(alignment: .leading, spacing: 8) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(tabs.tabs) { tabLabel($0, isSelected: $0.id == tabs.selectedID) }
+                        }
+                    }
+                    HStack(spacing: 2) { buttons }
+                }
+                .padding(.vertical, 4)
+                .frame(width: 180)
+            } else {
+                HStack(spacing: 2) {
+                    ForEach(tabs.tabs) { tabLabel($0, isSelected: $0.id == tabs.selectedID) }
+                    Spacer()
+                    buttons
+                }
+                .padding(.vertical, 4)
+            }
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 8)
+    }
+
+    @ViewBuilder private var buttons: some View {
         let terminals = model.terminals
         let profiles = TerminalProfile.all(macShells: terminals.macShells)
         let runtime = model.runtime(target)
         // A folder on the Mac opens only shells on the Mac.
         let shells = TerminalProfile.all(macShells: terminals.macShells, runtime: runtime)
         let mac = model.macTerminal
-        HStack(spacing: 2) {
-            ForEach(tabs.tabs) { tab in
-                tabLabel(tab, isSelected: tab.id == tabs.selectedID)
+        if runtime != .mac {
+            let sandbox = TerminalProfile.sandbox(runtime, macShells: terminals.macShells)
+            Button { terminals.open(sandbox, for: target) } label: {
+                NewTerminalIcon(profile: sandbox)
             }
-            Spacer()
-            if runtime != .mac {
-                let sandbox = TerminalProfile.sandbox(runtime, macShells: terminals.macShells)
-                Button { terminals.open(sandbox, for: target) } label: {
-                    NewTerminalIcon(profile: sandbox)
-                }
-                .help("Open a new terminal in the \(runtime == .vm ? "VM" : "container") (⌘T).")
-            }
-            if let mac {
-                Button { terminals.open(mac, for: target) } label: {
-                    NewTerminalIcon(profile: mac)
-                }
-                .help("Open a new terminal on the Mac: \(mac.title) (⇧⌘T).")
-            }
-            SplitButton(target: target)
-            Menu {
-                ForEach(shells, id: \.self) { profile in
-                    Button("New \(profile.title)") { terminals.open(profile, for: target) }
-                }
-                Divider()
-                Menu("Split Right") {
-                    ForEach(shells, id: \.self) { profile in
-                        Button(profile.title) { terminals.split(profile, down: false, for: target, default: profile) }
-                    }
-                }
-                Menu("Split Down") {
-                    ForEach(shells, id: \.self) { profile in
-                        Button(profile.title) { terminals.split(profile, down: true, for: target, default: profile) }
-                    }
-                }
-                Picker("Default Terminal", selection: Binding(
-                    get: { model.defaultTerminal },
-                    set: { model.settings.defaultTerminal = $0.id })) {
-                    ForEach(profiles, id: \.self) { Text($0.title).tag($0) }
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("Open other shells and select the default terminal.")
+            .help("Open a new terminal in the \(runtime == .vm ? "VM" : "container") (⌘T).")
         }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
+        if let mac {
+            Button { terminals.open(mac, for: target) } label: {
+                NewTerminalIcon(profile: mac)
+            }
+            .help("Open a new terminal on the Mac: \(mac.title) (⇧⌘T).")
+        }
+        SplitButton(target: target)
+        Menu {
+            ForEach(shells, id: \.self) { profile in
+                Button("New \(profile.title)") { terminals.open(profile, for: target) }
+            }
+            Divider()
+            Menu("Split Right") {
+                ForEach(shells, id: \.self) { profile in
+                    Button(profile.title) { terminals.split(profile, down: false, for: target, default: profile) }
+                }
+            }
+            Menu("Split Down") {
+                ForEach(shells, id: \.self) { profile in
+                    Button(profile.title) { terminals.split(profile, down: true, for: target, default: profile) }
+                }
+            }
+            Picker("Default Terminal", selection: Binding(
+                get: { model.defaultTerminal },
+                set: { model.settings.defaultTerminal = $0.id })) {
+                ForEach(profiles, id: \.self) { Text($0.title).tag($0) }
+            }
+            Toggle("Tabs on the Left", isOn: Binding(get: { model.settings.terminalTabsOnLeft },
+                                                     set: { model.settings.terminalTabsOnLeft = $0 }))
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Open other shells, select the default terminal and the place of the tabs.")
     }
 
     private func tabLabel(_ tab: TerminalTabs<TerminalPane>.Tab, isSelected: Bool) -> some View {
         let profile = tab.panes.first?.profile ?? .container
         return HStack(spacing: 6) {
-            Label(profile.title, systemImage: profile.symbol)
+            Label(profile.title, systemImage: profile.symbol).lineLimit(1)
             if tab.panes.count > 1 {
                 Text("+\(tab.panes.count - 1)").foregroundStyle(.secondary)
             }
+            if vertical { Spacer(minLength: 0) }
             Button { model.terminals.close(tabID: tab.id, path: target.path) } label: {
                 Image(systemName: "xmark").font(.caption2)
             }
