@@ -24,7 +24,7 @@ struct PortForwardingRow: View {
             .help("When a server starts in the container, the app forwards its port to the same port on the Mac. If that port is busy, the app uses a free port until the port is free again.")
             Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 6) {
                 GridRow {
-                    Text("Container").gridColumnAlignment(.trailing)
+                    Text("Container")
                     Text("Mac")
                     Color.clear.frame(width: 1, height: 1)
                 }
@@ -50,16 +50,14 @@ struct PortForwardingRow: View {
                         }
                     }
                 }
+                // The new row has the columns of the rows above: the two ports, then the button in the column of the trash buttons.
                 GridRow {
-                    TextField("Container port", text: $containerPort, prompt: Text("3000"))
+                    TextField("Container port", text: $containerPort, prompt: Text("Port"))
                         .frame(width: 90)
-                    HStack {
-                        TextField("Port on the Mac", text: $macPort, prompt: Text("Same"))
-                            .frame(width: 90)
-                        Button("Add") { add() }
-                            .disabled(newMapping == nil)
-                    }
-                    Color.clear.frame(width: 1, height: 1)
+                    TextField("Port on the Mac", text: $macPort, prompt: Text("Same"))
+                        .frame(width: 90)
+                    Button("Add") { add() }
+                        .disabled(newMapping == nil)
                 }
                 .labelsHidden()
                 .onSubmit { add() }

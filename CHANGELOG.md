@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The last row of **Port Forwarding** shows **Port** and **Same** in its empty fields, not an example port like 3000. **Add** is in the column of the trash buttons, and all ports align to the left.
 - A link to a server of the container in VS Code opens with the port on the Mac. When a program in the terminal of VS Code opens `http://localhost:3000` and **Port Forwarding** maps 3000 to 4711, the browser opens `http://localhost:4711`. Before, only links in the terminal of the app and `xdg-open` got the port on the Mac.
 - **Claude** at the bottom of the sidebar, between **Terminal** and **Settings**, asks Claude Code on the Mac in the workspace folder. The switch at the top selects **Chat** or **Terminal**. In the chat, Claude Code can read files but cannot change them. **Ask Claude…** opens **Claude** with the problem, in the mode that you selected.
 - **Edit Group** in the **Overview** of a group and in its context menu changes the name of the group and adds or removes folders. The group keeps its settings. A running editor starts again with the new folders.
