@@ -122,7 +122,7 @@ The owner list shows your GitHub account and its organizations. Your account sho
 
 ## Fetch and update branches
 
-The app fetches each project when it starts, when it becomes active, when you click **Refresh** in **Overview** and every 5 minutes.
+The app fetches each project when it starts, when it becomes active, when you click **Refresh** on **Home** or **Fetch** in **Overview**, and every 5 minutes.
 The fetch uses the sign-in of the GitHub CLI, so run `gh auth login` one time.
 
 The sidebar shows the distance of each branch to its upstream branch:
@@ -266,9 +266,9 @@ Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS 
 A folder in a macOS VM also has **VM** after **VS Code** (⌘3). The views after it move one number up. **Open Screen** in **VM** shows the desktop of the VM in Screen Sharing. The user and the password are `admin`.
 The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network.
 
-- The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder. A line shows how many commits the branch is ahead of and behind the main branch, for example "1 ahead, 3 behind · origin/main".
-- **Push** in the header shows when the branch has commits that its upstream branch does not have, with a line like **3 commits not pushed** and a badge with the count. It pushes them with git on the Mac, without the hooks of the project. A branch without an upstream branch shows **The branch is not on the remote**: the push makes the branch of the same name on `origin`. **Git** shows the same button above the history.
-- **Open in VS Code** and **Open Terminal** in the header switch to that view. The round button next to them is **Refresh**. Below them are the buttons of the main branch.
+- The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder.
+- A column at the right of the header has buttons in one style: an icon, a title and a line under it. **Fetch** fetches the project and counts the commits again. Below it are **Push** and the button of the main branch. **Update Automatically** is at the bottom.
+- **Push** shows when the branch has commits that its upstream branch does not have, with a line like **3 commits not pushed** and a badge with the count. It pushes them with git on the Mac, without the hooks of the project. A branch without an upstream branch shows **The branch is not on the remote**: the push makes the branch of the same name on `origin`. **Git** shows the same button above the history.
 - **Git history** shows the last 5 commits on a time line, with their branches and tags. **Show All** switches to **Git**.
 - **Commands** shows the 5 commands that you ran most in the terminal of this folder, for example `npm install` or `mvn clean install`. Click one to type it in the terminal of the folder. Press Return to run it.
 - **Changed files** lists the files that are not committed, with their folder and their status, for example **Modified** or **Untracked**. It shows the first 8 files. **Review** switches to **Git**, where you can see the diffs and commit.
@@ -276,12 +276,12 @@ The header is at the top. Below it, cards show the git history and the changed f
 - **VM** shows the same for a macOS VM. The app reads the numbers in the VM through the guest agent of Tart. **Disk** shows the space that the disk of the VM uses on the Mac, and the size of the disk.
 - **Network** shows the last 3 connections of the container and, in red, how many connections the firewall blocked. **Show All** switches to **Network**. Below the connections, each forwarded port has a link, for example **localhost:3000**.
 
-The buttons of the main branch in the header compare the branch with the default branch of `origin`, for example `origin/main`.
+The button of the main branch in the header compares the branch with the default branch of `origin`, for example `origin/main`. Its line shows how many commits the branch is ahead and behind, for example "1 ahead, 3 behind". The arrow at its right opens a menu with all actions.
 The app fetches first. Then:
 
 - If the branch has no own commits, **Update to origin/main** moves it forward.
-- If the branch has own commits, the button rebases on the main branch or merges it. Its menu has both, and **Default** selects what the button does. The default is rebase.
-- If the worktree has changed files, **Reset to origin/main** also shows. It asks first and lists the first 3 files. Then it moves the branch to the main branch and removes the changes, also new files. Own commits leave the branch. Pushed commits stay on the remote.
+- If the branch has own commits, the button rebases on the main branch or merges it. The menu has both, and **Default** selects what the button does. The default is rebase.
+- **Reset to origin/main…** in the menu does a hard reset. It works when the branch or its files are not the same as the main branch. It asks first and lists the first 3 changed files. Then it moves the branch to the main branch and removes the changes, also new files. Own commits leave the branch. Pushed commits stay on the remote.
 
 A button that cannot run is dimmed. Hold the pointer over it to see why, for example "Commit the changes first, or reset them."
 If a rebase or a merge stops on a conflict, the app undoes it and shows the error. Then rebase or merge in the terminal.
@@ -492,9 +492,6 @@ swift test --enable-code-coverage
 Up to version 0.3, the app was named Worktree Workspace.
 The first start of Code Grail moves its data: `~/Library/Application Support/WorktreeWorkspace` to `CodeGrail`, the web view storage with the VS Code settings, and the git token in the Keychain.
 The app keeps the container names that start with `ww-`, so that it also stops the containers of the old app.
-
-The VS Code icon in `CodeGrail/Assets.xcassets/VSCodeIcon.imageset` is the unchanged blue icon from <https://code.visualstudio.com/brand>.
-Its rules allow it only with the words "Open in VS Code". Visual Studio Code is a trademark of Microsoft.
 
 The app icon is drawn by `scripts/draw-icon.swift`. To change it, edit the script and run `scripts/make-icon.sh`. It writes all sizes to `CodeGrail/Assets.xcassets`.
 

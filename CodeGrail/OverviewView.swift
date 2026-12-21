@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import WorkspaceCore
 
-/// The state of one worktree at a glance. The header has the branch, the open buttons and the main branch buttons.
+/// The state of one worktree at a glance. The header has the branch, and a column with **Fetch**, **Push** and the main branch card.
 /// Below it, cards show the git history and the changed files, and then the container and the network.
 /// A folder without a container has no network card.
 struct OverviewView: View {
@@ -15,6 +15,7 @@ struct OverviewView: View {
     @State private var files: [ChangedFile] = []
     @State private var mainStatus: MainStatus?
     @State private var isSyncing = false
+    @State private var isFetching = false
 
     var body: some View {
         let session = model.sessions[target.path]
@@ -89,57 +90,46 @@ struct OverviewView: View {
                         .chip(theme.accent)
                 }
                 FolderLine(path: target.path)
-                if let mainStatus {
-                    Label {
-                        Text(mainStatus.sync.summary + " · " + mainStatus.main)
-                    } icon: {
-                        Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(.tint)
-                    }
-                    .foregroundStyle(.secondary)
-                    .help("Commits of the branch that \(mainStatus.main) does not have, and the other way around")
-                }
             }
             Spacer(minLength: 16)
-            VStack(alignment: .trailing, spacing: 12) {
-                HStack {
-                    openButtons
-                    Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
-                        .labelStyle(.iconOnly)
-                        .buttonBorderShape(.circle)
-                        .help("Read the projects and worktrees again, and fetch all projects")
+            VStack(alignment: .leading, spacing: 8) {
+                Button { fetch() } label: {
+                    ActionCardLabel(systemImage: "arrow.clockwise", title: isFetching ? "Fetching…" : "Fetch",
+                                    detail: "Get the new commits of the remote", isBusy: isFetching)
                 }
-                .buttonBorderShape(.capsule)
+                .buttonStyle(.plain)
+                .actionCard()
+                .disabled(isFetching)
+                .help("Fetch the project, and count the commits of the branch again")
+                if target.branch != nil { PushButton(target: target) }
+                if let mainStatus {
+                    MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
+                }
                 if target.branch != nil {
                     Toggle("Update Automatically", isOn: Binding(
                         get: { model.settings.autoUpdatePaths.contains(target.path) },
                         set: { model.settings.setUpdatesAutomatically($0, path: target.path) }))
                         .toggleStyle(.checkbox)
-                        .controlSize(.regular)
+                        .padding(.leading, 4)
                         .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
                 }
-                if target.branch != nil { PushButton(target: target) }
-                if let mainStatus {
-                    MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
-                }
             }
-            .controlSize(.large)
+            .frame(width: 280)
         }
         .padding(.horizontal, 4)
         .padding(.bottom, 8)
     }
 
-    private var openButtons: some View {
-        ForEach(WorkView.openable.filter { !model.settings.hiddenViews.contains($0) }, id: \.self) { view in
-            Button { model.terminals.pickedViews[target.path] = view } label: {
-                if view == .editor {
-                    // The brand rules of VS Code allow its blue icon, unchanged, with the words "Open in VS Code".
-                    Label { Text("Open in VS Code") } icon: {
-                        Image("VSCodeIcon").resizable().scaledToFit().frame(width: 16, height: 16)
-                    }
-                } else {
-                    Label("Open \(view.title)", systemImage: "terminal")
-                }
+    private func fetch() {
+        isFetching = true
+        Task {
+            do {
+                try await model.gitSync.fetch(projectPath: target.projectPath)
+            } catch {
+                model.errorMessage = error.localizedDescription
             }
+            await reloadChanges()
+            isFetching = false
         }
     }
 }

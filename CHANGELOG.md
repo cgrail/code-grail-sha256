@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The header of **Overview** has one column of buttons in the same style: **Fetch**, **Push** and the button of the main branch, with **Update Automatically** below them. **Open in VS Code**, **Open Terminal** and the round **Refresh** are gone. The menu of the main branch button has **Reset to origin/main…**, a hard reset that asks first. It now also works when only the commits differ, not only when files changed.
 - **Push** in **Overview** and **Git** is a larger button, like in GitHub Desktop: an arrow, **Push**, a line like **3 commits not pushed** and a badge with the count.
 - **Theme** in **Settings** sets **System**, **Light**, **Dark** or **Retro** (blue and light blue, like an 8-bit home computer) for the app, VS Code and the terminal. VS Code changes between light and dark at once. **Retro** applies to VS Code when an editor starts again. **Terminal colors** keeps the terminal **Dark** (the default), also in light mode, or makes it the **Same as the app**. The former **Theme** is now **Accent color**. VS Code in a VM now also gets **Assistant in VS Code**. The image version is 28, so the app builds the image again.
 - When Claude Code in VS Code of a container or VM waits for you or is done, the folder in the sidebar shows a bell and **VS Code** at the top shows a dot. The image version is 27, so the app builds the image again.

@@ -162,7 +162,7 @@ struct GitHistoryView: View {
                 .id(path)
             if let target = model.snapshot?.target(withPath: path), target.branch != nil,
                BranchSync.pushDetail(model.branchSyncs[path]) != nil {
-                PushButton(target: target, fillsWidth: true)
+                PushButton(target: target)
                     .padding(.horizontal, 14)
                     .padding(.bottom, 8)
             }

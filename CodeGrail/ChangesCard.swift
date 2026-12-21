@@ -36,7 +36,8 @@ struct ChangesCard: View {
     }
 }
 
-/// The buttons that update the branch from the main branch, rebase it, merge it or reset it.
+/// The card that brings the branch up to date with the main branch: update, or rebase or merge, whichever is the default.
+/// Its menu has all actions, **Reset**, and the default.
 struct MainSyncButtons: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
@@ -47,49 +48,49 @@ struct MainSyncButtons: View {
     @State private var confirmsReset = false
 
     var body: some View {
-        HStack {
-            if isSyncing { ProgressView().controlSize(.small) }
-            if status.sync.ahead == 0 {
-                Button(MainSyncAction.update.title(main: status.main)) { run(.update, main: status.main) }
-                    .syncHelp(status.blocker(for: .update), isSyncing: isSyncing)
-            } else {
-                combineMenu(status)
+        @Bindable var model = model
+        let primary = status.sync.ahead == 0 ? MainSyncAction.update : model.settings.mainSyncDefault
+        HStack(spacing: 0) {
+            Button { run(primary) } label: {
+                ActionCardLabel(systemImage: "arrow.triangle.pull", title: primary.title(main: status.main),
+                                detail: status.sync.summary, isBusy: isSyncing)
             }
-            if status.hasChanges {
+            .buttonStyle(.plain)
+            .syncHelp(status.blocker(for: primary), isSyncing: isSyncing)
+            Menu {
+                ForEach([MainSyncAction.update, .rebase, .merge], id: \.self) { action in
+                    Button(action.title(main: status.main)) { run(action) }
+                        .disabled(status.blocker(for: action) != nil)
+                }
+                Divider()
                 Button(MainSyncAction.reset.title(main: status.main)) { confirmsReset = true }
-                    .disabled(isSyncing)
+                    .disabled(status.blocker(for: .reset) != nil)
+                Divider()
+                Picker("Default", selection: $model.settings.mainSyncDefault) {
+                    Text("Rebase").tag(MainSyncAction.rebase)
+                    Text("Merge").tag(MainSyncAction.merge)
+                }
+            } label: {
+                Image(systemName: "chevron.down")
             }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .padding(.trailing, 12)
+            .disabled(isSyncing)
+            .help("Update, rebase, merge or reset the branch")
         }
+        .actionCard()
         .confirmationDialog("Reset \(target.branch ?? "the branch") to \(status.main)?", isPresented: $confirmsReset) {
-            Button("Reset", role: .destructive) { run(.reset, main: status.main) }
+            Button("Reset", role: .destructive) { run(.reset) }
         } message: {
             Text(resetMessage(status))
         }
     }
 
-    /// Rebase or merge, whichever is the default, with both and the default setting in its menu.
-    private func combineMenu(_ status: MainStatus) -> some View {
-        @Bindable var model = model
-        let chosen = model.settings.mainSyncDefault
-        return Menu(chosen.title(main: status.main)) {
-            ForEach([MainSyncAction.rebase, .merge], id: \.self) { action in
-                Button(action.title(main: status.main)) { run(action, main: status.main) }
-            }
-            Divider()
-            Picker("Default", selection: $model.settings.mainSyncDefault) {
-                Text("Rebase").tag(MainSyncAction.rebase)
-                Text("Merge").tag(MainSyncAction.merge)
-            }
-        } primaryAction: {
-            run(chosen, main: status.main)
-        }
-        .fixedSize()
-        .syncHelp(status.blocker(for: chosen), isSyncing: isSyncing)
-    }
-
     private func resetMessage(_ status: MainStatus) -> String {
         let files = status.changedFiles
-        var lines = ["These files lose their changes. New files are deleted."]
+        var lines = files.isEmpty ? ["The files have no changes to lose."] : ["These files lose their changes. New files are deleted."]
         lines += files.prefix(3).map { "• " + $0 }
         if files.count > 3 { lines.append("and \(files.count - 3) more") }
         if status.sync.ahead > 0 {
@@ -98,10 +99,10 @@ struct MainSyncButtons: View {
         return lines.joined(separator: "\n")
     }
 
-    private func run(_ action: MainSyncAction, main: String) {
+    private func run(_ action: MainSyncAction) {
         isSyncing = true
         Task {
-            await model.sync(target, with: main, action)
+            await model.sync(target, with: status.main, action)
             await reload()
             isSyncing = false
         }

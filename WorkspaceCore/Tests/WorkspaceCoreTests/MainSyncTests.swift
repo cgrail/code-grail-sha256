@@ -13,11 +13,16 @@ final class MainSyncTests: XCTestCase {
             let status = MainStatus(main: "origin/main", sync: BranchSync(ahead: ahead, behind: behind), changedFiles: changedFiles)
             return MainSyncAction.allCases.filter { status.blocker(for: $0) == nil }
         }
-        XCTAssertEqual(possible(ahead: 0, behind: 3), [.update])
-        XCTAssertEqual(possible(ahead: 2, behind: 3), [.rebase, .merge])
-        XCTAssertEqual(possible(ahead: 2, behind: 0), [])
+        XCTAssertEqual(possible(ahead: 0, behind: 3), [.update, .reset])
+        XCTAssertEqual(possible(ahead: 2, behind: 3), [.rebase, .merge, .reset])
+        XCTAssertEqual(possible(ahead: 2, behind: 0), [.reset])
         XCTAssertEqual(possible(ahead: 2, behind: 3, changedFiles: ["README.md"]), [.reset])
         XCTAssertEqual(possible(ahead: 0, behind: 0), [])
+    }
+
+    func testTitlesNameTheMainBranch() {
+        XCTAssertEqual(MainSyncAction.allCases.map { $0.title(main: "origin/main") },
+                       ["Update to origin/main", "Rebase on origin/main", "Merge origin/main", "Reset to origin/main…"])
     }
 
     func testStatusComparesWithTheDefaultBranchOfOrigin() async {
