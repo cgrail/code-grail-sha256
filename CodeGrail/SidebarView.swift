@@ -113,7 +113,7 @@ struct SidebarView: View {
     private var bottomButtons: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button { model.selectedPath = AppModel.workspaceTerminalSelection } label: {
-                Label("Terminal", systemImage: "terminal")
+                bottomLabel("Terminal", systemImage: "terminal")
                 if model.terminals.asksForAttention(path: model.workspaceTerminalTarget.path) {
                     Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning)
                 }
@@ -121,16 +121,21 @@ struct SidebarView: View {
             .foregroundStyle(model.showsWorkspaceTerminal ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             .help("Open shells on the Mac in the workspace folder. Installs run here too.")
             Button { model.showClaude() } label: {
-                Label("Claude", systemImage: "sparkle")
+                bottomLabel("Claude", systemImage: "sparkle")
             }
             .foregroundStyle(model.showsClaude ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             .help("Ask Claude Code on the Mac in a chat or in a terminal. Ask Claude… opens it too.")
             Button { model.showSettings() } label: {
-                Label("Settings", systemImage: "gearshape")
+                bottomLabel("Settings", systemImage: "gearshape")
             }
             .foregroundStyle(model.showsSettings ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             .help("Show the settings of the app (⌘,)")
         }
+    }
+
+    /// The symbols have different widths. One width for all aligns the names.
+    private func bottomLabel(_ title: String, systemImage: String) -> some View {
+        Label { Text(title) } icon: { Image(systemName: systemImage).frame(width: 20) }
     }
 
     private func changedFiles(of target: EditorTarget?) -> Int {
