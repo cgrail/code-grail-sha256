@@ -20,8 +20,10 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
 
     /// The views at the top of the window, in order, without the views in `hidden`.
     /// A project page has only **Overview** and **Git**, of its main checkout. A folder in a VM also has **VM** after **VS Code**.
-    public static func tabs(isProject: Bool, vm: Bool = false, hidden: [WorkView] = []) -> [WorkView] {
-        let all: [WorkView] = isProject ? [.overview, .history] : [.overview, .editor] + (vm ? [.vm] : []) + [.terminal, .history, .github]
+    /// A group has no git data, so it has no **Git** and no **GitHub**.
+    public static func tabs(isProject: Bool, vm: Bool = false, group: Bool = false, hidden: [WorkView] = []) -> [WorkView] {
+        let all: [WorkView] = isProject ? [.overview, .history]
+            : [.overview, .editor] + (vm ? [.vm] : []) + [.terminal] + (group ? [] : [.history, .github])
         return all.filter { !hidden.contains($0) }
     }
 

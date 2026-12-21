@@ -8,6 +8,7 @@ struct SidebarView: View {
     @Binding var showsCloneProject: Bool
     @State private var worktreeToRemove: EditorTarget?
     @State private var projectToDelete: Project?
+    @State private var groupToDelete: EditorTarget?
     @State private var filter = ""
     @FocusState private var listFocused: Bool
 
@@ -35,6 +36,9 @@ struct SidebarView: View {
                     Button("Clone from GitHub…", systemImage: "arrow.down.circle") { showsCloneProject = true }
                         .disabled(model.workspaceRootPath == nil)
                         .help("Clone a GitHub repository into the workspace folder with the GitHub CLI")
+                    Button("New Group…", systemImage: "square.stack.3d.up") { model.showsNewGroup = true }
+                        .disabled(model.snapshot?.projects.isEmpty ?? true)
+                        .help("Open folders of different projects in one container, one VS Code window and one terminal")
                 }
                 .fixedSize()
             }
@@ -98,6 +102,15 @@ struct SidebarView: View {
         } message: {
             Text("The app stops the editors of the project and moves the project folder and its \(projectToDelete?.worktrees.count ?? 0) worktrees to the Trash. Commits that are not pushed and changes that are not committed stay only in the Trash.")
         }
+        .confirmationDialog("Delete the group \(groupToDelete?.name ?? "")?",
+                            isPresented: Binding(get: { groupToDelete != nil },
+                                                 set: { if !$0 { groupToDelete = nil } })) {
+            Button("Delete Group", role: .destructive) {
+                if let group = groupToDelete { Task { await model.deleteGroup(group) } }
+            }
+        } message: {
+            Text("The app stops the editor of the group and moves the folder of the group with its links to the Trash. The folders of the projects stay.")
+        }
     }
 
     private func changedFiles(of target: EditorTarget?) -> Int {
@@ -123,7 +136,7 @@ struct SidebarView: View {
         [.home] + (snapshot?.projects ?? []).flatMap { project in
             let targets = project.targets(matching: filter)
             return targets.isEmpty ? [] : [.project(project)] + targets.map(SidebarItem.target)
-        }
+        } + (snapshot?.groups ?? []).filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }.map(SidebarItem.target)
     }
 
     /// The project itself: its page shows the history and starts no container.
@@ -159,7 +172,7 @@ struct SidebarView: View {
     private func row(_ target: EditorTarget) -> some View {
         HStack(spacing: 6) {
             Spacer().frame(width: 10)
-            Image(systemName: target.kind == .mainCheckout ? "folder" : "arrow.triangle.branch")
+            Image(systemName: icon(of: target))
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(target.kind == .mainCheckout ? "\(target.name) (main checkout)" : target.name)
@@ -205,6 +218,18 @@ struct SidebarView: View {
                 Divider()
                 Button("Remove Worktree…", role: .destructive) { worktreeToRemove = target }
             }
+            if target.kind == .group {
+                Divider()
+                Button("Delete Group…", role: .destructive) { groupToDelete = target }
+            }
+        }
+    }
+
+    private func icon(of target: EditorTarget) -> String {
+        switch target.kind {
+        case .mainCheckout: "folder"
+        case .worktree: "arrow.triangle.branch"
+        case .group: "square.stack.3d.up"
         }
     }
 

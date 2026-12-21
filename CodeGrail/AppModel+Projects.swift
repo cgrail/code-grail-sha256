@@ -27,7 +27,8 @@ extension AppModel {
 
     /// The views at the top of the window for the selection, without the views that the settings hide.
     var tabs: [WorkView] {
-        WorkView.tabs(isProject: selectedTarget == nil, vm: selectedIsVM, hidden: settings.hiddenViews)
+        WorkView.tabs(isProject: selectedTarget == nil, vm: selectedIsVM, group: selectedTarget?.kind == .group,
+                      hidden: settings.hiddenViews)
     }
 
     /// `true` when the selection has `view` at the top of the window.

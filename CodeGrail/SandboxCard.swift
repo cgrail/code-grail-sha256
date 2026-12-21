@@ -18,6 +18,8 @@ struct SandboxCard: View {
     var projectRuntime: FolderRuntime?
     /// On the overview of a folder: the folder, for the ports of its container.
     var folderPath: String?
+    /// The options of the card. A group has no VM.
+    var runtimes: [FolderRuntime] = [.container, .vm, .mac]
     let select: (FolderRuntime) -> Void
 
     var body: some View {
@@ -27,7 +29,7 @@ struct SandboxCard: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 12) {
-                ForEach([FolderRuntime.container, .vm, .mac], id: \.self) { runtime in
+                ForEach(runtimes, id: \.self) { runtime in
                     option(runtime, isSelected: runtime == selected)
                 }
             }

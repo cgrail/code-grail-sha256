@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **New Group…** in **Add** opens folders of different projects in one container, one VS Code window and one terminal. Select a main checkout or a worktree of each project. A group has its own **Overview** with its folders, its own **Sandbox** and its own **Network Access**, and no **Git**. Commits stay in the folder of each project.
 - **Push** next to the commit button in **Git** pushes the branch after each commit. The button then shows **Commit and Push**. The setting applies to all folders and stays after a restart.
 - **Update Automatically** is on by default, in the **Overview** of each folder and in **Clone from GitHub**. A folder updates only when no file is changed and the branch has no own commits. Clear the switch to stop the updates of a folder.
 - **Allow package managers** in **Network Access** is on by default. So `npm install`, `pip install` and the other package managers work in a new project without a change of its rules. A project whose rules you saved keeps them.

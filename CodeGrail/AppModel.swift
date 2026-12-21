@@ -37,6 +37,8 @@ final class AppModel {
     @ObservationIgnored var pendingQuickAction: QuickAction?
     /// `true` while **Clone from GitHub** shows as a sub view.
     var showsCloneProject = false
+    /// `true` while **New Group** shows as a sub view.
+    var showsNewGroup = false
     /// The output of the last clone from GitHub, and the same output in a file for the log terminal.
     private(set) var cloneLog = StartLog()
     private(set) var cloneLogPath: String?
@@ -147,12 +149,18 @@ final class AppModel {
         do {
             let scanned = try await WorkspaceScanner(runner: runner).scan(rootPath: root)
             snapshot = scanned
+            updateGroups()
             // The scanner uses the parent folder when the user selected a project folder.
             if scanned.rootPath != root { settings.workspaceRootPath = scanned.rootPath }
             Task { await fetchAll() }
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Reads the groups of the settings again, with the folders of the last scan.
+    func updateGroups() {
+        snapshot?.groups = settings.groups.map { $0.target(projects: snapshot?.projects ?? []) }
     }
 
     /// Clones a GitHub repository into the workspace folder, sets the options of the project and selects it.
@@ -200,6 +208,10 @@ final class AppModel {
         sessions[target.path] = EditorSession(containerName: name, state: .starting(.services),
                                                     logPath: LogFile.create(name: name))
         Task {
+            // The links of a group point to its folders of now.
+            if target.kind == .group {
+                do { try FolderGroup.writeLinks(of: target) } catch { return setState(.failed(error.localizedDescription), for: target) }
+            }
             switch runtime {
             case .mac: await startLocal(target)
             case .container: await start(target)

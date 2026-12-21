@@ -1,10 +1,12 @@
 import Foundation
 
-/// A folder that the app can open in an editor: the main checkout of a project or one of its worktrees.
+/// A folder that the app can open in an editor: the main checkout of a project, one of its worktrees, or a group.
 public struct EditorTarget: Hashable, Identifiable, Sendable {
     public enum Kind: Hashable, Sendable {
         case mainCheckout
         case worktree
+        /// The folder of a `FolderGroup`, with a link to each of its `members`. It has no git data of its own.
+        case group
     }
 
     public var id: String { path }
@@ -15,19 +17,36 @@ public struct EditorTarget: Hashable, Identifiable, Sendable {
     /// Branch name without `refs/heads/`, or `nil` when the HEAD is detached.
     public let branch: String?
     public let kind: Kind
-    /// Absolute path of the main checkout that owns the git data.
+    /// Absolute path of the main checkout that owns the git data. A group has its own path here.
     public let projectPath: String
+    /// The folders of a group. Empty for the other kinds.
+    public let members: [EditorTarget]
 
-    public init(path: String, name: String, branch: String?, kind: Kind, projectPath: String) {
+    public init(path: String, name: String, branch: String?, kind: Kind, projectPath: String, members: [EditorTarget] = []) {
         self.path = path
         self.name = name
         self.branch = branch
         self.kind = kind
         self.projectPath = projectPath
+        self.members = members
     }
 
     /// Absolute path of the `.git` folder of the project.
     public var gitDirectoryPath: String { projectPath + "/.git" }
+
+    /// The folders from the Mac that a container or VM of the target needs, at the same path.
+    /// A worktree needs the `.git` folder of its project, because its `.git` file points there.
+    /// A group needs the folders of its members, because its links point there. A folder in another folder of the list is not in it.
+    public var mounts: [String] {
+        switch kind {
+        case .mainCheckout: return [path]
+        case .worktree: return [path, gitDirectoryPath]
+        case .group:
+            var all: [String] = []
+            for mount in [path] + members.flatMap(\.mounts) where !all.contains(mount) { all.append(mount) }
+            return all.filter { mount in !all.contains { mount.hasPrefix($0 + "/") } }
+        }
+    }
 }
 
 /// A project folder in the workspace root with its own `.git` folder.
@@ -51,6 +70,8 @@ public struct Project: Hashable, Identifiable, Sendable {
 public struct WorkspaceSnapshot: Equatable, Sendable {
     public let rootPath: String
     public let projects: [Project]
+    /// The groups of the settings, from `FolderGroup.target`.
+    public var groups: [EditorTarget] = []
 
     public init(rootPath: String, projects: [Project]) {
         self.rootPath = rootPath
@@ -75,6 +96,7 @@ public struct WorkspaceSnapshot: Equatable, Sendable {
         if let selection, let project = project(forSelection: selection) { return (project.name, "") }
         if let selection, let target = target(withPath: selection) {
             let project = projects.first { $0.path == target.projectPath }
+            if target.kind == .group { return (target.name, "Group") }
             return (project?.name ?? target.name, target.branch ?? "detached HEAD")
         }
         return ("Code Grail", "")
@@ -85,7 +107,7 @@ public struct WorkspaceSnapshot: Equatable, Sendable {
             if project.mainCheckout.path == path { return project.mainCheckout }
             if let match = project.worktrees.first(where: { $0.path == path }) { return match }
         }
-        return nil
+        return groups.first { $0.path == path }
     }
 }
 

@@ -49,6 +49,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var autoUpdateBranches = false
     /// `true` pushes the branch after each commit in **Git**.
     public var pushesAfterCommit = false
+    /// The groups of folders from different projects, in the order of the sidebar.
+    public var groups: [FolderGroup] = []
     /// What the main button does when the branch has own commits: rebase or merge.
     public var mainSyncDefault = MainSyncAction.rebase
     /// When the app starts, it starts the editors of this many of the last used targets. 0 turns it off.
@@ -190,6 +192,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case projectsWithVMAutoStart
         case portMappings
         case pushesAfterCommit
+        case groups
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -238,6 +241,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         projectsWithVMAutoStart = try container.decodeIfPresent([String].self, forKey: .projectsWithVMAutoStart) ?? []
         portMappings = try container.decodeIfPresent([String: [PortMapping]].self, forKey: .portMappings) ?? [:]
         pushesAfterCommit = try container.decodeIfPresent(Bool.self, forKey: .pushesAfterCommit) ?? false
+        groups = try container.decodeIfPresent([FolderGroup].self, forKey: .groups) ?? []
     }
 }
 

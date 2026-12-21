@@ -123,6 +123,8 @@ struct EditorArea: View {
             NewWorktreeView(projectPath: request.projectPath, mode: request.mode).id(request.id)
         } else if model.showsCloneProject {
             CloneProjectView()
+        } else if model.showsNewGroup {
+            NewGroupView()
         } else if model.showsWorkspaceTerminal {
             EmptyView()
         } else if model.showsSettings {
@@ -156,7 +158,11 @@ struct EditorArea: View {
             }
         } else if let target = model.selectedTarget,
                   model.terminals.shownView(for: target.path, default: model.defaultView(for: target.path)) == .overview {
-            OverviewView(target: target).id(target.path)
+            if target.kind == .group {
+                GroupOverview(target: target).id(target.path)
+            } else {
+                OverviewView(target: target).id(target.path)
+            }
         } else if let target = model.selectedTarget,
                   model.terminals.shownView(for: target.path, default: model.defaultView(for: target.path)) == .history {
             GitHistoryView(path: target.path).id(target.path)

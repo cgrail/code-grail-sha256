@@ -61,13 +61,7 @@ public struct ContainerSpec: Equatable, Sendable {
     public var basePath: String { "/" + containerName }
 
     /// Folders from the Mac, mounted at the same path in the container.
-    /// A worktree needs the `.git` folder of its project, because its `.git` file points there.
-    public var hostMounts: [String] {
-        switch target.kind {
-        case .mainCheckout: return [target.path]
-        case .worktree: return [target.path, target.gitDirectoryPath]
-        }
-    }
+    public var hostMounts: [String] { target.mounts }
 
     public var runArguments: [String] {
         var args = ["run", "--detach", "--name", containerName,

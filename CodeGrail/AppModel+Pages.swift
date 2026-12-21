@@ -20,7 +20,7 @@ extension AppModel {
 
     /// `true` while a sub view shows in place of the content, with **Back** at the top.
     var showsSubView: Bool {
-        showsPrerequisites || newWorktreeRequest != nil || showsCloneProject || shownNetworkAccessPath != nil
+        showsPrerequisites || newWorktreeRequest != nil || showsCloneProject || showsNewGroup || shownNetworkAccessPath != nil
     }
 
     /// **Back**: closes the sub view that shows. Its order is the order of the views in `EditorArea`.
@@ -28,6 +28,7 @@ extension AppModel {
         if showsPrerequisites { showsPrerequisites = false }
         else if newWorktreeRequest != nil { newWorktreeRequest = nil }
         else if showsCloneProject { showsCloneProject = false; pendingClone = nil }
+        else if showsNewGroup { showsNewGroup = false }
         else { networkAccessPath = nil }
     }
 
@@ -37,6 +38,7 @@ extension AppModel {
         newWorktreeRequest = nil
         showsCloneProject = false
         pendingClone = nil
+        showsNewGroup = false
         networkAccessPath = nil
     }
 }

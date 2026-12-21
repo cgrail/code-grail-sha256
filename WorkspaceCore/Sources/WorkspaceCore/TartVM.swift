@@ -41,7 +41,7 @@ public struct TartVM: Sendable {
 
     /// The shared folders of the VM by share name: the folder, and for a worktree the `.git` folder of its project.
     static func shares(for target: EditorTarget) -> [(name: String, path: String)] {
-        let paths = target.kind == .worktree ? [target.path, target.gitDirectoryPath] : [target.path]
+        let paths = target.mounts
         return paths.enumerated().map { ("folder\($0.offset)", $0.element) }
     }
 

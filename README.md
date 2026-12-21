@@ -252,6 +252,17 @@ Select **macOS VM** in the **Sandbox** card on the page of a project to run its 
 - macOS runs at most 2 macOS VMs at the same time.
 - To delete a VM and its data, run `tart delete <name>` in a Mac terminal.
 
+## Open folders of different projects together
+
+A group opens folders of different projects in one container, one VS Code window and one terminal. For example, Claude Code can then search an architecture project and the projects of its services together.
+
+1. Click **Add** › **New Group…** at the top of the sidebar.
+2. Type a name.
+3. Select a folder or more of each project: the main checkout or a worktree.
+4. Click **Create**.
+
+The group shows at the end of the sidebar. Its folder is in `~/Library/Application Support/CodeGrail/groups` and has a link to each folder. A group has no **Git** and no **GitHub**: commit the changes in the folder of each project. The **Overview** of the group shows its folders. A click on a folder shows it. A group runs in a container or on the Mac, not in a VM, because a VM cannot follow the links. **Network Access…** in its **Sandbox** card sets the network rules of the group. To delete a group, right-click it and select **Delete Group…**. The app moves the folder of the group to the Trash. The folders of the projects stay.
+
 ## Open servers of the container on the Mac
 
 The Mac can reach servers in the container, for example a web app on port 3000. The app finds them itself.
