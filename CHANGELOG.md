@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- A click on a link in a terminal opens it in the browser. Before, nothing happened. In a container terminal, a link like `http://localhost:3000/` opens with the port of the server on the Mac.
 - The app forwards the servers of a container to the Mac by itself, for example a web app on port 3000. A relay in the container finds them each second, also servers that listen only on `localhost`. When a server stops, its port on the Mac is free again. **Ports** in the **Network** card of a folder sets ports of this container only, like `3000:4000` for port 4000 on the Mac. **Forwarded ports** in **Settings** is gone. `xdg-open` in the container, like `vite --open`, opens the page in the browser on the Mac. The image version is 29, so the app builds the image again.
 - **Clone from GitHub** has the options of the new project above **Clone**: **Sandbox**, **Start the container when you select a folder**, **Memory** and **Update Automatically**. **Clone…** on **Home** and a link of **Open with GitHub Desktop** show **Clone from GitHub** with only their repository.
 - **Open with GitHub Desktop opens** in **Settings** selects the app that opens the links of **Open with GitHub Desktop** on github.com: Code Grail, GitHub Desktop or another app that can open them.

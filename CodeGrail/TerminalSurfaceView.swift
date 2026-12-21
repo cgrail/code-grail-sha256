@@ -12,6 +12,8 @@ final class TerminalSurfaceView: NSView, NSTextInputClient {
     var onCloseRequest: (() -> Void)?
     /// The shell reported a command that succeeded (`TerminalCommand.reportedCommand`).
     var onCommand: ((String) -> Void)?
+    /// The user clicked a link in the terminal.
+    var onOpenURL: ((String) -> Void)?
     /// A program asked for attention while the user did not look at this terminal, or the user looks at it again (`false`).
     var onAttention: ((Bool) -> Void)?
 

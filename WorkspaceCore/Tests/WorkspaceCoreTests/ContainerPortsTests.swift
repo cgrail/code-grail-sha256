@@ -25,6 +25,18 @@ final class ContainerPortsTests: XCTestCase {
         XCTAssertEqual(action("x-github-client://openRepo/https://github.com/a/b"), .ignore)
     }
 
+    func testATerminalLinkToAServerOfTheContainerOpensWithItsPortOnTheMac() {
+        let forwards = [PortForward(containerPort: 3000, hostPort: 4000)]
+        func link(_ text: String, _ forwards: [PortForward]?) -> ContainerPortReport.OpenAction {
+            ContainerPortReport.terminalLink(text, forwards: forwards)
+        }
+        XCTAssertEqual(link("http://localhost:3000/", forwards), .open(URL(string: "http://localhost:4000/")!))
+        XCTAssertEqual(link("http://localhost:5173/", forwards), .wait)
+        XCTAssertEqual(link("https://github.com/npm/cli", forwards), .open(URL(string: "https://github.com/npm/cli")!))
+        XCTAssertEqual(link("http://localhost:3000/", nil), .open(URL(string: "http://localhost:3000/")!), "a shell on the Mac")
+        XCTAssertEqual(link("file:///etc/passwd", nil), .ignore)
+    }
+
     func testReadsTheAddressOfTheContainer() async {
         let runner = FakeRunner()
         runner.on(["container", "inspect", "ww-a"], output: #"[{"networks":[{"ipv4Address":"192.168.64.57/24"}]}]"#)

@@ -32,6 +32,8 @@ final class TerminalStore {
     var attention: Set<String> = []
     /// A shell of a target reported a command that succeeded: the command and the path of the target.
     var commandRan: (String, String) -> Void = { _, _ in }
+    /// The user clicked a link in a shell of a target: the link, the path of the target, and `true` in a container.
+    var linkClicked: (String, String, Bool) -> Void = { _, _, _ in }
 
     init() {
         // Also after an update of the app, so that the shells get the new start files.
@@ -146,6 +148,7 @@ final class TerminalStore {
         pane.view.focusWhenAttached = true
         let id = pane.id
         pane.view.onCommand = { [weak self] in self?.commandRan($0, target.path) }
+        pane.view.onOpenURL = { [weak self] in self?.linkClicked($0, target.path, profile == .container) }
         pane.view.onAttention = { [weak self] asks in
             if asks { self?.attention.insert(id) } else { self?.attention.remove(id) }
         }

@@ -35,6 +35,14 @@ public struct ContainerPortReport: Equatable, Sendable {
         case ignore
     }
 
+    /// What a click on a link in a terminal opens: a web page. `forwards` are the ports of the container
+    /// of the terminal, or `nil` for a shell on the Mac. A link to a server of the container gets its port on the Mac.
+    public static func terminalLink(_ link: String, forwards: [PortForward]?) -> OpenAction {
+        if let forwards, case let action = action(for: link, forwards: forwards), action != .ignore { return action }
+        guard let url = URL(string: link), ["http", "https"].contains(url.scheme?.lowercased()) else { return .ignore }
+        return .open(url)
+    }
+
     public static func action(for request: String, forwards: [PortForward]) -> OpenAction {
         guard var components = URLComponents(string: request), ["http", "https"].contains(components.scheme?.lowercased()),
               let host = components.host?.lowercased(), ["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"].contains(host)

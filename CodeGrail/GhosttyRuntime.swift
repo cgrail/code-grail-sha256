@@ -23,7 +23,8 @@ final class GhosttyRuntime {
                 DispatchQueue.main.async { MainActor.assumeIsolated { GhosttyRuntime.shared.tick() } }
             },
             // The app has no windows, tabs or splits of Ghostty. It handles only the commands that its shells report
-            // in the title, and the notifications and bells that ask for attention, like a question of Claude Code.
+            // in the title, the notifications and bells that ask for attention, like a question of Claude Code,
+            // and the links that the user clicks.
             action_cb: { _, target, action in
                 guard target.tag == GHOSTTY_TARGET_SURFACE else { return false }
                 let userdata = ghostty_surface_userdata(target.target.surface)
@@ -32,6 +33,12 @@ final class GhosttyRuntime {
                     guard let title = action.action.set_title.title,
                           let command = TerminalCommand.reportedCommand(title: String(cString: title)) else { return false }
                     DispatchQueue.main.async { MainActor.assumeIsolated { TerminalSurfaceView.from(userdata)?.onCommand?(command) } }
+                    return true
+                case GHOSTTY_ACTION_OPEN_URL:
+                    let value = action.action.open_url
+                    guard let url = value.url else { return false }
+                    let link = String(decoding: Data(bytes: url, count: Int(value.len)), as: UTF8.self)
+                    DispatchQueue.main.async { MainActor.assumeIsolated { TerminalSurfaceView.from(userdata)?.onOpenURL?(link) } }
                     return true
                 case GHOSTTY_ACTION_DESKTOP_NOTIFICATION, GHOSTTY_ACTION_RING_BELL:
                     DispatchQueue.main.async { MainActor.assumeIsolated { TerminalSurfaceView.from(userdata)?.askForAttention() } }

@@ -58,4 +58,14 @@ extension AppModel {
         }
         waitingPages[path] = pages.isEmpty ? nil : pages
     }
+
+    /// Opens a link that the user clicked in a terminal. In a container, a link to one of its servers,
+    /// like `http://localhost:3000`, opens with the port on the Mac.
+    func openTerminalLink(_ link: String, path: String, inContainer: Bool) {
+        switch ContainerPortReport.terminalLink(link, forwards: inContainer ? sessions[path]?.ports ?? [] : nil) {
+        case .open(let url): NSWorkspace.shared.open(url)
+        case .wait: errorMessage = "No server of the container listens on the port of \(link). Start the server, or add its port in Ports of the Network card."
+        case .ignore: break
+        }
+    }
 }
