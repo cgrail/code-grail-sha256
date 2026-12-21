@@ -61,6 +61,17 @@ final class HostFilterProxyTests: XCTestCase {
         XCTAssertTrue(blocked.hasPrefix("HTTP/1.1 403"))
     }
 
+    func testAWildcardAllowsTheSubdomains() throws {
+        let proxy = try HostFilterProxy(address: "127.0.0.1", allowedHosts: ["*.githubusercontent.com", "github.com"])
+        defer { proxy.stop() }
+        XCTAssertTrue(proxy.allows("objects.githubusercontent.com"))
+        XCTAssertTrue(proxy.allows("A.B.GitHubUserContent.com"))
+        XCTAssertTrue(proxy.allows("github.com"))
+        XCTAssertFalse(proxy.allows("githubusercontent.com"), "the wildcard is for subdomains only")
+        XCTAssertFalse(proxy.allows("api.github.com"), "a host without a wildcard has no subdomains")
+        XCTAssertFalse(proxy.allows("evilgithubusercontent.com"))
+    }
+
     func testAProxyWithoutAListAllowsAllHosts() throws {
         let proxy = try HostFilterProxy(address: "127.0.0.1", allowedHosts: nil)
         defer { proxy.stop() }

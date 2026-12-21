@@ -101,7 +101,8 @@ public struct ContainerSpec: Equatable, Sendable {
                  "--env", "WW_BASE_PATH=\(basePath)",
                  "--env", "WW_FIREWALL=\(settings.firewallEnabled ? "on" : "off")",
                  "--env", "WW_AI_FEATURES=\(settings.editorAssistant == .copilot ? "on" : "off")",
-                 "--env", "WW_EXTRA_HOSTS=\(extraAllowedHosts.joined(separator: ","))",
+                 // The firewall of the container finds the addresses of exact host names only: it skips `*.example.com`.
+                 "--env", "WW_EXTRA_HOSTS=\(extraAllowedHosts.filter { !$0.hasPrefix("*.") }.joined(separator: ","))",
                  "--env", "WW_PORTS=" + ports.map { "\($0.relayPort):\($0.containerPort)" }.joined(separator: ",")]
         for port in ports {
             args += ["--publish", "127.0.0.1:\(port.hostPort):\(port.relayPort)"]

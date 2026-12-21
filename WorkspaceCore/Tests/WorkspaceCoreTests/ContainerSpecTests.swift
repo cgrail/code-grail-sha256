@@ -71,7 +71,7 @@ final class ContainerSpecTests: XCTestCase {
 
     func testEnvironment() {
         var settings = AppSettings.defaults
-        settings.extraAllowedHosts = ["registry.npmjs.org", "pypi.org"]
+        settings.extraAllowedHosts = ["registry.npmjs.org", "*.example.com", "pypi.org"]
         let env = values(after: "--env", in: spec(worktree, settings: settings).runArguments)
         XCTAssertTrue(env.contains("WW_TOKEN=abc"))
         XCTAssertTrue(env.contains("WW_FIREWALL=on"))

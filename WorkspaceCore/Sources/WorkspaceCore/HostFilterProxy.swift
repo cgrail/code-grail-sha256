@@ -6,7 +6,7 @@ import Network
 public final class HostFilterProxy: @unchecked Sendable {
     private let queue = DispatchQueue(label: "CodeGrail.HostFilterProxy")
     private let listener: NWListener
-    /// The hosts that the VM can reach, or `nil` for all hosts.
+    /// The hosts that the VM can reach, or `nil` for all hosts. `*.example.com` allows all subdomains of `example.com`.
     private let allowedHosts: Set<String>?
     /// Gets each request: the host and if the proxy allowed it.
     private let onRequest: @Sendable (_ host: String, _ allowed: Bool) -> Void
@@ -49,7 +49,16 @@ public final class HostFilterProxy: @unchecked Sendable {
     }
 
     public func allows(_ host: String) -> Bool {
-        allowedHosts?.contains(host.lowercased()) ?? true
+        guard let allowedHosts else { return true }
+        let host = host.lowercased()
+        if allowedHosts.contains(host) { return true }
+        // Each parent domain of the host, as a wildcard: a.b.example.com gives *.b.example.com, *.example.com and *.com.
+        var parts = host.split(separator: ".").dropFirst()
+        while !parts.isEmpty {
+            if allowedHosts.contains("*." + parts.joined(separator: ".")) { return true }
+            parts = parts.dropFirst()
+        }
+        return false
     }
 
     private func accept(_ client: NWConnection) {

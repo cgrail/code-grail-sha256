@@ -83,12 +83,12 @@ struct NetworkAccessSheet: View {
                         .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         .overlay(alignment: .topLeading) {
                             if hostsText.isEmpty {
-                                Text("pypi.org\nexample.com").font(.body.monospaced()).foregroundStyle(.tertiary)
+                                Text("pypi.org\n*.example.com").font(.body.monospaced()).foregroundStyle(.tertiary)
                                     .padding(.horizontal, 13).padding(.vertical, 8)
                                     .allowsHitTesting(false)
                             }
                         }
-                    Text("One host per line. A host does not include its subdomains. The hosts of Claude Code, VS Code and the settings are always allowed.")
+                    Text("One host per line. Use *.example.com to include the subdomains: only the VMs support it, the containers skip it. The hosts of Claude Code, VS Code and the settings are always allowed.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
