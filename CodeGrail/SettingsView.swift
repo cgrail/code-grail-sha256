@@ -1,6 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
+/// The settings of the app, as a page of the main window.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var newGitToken = ""
@@ -104,6 +105,8 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480)
+        .frame(maxWidth: 680)
+        .frame(maxWidth: .infinity)
+        .background(Color(nsColor: .underPageBackgroundColor))
     }
 }

@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Settings** (⌘,) shows in the main window, from the bottom of the sidebar, not in a separate window. **Network Access** shows in place of the page with **Back**, not in a dialog, and saves each change at once.
 - When a start fails, the **Container** or **VM** card of **Overview** says what to do and has the buttons for it: **Install with Homebrew** for Tart, **Download the Container Tool**, or **Show Log** and **Ask Claude…**, and **Try Again**.
 - **Terminal** at the bottom of the sidebar opens shells on the Mac in the workspace folder. **Ask Claude…** runs Claude Code in a new tab of it, not in a window.
 - When Tart is missing, a VM shows **Install Tart** with **Install with Homebrew**, the Tart website and **Try Again**. **Before You Start** checks Tart as an optional item.

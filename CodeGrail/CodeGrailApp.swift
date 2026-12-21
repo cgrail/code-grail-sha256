@@ -63,18 +63,14 @@ struct CodeGrailApp: App {
             CommandGroup(before: .help) {
                 Button("Ask Claude…") { model.askClaude(problem: nil) }
             }
-            CommandGroup(after: .appSettings) {
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { model.showSettings() }
+                    .keyboardShortcut(",", modifiers: .command)
                 Button("Check Requirements…") {
                     model.showsPrerequisites = true
                     Task { await model.checkPrerequisites() }
                 }
             }
-        }
-
-        Settings {
-            SettingsView()
-                .environment(model)
-                .theme(model.settings.theme)
         }
     }
 }

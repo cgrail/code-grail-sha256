@@ -19,6 +19,7 @@ final class AppModel {
     var changedFileCounts: [String: Int] = [:]
     var selectedPath: String? {
         didSet {
+            networkAccessPath = nil
             idle.markUsed(oldValue, at: .now)
             idle.markUsed(selectedPath, at: .now)
             if let target = selectedTarget {
@@ -28,6 +29,8 @@ final class AppModel {
         }
     }
     var errorMessage: String?
+    /// The project whose **Network Access** shows as a sub view, or `nil`.
+    var networkAccessPath: String?
     /// `true` while **Open Quickly** (⌘G) shows.
     var showsQuickOpen = false
     /// The action of **Open Quickly** that runs when its sheet closes, so that the action can open a sheet.

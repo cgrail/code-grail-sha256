@@ -51,9 +51,11 @@ struct SidebarView: View {
                     .foregroundStyle(model.showsWorkspaceTerminal ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     .help("Open shells on the Mac in the workspace folder. Ask Claude and installs run here too.")
                     Spacer()
-                    SettingsLink { Label("Settings", systemImage: "gearshape") }
-                        .foregroundStyle(.secondary)
-                        .help("Open the settings of the app")
+                    Button { model.showSettings() } label: {
+                        Label("Settings", systemImage: "gearshape")
+                    }
+                    .foregroundStyle(model.showsSettings ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .help("Show the settings of the app (⌘,)")
                 }
                 .buttonStyle(.borderless)
                 .padding(.horizontal, 12)

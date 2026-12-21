@@ -32,6 +32,11 @@ The developer runs the app and judges how it looks and feels. End each change wi
 - **Folders without a container:** `LocalEditor` runs one `code serve-web` of the VS Code app on the Mac for all of them, behind the proxy at `/local`. Keep the folder trust of VS Code on there, and keep the token in a file with mode 0600, not in the arguments. A SIGINT to the CLI leaves its VS Code server running, so a stop ends all processes with the `local-editor` folder in their command line (`LocalEditor.stopAll`).
 - **Privacy:** a call to a public service sends only the data it needs, like the address for `rdap.org`.
 
+## Views
+
+- Show information and settings as a view in the main window. A main view gets a place in the sidebar, like **Terminal** and **Settings** at its bottom. A sub view replaces the content of its parent view and has **Back** at the top (toolbar, ⌘[), like **Network Access** and the network log.
+- Use a dialog (alert, confirmation, sheet) only to approve an action, like a delete.
+
 ## Words
 
 UI text, docs and comments use Simplified Technical English: short sentences, active voice, simple words, one name for one thing. Write UI names in bold in docs, like **Overview**.

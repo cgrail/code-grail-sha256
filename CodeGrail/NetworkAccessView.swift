@@ -5,7 +5,6 @@ import WorkspaceCore
 struct NetworkAccessRow: View {
     @Environment(AppModel.self) private var model
     let projectPath: String
-    @State private var editing: ContainerEnvironment?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -13,14 +12,7 @@ struct NetworkAccessRow: View {
             Text("Network").foregroundStyle(.secondary)
             Text(summary).lineLimit(1)
             Spacer()
-            Button("Network Access…") {
-                editing = model.settings.networkAccess(projectPath: projectPath, name: (projectPath as NSString).lastPathComponent)
-            }
-        }
-        .sheet(item: $editing) { access in
-            NetworkAccessSheet(access: access, projectName: (projectPath as NSString).lastPathComponent) {
-                model.settings.setNetworkAccess($0, projectPath: projectPath)
-            }
+            Button("Network Access…") { model.networkAccessPath = projectPath }
         }
     }
 
@@ -37,49 +29,48 @@ struct NetworkAccessRow: View {
 }
 
 /// Which hosts the containers and VMs of a project can reach: **Limited** to a list, or **Full**.
-struct NetworkAccessSheet: View {
-    @Environment(\.dismiss) private var dismiss
+/// A sub view of the page of the project or of the overview, with **Back** in the toolbar. Each change saves at once.
+struct NetworkAccessView: View {
+    @Environment(AppModel.self) private var model
+    let projectPath: String
     @State private var access: ContainerEnvironment
     @State private var hostsText: String
-    let projectName: String
-    let save: (ContainerEnvironment) -> Void
 
-    init(access: ContainerEnvironment, projectName: String, save: @escaping (ContainerEnvironment) -> Void) {
+    init(projectPath: String, access: ContainerEnvironment) {
+        self.projectPath = projectPath
         _access = State(initialValue: access)
         _hostsText = State(initialValue: access.hosts.joined(separator: "\n"))
-        self.projectName = projectName
-        self.save = save
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Network Access").font(.title2.weight(.semibold))
-                    Text(projectName).foregroundStyle(.secondary)
+        CardPage {
+            HStack(alignment: .top, spacing: 16) {
+                PageIcon(systemImage: "network")
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Network Access").font(.largeTitle.weight(.bold))
+                    Text((projectPath as NSString).lastPathComponent).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Close", systemImage: "xmark") { dismiss() }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
             }
-            Picker("Network", selection: $access.network) {
-                ForEach(ContainerEnvironment.Network.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-            .labelsHidden()
-            Text(access.network == .full
-                 ? "The containers and VMs of the project can reach any host. The firewall is off, and the network log stays empty."
-                 : "The containers and VMs of the project can reach only the allowed hosts.")
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if access.network == .allowedHosts {
-                VStack(alignment: .leading, spacing: 10) {
+            .padding(.horizontal, 4)
+            VStack(alignment: .leading, spacing: 16) {
+                Picker("Network", selection: $access.network) {
+                    ForEach(ContainerEnvironment.Network.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .fixedSize()
+                Text(access.network == .full
+                     ? "The containers and VMs of the project can reach any host. The firewall is off, and the network log stays empty."
+                     : "The containers and VMs of the project can reach only the allowed hosts.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if access.network == .allowedHosts {
+                    Divider()
                     Text("Allowed hosts").fontWeight(.medium)
                     TextEditor(text: $hostsText)
                         .font(.body.monospaced())
                         .scrollContentBackground(.hidden)
                         .padding(8)
-                        .frame(height: 120)
+                        .frame(height: 160)
                         .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         .overlay(alignment: .topLeading) {
                             if hostsText.isEmpty {
@@ -97,26 +88,21 @@ struct NetworkAccessSheet: View {
                         .help("npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew: "
                               + ContainerEnvironment.packageManagerHosts.joined(separator: ", "))
                 }
-                .padding(16)
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.separator))
             }
-            HStack {
-                Text("It applies when a container or VM of the project starts again.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button("Cancel") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Button("Done") {
-                    access.hosts = ContainerEnvironment.hosts(in: hostsText)
-                    save(access)
-                    dismiss()
-                }
-                .keyboardShortcut(.defaultAction)
-                .buttonStyle(.borderedProminent)
-            }
+            .card()
+            Text("The rules apply when a container or VM of the project starts again.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 4)
         }
-        .padding(24)
-        .frame(width: 480)
+        .onChange(of: hostsText) { access.hosts = ContainerEnvironment.hosts(in: hostsText) }
+        .onChange(of: access) { save() }
+    }
+
+    /// Saves the change. The first change of an environment that other projects use makes a copy with a new ID.
+    private func save() {
+        model.settings.setNetworkAccess(access, projectPath: projectPath)
+        if let id = model.settings.environment(projectPath: projectPath)?.id, id != access.id { access.id = id }
     }
 }

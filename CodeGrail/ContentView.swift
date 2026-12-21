@@ -7,6 +7,7 @@ struct ContentView: View {
 
     private var windowTitle: (title: String, subtitle: String) {
         if model.showsWorkspaceTerminal { return ("Terminal", model.workspaceTerminalTarget.path) }
+        if model.showsSettings { return ("Settings", "") }
         return model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Code Grail", "")
     }
 
@@ -20,7 +21,13 @@ struct ContentView: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
-                if let path = model.selectedTarget?.path,
+                if model.shownNetworkAccessPath != nil {
+                    Button { model.networkAccessPath = nil } label: {
+                        Label("Back", systemImage: "chevron.backward")
+                    }
+                    .keyboardShortcut("[", modifiers: .command)
+                    .help("Go back to the page before Network Access")
+                } else if let path = model.selectedTarget?.path,
                    model.terminals.shownView(for: path, default: model.settings.defaultView) == .network {
                     Button { model.terminals.leaveNetwork(path: path) } label: {
                         Label("Back", systemImage: "chevron.backward")
@@ -135,6 +142,12 @@ struct EditorArea: View {
     private var overlay: some View {
         if model.showsWorkspaceTerminal {
             EmptyView()
+        } else if model.showsSettings {
+            SettingsView()
+        } else if let path = model.shownNetworkAccessPath {
+            NetworkAccessView(projectPath: path,
+                              access: model.settings.networkAccess(projectPath: path, name: (path as NSString).lastPathComponent))
+                .id(path)
         } else if model.settings.workspaceRootPath == nil {
             ContentUnavailableView {
                 Label("No Workspace", systemImage: "folder")

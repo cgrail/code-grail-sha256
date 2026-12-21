@@ -166,7 +166,7 @@ Claude Code must be installed on the Mac. The window **Before You Start** can in
 
 ## The terminal of the workspace
 
-**Terminal** at the bottom of the sidebar, next to **Settings**, opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Ask Claude…** and **Install with Homebrew** for Tart run in new tabs of it.
+**Terminal** at the bottom of the sidebar, next to **Settings** (⌘,), opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Ask Claude…** and **Install with Homebrew** for Tart run in new tabs of it.
 
 ## VS Code and the terminal
 
@@ -432,12 +432,12 @@ Protect important branches on the git host, for example `main`.
 
 ## Settings
 
-Open **Code Grail > Settings**.
+Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settings…** (⌘,). The settings show in the main window.
 
 - **Firewall**: turn it off only if the container runtime cannot run `iptables`. The editor does not start when the firewall setup fails.
 - **Read-only root file system**: turn it off when a tool must write outside the worktree and the home folder.
 - **More allowed hosts**: for example `registry.npmjs.org`.
-- **Network Access…** in the **Sandbox** card opens the network rules of the containers and VMs of a project. **Limited** allows the hosts of the list, one host per line, in addition to **More allowed hosts**. A host does not include its subdomains. In a VM, `*.example.com` allows all subdomains of `example.com`. The firewall of a container skips these lines, because it allows exact host names only. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
+- **Network Access…** in the **Sandbox** card shows the network rules of the containers and VMs of a project in place of the page. **Back** (⌘[) returns. Each change saves at once. **Limited** allows the hosts of the list, one host per line, in addition to **More allowed hosts**. A host does not include its subdomains. In a VM, `*.example.com` allows all subdomains of `example.com`. The firewall of a container skips these lines, because it allows exact host names only. **Allow package managers** adds the registries of npm, Yarn, pip, Cargo, Go, RubyGems, Maven, Gradle, Swift Package Manager, CocoaPods and Homebrew. **Full** turns the firewall off. The rules apply when a container or VM starts again.
 - **Forwarded ports**: ports of servers in the containers that the Mac can reach, in addition to `forwardPorts` of `devcontainer.json`.
 - **Theme**: the colors of buttons, links and selected items: **Ocean**, **Grape**, **Forest** or **Graphite**. The default is **Ocean**.
 - **Open projects in**: VS Code or the terminal.
