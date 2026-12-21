@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Claude** at the bottom of the sidebar, between **Terminal** and **Settings**, asks Claude Code on the Mac in the workspace folder. The switch at the top selects **Chat** or **Terminal**. In the chat, Claude Code can read files but cannot change them. **Ask Claude…** opens **Claude** with the problem, in the mode that you selected.
 - **Edit Group** in the **Overview** of a group and in its context menu changes the name of the group and adds or removes folders. The group keeps its settings. A running editor starts again with the new folders.
 - The terminal has **+** after the last tab, like a browser. It opens a new tab with the default terminal.
 - A command button remembers the subfolder where the command ran. `npm start` in `ui` and in `server` gives two buttons, **ui: npm start** and **server: npm start**, and each runs in its subfolder. Commands outside the folder get no button. A shell gets this when it starts again, a VM when it starts again.

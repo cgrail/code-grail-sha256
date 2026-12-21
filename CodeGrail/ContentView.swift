@@ -7,6 +7,7 @@ struct ContentView: View {
 
     private var windowTitle: (title: String, subtitle: String) {
         if model.showsWorkspaceTerminal { return ("Terminal", model.workspaceTerminalTarget.path) }
+        if model.showsClaude { return ("Claude", model.workspaceTerminalTarget.path) }
         if model.showsSettings { return ("Settings", "") }
         return model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Code Grail", "")
     }
@@ -40,7 +41,14 @@ struct ContentView: View {
                 }
             }
             ToolbarItem(placement: .principal) {
-                if let path = model.selectedTarget?.path {
+                if model.showsClaude {
+                    Picker("Claude", selection: Binding(get: { model.settings.claudeMode }, set: { model.setClaudeMode($0) })) {
+                        ForEach(ClaudeMode.allCases, id: \.self) { Text($0.title) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .help("Show Claude Code as a chat, or in a terminal on the Mac")
+                } else if let path = model.selectedTarget?.path {
                     WorkViewPicker(path: path)
                 } else if let selection = model.selectedPath, let project = model.selectedProject {
                     WorkViewTabs(selection: Binding(get: { model.shownView ?? .overview },
@@ -97,15 +105,18 @@ struct EditorArea: View {
             }
             // Shells on the Mac stay open when the container stops.
             let workspace = model.workspaceTerminalTarget.path
-            let paths = Set(runningEditors.map(\.path)).union(model.terminals.tabs.keys).union(model.showsWorkspaceTerminal ? [workspace] : [])
+            let paths = Set(runningEditors.map(\.path)).union(model.terminals.tabs.keys).union(macTerminalShown ? [workspace] : [])
             ForEach(paths.sorted(), id: \.self) { path in
                 let shown = model.terminals.shownView(for: path, default: model.defaultView(for: path))
-                TerminalLayer(path: path, isShown: !model.showsSubView && (model.showsWorkspaceTerminal ? path == workspace
+                TerminalLayer(path: path, isShown: !model.showsSubView && (macTerminalShown ? path == workspace
                                                                                 : path == model.selectedPath && shown == .terminal))
             }
             overlay
         }
     }
+
+    /// **Terminal**, or **Claude** in the terminal: both show the tabs of the workspace terminal.
+    private var macTerminalShown: Bool { model.showsWorkspaceTerminal || model.showsClaudeTerminal }
 
     private var runningEditors: [(path: String, url: URL)] {
         model.sessions.compactMap { path, session in
@@ -125,8 +136,10 @@ struct EditorArea: View {
             CloneProjectView()
         } else if let group = model.editedGroup {
             NewGroupView(group: group).id(group.id)
-        } else if model.showsWorkspaceTerminal {
+        } else if macTerminalShown {
             EmptyView()
+        } else if model.showsClaude {
+            ClaudeChatView()
         } else if model.showsSettings {
             SettingsView()
         } else if let path = model.shownNetworkAccessPath {

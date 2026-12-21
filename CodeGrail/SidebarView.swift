@@ -60,7 +60,13 @@ struct SidebarView: View {
                         }
                     }
                     .foregroundStyle(model.showsWorkspaceTerminal ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .help("Open shells on the Mac in the workspace folder. Ask Claude and installs run here too.")
+                    .help("Open shells on the Mac in the workspace folder. Installs run here too.")
+                    Spacer()
+                    Button { model.showClaude() } label: {
+                        Label("Claude", systemImage: "sparkle")
+                    }
+                    .foregroundStyle(model.showsClaude ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .help("Ask Claude Code on the Mac in a chat or in a terminal. Ask Claude… opens it too.")
                     Spacer()
                     Button { model.showSettings() } label: {
                         Label("Settings", systemImage: "gearshape")

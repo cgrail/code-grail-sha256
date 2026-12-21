@@ -93,6 +93,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var terminalTabsOnLeft = false
     /// The views that the user turned off in the settings, like **GitHub**. See `WorkView.hideable`.
     public var hiddenViews: [WorkView] = []
+    /// How **Claude** in the sidebar shows Claude Code.
+    public var claudeMode = ClaudeMode.chat
     /// The paths of the last used targets, the newest first.
     public private(set) var recentTargetPaths: [String] = []
 
@@ -193,6 +195,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case portMappings
         case pushesAfterCommit
         case groups
+        case claudeMode
     }
 
     /// Missing keys get the default value, so settings from older versions still load.
@@ -242,6 +245,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         portMappings = try container.decodeIfPresent([String: [PortMapping]].self, forKey: .portMappings) ?? [:]
         pushesAfterCommit = try container.decodeIfPresent(Bool.self, forKey: .pushesAfterCommit) ?? false
         groups = try container.decodeIfPresent([FolderGroup].self, forKey: .groups) ?? []
+        claudeMode = (try? container.decodeIfPresent(ClaudeMode.self, forKey: .claudeMode)) ?? .chat
     }
 }
 

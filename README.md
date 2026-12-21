@@ -171,17 +171,24 @@ Click **Make Log Large** to show the log in the full editor area. Click **Make L
 Click **Copy Log** to copy it, for example for a bug report.
 If a start fails, the log stays open. If the container stopped, the log shows its output and its boot log.
 
+## Claude
+
+**Claude** at the bottom of the sidebar, between **Terminal** and **Settings**, runs Claude Code on your Mac in the workspace folder. The switch at the top of the window selects how it shows:
+
+- **Chat**: type a question and press Return. Claude Code answers in the same chat, and remembers the questions before. In the chat, Claude Code can read the files of the workspace and the logs of the app, but it cannot change files or run commands. **New Chat** starts again.
+- **Terminal**: Claude Code runs in the tab **Claude · Mac** of the workspace terminal, with all its tools. It asks before it changes something.
+
+The app keeps the switch after a restart. Claude Code must be installed on the Mac. The page **Before You Start** can install it.
+
 ## Ask Claude for help
 
 If something does not work, click **Ask Claude…** on the failed start, or in an error message.
-The **Terminal** of the workspace opens with a new tab **Claude · Mac**: Claude Code runs on your Mac with the problem and the path of the log.
-Claude Code asks before it changes something.
+**Claude** opens with the problem and the path of the log: in **Chat** as a new chat, in **Terminal** in a new tab.
 To ask without an error, select **Help > Ask Claude…**.
-Claude Code must be installed on the Mac. The page **Before You Start** can install it.
 
 ## The terminal of the workspace
 
-**Terminal** at the bottom of the sidebar, next to **Settings** (⌘,), opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Ask Claude…** and **Install with Homebrew** for Tart run in new tabs of it. The tab types the command into the shell on the Mac of the **Terminal** setting, fish if it is installed, so the shell stays when the command ends, and ↑ gives the command again.
+**Terminal** at the bottom of the sidebar, next to **Settings** (⌘,), opens shells on the Mac in the workspace folder. It has tabs and splits like the terminal of a folder. **Install with Homebrew** for Tart runs in a new tab of it, and **Claude** in **Terminal** too. The tab types the command into the shell on the Mac of the **Terminal** setting, fish if it is installed, so the shell stays when the command ends, and ↑ gives the command again.
 
 ## VS Code and the terminal
 

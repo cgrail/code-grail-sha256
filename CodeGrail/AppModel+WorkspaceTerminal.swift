@@ -2,7 +2,7 @@ import Foundation
 import WorkspaceCore
 
 /// The terminal of the whole workspace: shells on the Mac in the workspace folder, opened at the bottom of the sidebar.
-/// **Ask Claude** and installs run in its tabs too.
+/// Installs, and **Claude** in the terminal, run in its tabs too.
 extension AppModel {
     nonisolated static let workspaceTerminalSelection = "workspace-terminal"
 
