@@ -58,6 +58,15 @@ final class TartVMTests: XCTestCase {
         XCTAssertFalse(script.contains(".code-grail/"), "pkill -f would match the script")
     }
 
+    func testAVMOfAGroupLinksItsFolderAndTheFoldersOfItsMembers() throws {
+        let project = Sample.project("api")
+        let group = FolderGroup(name: "g", paths: [project.path]).target(root: "/groups", projects: [project])
+        let script = TartVM.setupScript(for: group)
+        try assertShellSyntax(script)
+        XCTAssertTrue(script.contains("sudo ln -s '/Volumes/My Shared Files/folder0' /groups/g"))
+        XCTAssertTrue(script.contains("sudo ln -s '/Volumes/My Shared Files/folder1' \(project.path)"), "the links of the group work")
+    }
+
     func testSetupScriptWritesTheEditorSettingsWithoutTheRemovedOnes() throws {
         let script = TartVM.setupScript(for: target, editorSettings: EditorSettings.values(aiFeatures: true, appearance: .dark))
         try assertShellSyntax(script)

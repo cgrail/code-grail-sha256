@@ -1,6 +1,6 @@
 import Foundation
 
-/// A group: folders of different projects that open together in one container, one VS Code window and one terminal,
+/// A group: folders of different projects that open together in one container or VM, one VS Code window and one terminal,
 /// for example to let Claude Code search all of them. The folder of the group has a link to each folder.
 /// Git stays with each project: the group has no commits.
 /// The coding keys are part of the stored settings: do not rename them.
@@ -15,9 +15,6 @@ public struct FolderGroup: Codable, Equatable, Identifiable, Sendable {
         self.name = name
         self.paths = paths
     }
-
-    /// A group runs in a container or on the Mac. A VM shares the folders at other paths, so the links do not work there.
-    public static let runtimes: [FolderRuntime] = [.container, .mac]
 
     /// `~/Library/Application Support/CodeGrail/groups`: the folders of the groups.
     public static var standardRoot: String { AppFolders.applicationSupport.appendingPathComponent("groups").path }

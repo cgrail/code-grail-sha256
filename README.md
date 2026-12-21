@@ -261,7 +261,7 @@ A group opens folders of different projects in one container, one VS Code window
 3. Select a folder or more of each project: the main checkout or a worktree.
 4. Click **Create**.
 
-The group shows at the end of the sidebar. Its folder is in `~/Library/Application Support/CodeGrail/groups` and has a link to each folder. A group has no **Git** and no **GitHub**: commit the changes in the folder of each project. The **Overview** of the group shows its folders. A click on a folder shows it. A group runs in a container or on the Mac, not in a VM, because a VM cannot follow the links. **Network Access…** in its **Sandbox** card sets the network rules of the group. To delete a group, right-click it and select **Delete Group…**. The app moves the folder of the group to the Trash. The folders of the projects stay.
+The group shows under **Groups** at the end of the sidebar. Its folder is in `~/Library/Application Support/CodeGrail/groups` and has a link to each folder. A group has no **Git** and no **GitHub**: commit the changes in the folder of each project. The **Overview** of the group shows its folders. A click on a folder shows it. A group runs in a container, in a VM or on the Mac, like a folder. **Network Access…** in its **Sandbox** card sets the network rules of the group. To delete a group, right-click it and select **Delete Group…**. The app moves the folder of the group to the Trash. The folders of the projects stay.
 
 ## Open servers of the container on the Mac
 

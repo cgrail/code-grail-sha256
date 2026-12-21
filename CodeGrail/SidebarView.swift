@@ -21,6 +21,10 @@ struct SidebarView: View {
                 switch item {
                 case .home: Label("Home", systemImage: "house")
                 case .project(let project): projectRow(project)
+                case .groups:
+                    Label("Groups", systemImage: "square.stack.3d.up").font(.headline).foregroundStyle(.primary)
+                        .padding(.top, 8)
+                        .selectionDisabled()
                 case .target(let target): row(target)
                 }
             }
@@ -120,6 +124,8 @@ struct SidebarView: View {
     private enum SidebarItem {
         case home
         case project(Project)
+        /// The title over the groups, so that they do not look like folders of the last project.
+        case groups
         case target(EditorTarget)
 
         /// The value of `AppModel.selectedPath` that selects this row.
@@ -127,6 +133,7 @@ struct SidebarView: View {
             switch self {
             case .home: AppModel.homeSelection
             case .project(let project): WorkspaceSnapshot.selection(ofProject: project.path)
+            case .groups: "groups"
             case .target(let target): target.path
             }
         }
@@ -136,7 +143,12 @@ struct SidebarView: View {
         [.home] + (snapshot?.projects ?? []).flatMap { project in
             let targets = project.targets(matching: filter)
             return targets.isEmpty ? [] : [.project(project)] + targets.map(SidebarItem.target)
-        } + (snapshot?.groups ?? []).filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }.map(SidebarItem.target)
+        } + groupRows(snapshot?.groups ?? [])
+    }
+
+    private func groupRows(_ groups: [EditorTarget]) -> [SidebarItem] {
+        let shown = groups.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }
+        return shown.isEmpty ? [] : [.groups] + shown.map(SidebarItem.target)
     }
 
     /// The project itself: its page shows the history and starts no container.

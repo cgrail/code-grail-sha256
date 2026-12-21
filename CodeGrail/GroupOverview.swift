@@ -26,9 +26,8 @@ struct GroupOverview: View {
                 }
                 GridRow {
                     SandboxCard(projectPath: target.projectPath,
-                                intro: "Where VS Code, the terminal and the agents of this group run. A group has no VM, because a VM cannot follow the links to the folders.",
-                                selected: model.settings.runtime(target), folderPath: target.path,
-                                runtimes: FolderGroup.runtimes) { model.setRuntime($0, for: target) }
+                                intro: "Where VS Code, the terminal and the agents of this group run. The folders of the projects keep their own sandbox.",
+                                selected: model.settings.runtime(target), folderPath: target.path) { model.setRuntime($0, for: target) }
                         .gridCellColumns(2)
                 }
                 GridRow {
