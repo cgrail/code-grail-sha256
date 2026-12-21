@@ -1,8 +1,8 @@
 import SwiftUI
 import WorkspaceCore
 
-/// Where VS Code and the terminal of a folder or a group run, with `SandboxOptions`. Below, the network, the start
-/// and the memory of the containers and VMs of the project.
+/// Where VS Code and the terminal of a folder or a group run, with `SandboxOptions` and the network below.
+/// The switch at the top right sets if the containers and VMs of the project start with a selection. `ContainerCard` has their memory.
 struct SandboxCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -21,7 +21,9 @@ struct SandboxCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CardHeader("Sandbox", systemImage: "lock.shield") { EmptyView() }
+            CardHeader("Sandbox", systemImage: "lock.shield") {
+                if selected != .mac { autoStart }
+            }
             Text(intro)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -30,10 +32,7 @@ struct SandboxCard: View {
                 Divider()
                 if model.containerToolMissing { ContainerToolMissingNotice() }
                 NetworkAccessRow(projectPath: projectPath)
-                if let folderPath {
-                    Divider()
-                    PortForwardingRow(path: folderPath)
-                }
+                if let folderPath { PortForwardingRow(path: folderPath) }
             }
             if selected == .vm {
                 Divider()
@@ -41,11 +40,6 @@ struct SandboxCard: View {
                 if model.macFirewallBlocks(projectPath: projectPath) { MacFirewallNotice(projectPath: projectPath) }
                 vmImage
                 vmFirewall
-            }
-            if selected != .mac {
-                Divider()
-                autoStart
-                memory
             }
         }
         .card()
@@ -58,15 +52,6 @@ struct SandboxCard: View {
             get: { model.settings.startsAutomatically(projectPath: projectPath, runtime: selected) },
             set: { model.settings.setStartsAutomatically($0, projectPath: projectPath, runtime: selected) }))
             .help("Also when the app starts. When it is off, start the \(sandbox) with Start. A VM needs more memory and time, so this is off for VMs by default.")
-    }
-
-    /// The memory of the containers and VMs of the project.
-    private var memory: some View {
-        Stepper("Memory: \(model.settings.memoryGB(projectPath: projectPath)) GB",
-                value: Binding(get: { model.settings.memoryGB(projectPath: projectPath) },
-                               set: { model.settings.setMemoryGB($0, projectPath: projectPath) }),
-                in: AppSettings.memoryRangeGB)
-            .help("The memory of each container and VM of the project. A container or VM gets it when it starts again.")
     }
 
     /// The macOS version and edition of the VMs of the project, with the size of the download.

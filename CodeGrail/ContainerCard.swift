@@ -2,7 +2,7 @@ import Charts
 import SwiftUI
 import WorkspaceCore
 
-/// The container or VM of a worktree in the overview: its status, **Restart**, graphs of its CPU and memory use,
+/// The container or VM of a worktree in the overview: its status, **Restart**, graphs of its CPU and memory use, the memory setting,
 /// the data it received and sent today, and for a VM its disk. The **Sandbox** card above it selects the container, the VM or the Mac.
 struct ContainerCard: View {
     @Environment(\.theme) private var theme
@@ -31,6 +31,11 @@ struct ContainerCard: View {
             if let name = session?.containerName, runtime != .mac {
                 Divider()
                 usage(name, sandbox: runtime == .vm ? "VM" : "container")
+            }
+            // Without graphs, the memory setting still shows, so that the user can change it before a start.
+            if session == nil, runtime != .mac {
+                Divider()
+                memory
             }
             if runtime == .mac {
                 Divider()
@@ -73,6 +78,7 @@ struct ContainerCard: View {
                     }
                 }
                 graph(samples.map { Double($0.memoryBytes) }, maximum: Double(max(stats?.memoryLimitBytes ?? 1, 1)), color: theme.second)
+                memory
             }
             .help("Memory use in the last minutes")
         }
@@ -94,6 +100,15 @@ struct ContainerCard: View {
         }
         .monospacedDigit()
         .help("Data that the \(sandbox) received and sent today")
+    }
+
+    /// The memory of the containers and VMs of the project.
+    private var memory: some View {
+        Stepper("Memory: \(model.settings.memoryGB(projectPath: target.projectPath)) GB",
+                value: Binding(get: { model.settings.memoryGB(projectPath: target.projectPath) },
+                               set: { model.settings.setMemoryGB($0, projectPath: target.projectPath) }),
+                in: AppSettings.memoryRangeGB)
+            .help("The memory of each container and VM of the project. A container or VM gets it when it starts again.")
     }
 
     /// The programs use 90% or more of the memory: a button gives the project more and starts the container or VM again.

@@ -2,13 +2,14 @@
 
 ## 0.3.0
 
+- The **Container** and **VM** cards in **Overview** have the **Memory** setting, under the graph of the memory. **Start the container when you select a folder** is at the top right of the **Sandbox** card.
 - **Ports** in the toolbar lists only the ports where a server runs in the container, and does not show without a server. **Port Forwarding** shows **No server** in place of the link for a port that you added and that has no server.
 - **Git** shows **Fetch** and the card of the main branch in one row. The card has a short title, like **Update**, and shows only when the main branch has new commits. **Overview** always shows it, with **Reset** in its menu.
 - A click on a project in **Disk Space**, on the page of the project or on **Home**, opens **Folder Sizes**. **Folder** at the top right selects the main checkout or a worktree.
 - **Terminal** without an open tab fills the window. It shows a card for a new terminal in the container or VM and one for a new terminal on the Mac, with their shortcuts, and the **Commands** of the folder. The tab bar stays at the top.
 - **Folder Sizes** in the **Overview** of a folder shows what uses its disk space, like `node_modules`. The largest files and folders come first in a list. A map shows each file as a rectangle, and its area shows the size. Click a folder to show its content.
 - **Network Access** of a folder has **Port Forwarding**, where you add and remove ports. The **Sandbox** card in **Overview** only shows the ports, like `3000 → localhost:4000`.
-- **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The page of a project has **Default Sandbox for New Worktrees** in place of its **Sandbox** card. A new default does not move the folders that the project has now. The **Sandbox** card in the **Overview** of each folder has **Network Access…** and **Memory**.
+- **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The page of a project has **Default Sandbox for New Worktrees** in place of its **Sandbox** card. A new default does not move the folders that the project has now. The **Sandbox** card in the **Overview** of each folder has **Network Access…**.
 - The names of **Terminal**, **Claude** and **Settings** at the bottom of the sidebar align.
 - Drag the row of a project in the sidebar to change the order of the projects. **Home** and the lists of projects use the same order. A new project comes last.
 - **Terminal**, **Claude** and **Settings** are on top of each other at the bottom of the sidebar, so their names always fit.

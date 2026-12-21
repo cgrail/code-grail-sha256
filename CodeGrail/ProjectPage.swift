@@ -56,7 +56,7 @@ struct ProjectPage: View {
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }
     }
 
-    /// The **Sandbox** card in the overview of a folder has the network, the memory and the other settings.
+    /// The **Sandbox** card in the overview of a folder has the network and the other settings, and the **Container** card the memory.
     private var sandboxCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Default Sandbox for New Worktrees", systemImage: "lock.shield") { EmptyView() }
