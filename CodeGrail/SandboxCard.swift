@@ -22,24 +22,40 @@ struct SandboxCard: View {
                     option(runtime, isSelected: runtime == selected)
                 }
             }
+            // All options get the height of the longest one.
+            .fixedSize(horizontal: false, vertical: true)
         }
         .card()
     }
 
+    /// An option: its name, how safe it is, and what it protects (check marks) and what not (crosses).
     private func option(_ runtime: FolderRuntime, isSelected: Bool) -> some View {
-        let (icon, title, text, color): (String, String, String, Color) = switch runtime {
-        case .container: ("shippingbox", "Container",
-                          "Linux in a container. It sees only its folder, and the firewall lets it reach only the hosts of its environment.",
-                          theme.success)
-        case .vm: ("macwindow", "macOS VM",
-                   "macOS with Xcode in a VM of Tart, for Xcode builds. It sees only its folder, but it can reach any host. The first start downloads some 50 GB.",
-                   theme.accent)
-        case .mac: ("laptopcomputer", "Mac",
-                    "No sandbox. The programs can read and change all your files and reach any host.",
-                    theme.warning)
+        let (icon, title, rating, color, points): (String, String, String, Color, [(Bool, String)]) = switch runtime {
+        case .container: ("shippingbox", "Container", "Most secure", theme.success, [
+            (true, "Sees only its folder. Your other files and projects stay safe."),
+            (true, "The firewall lets it reach only the hosts of its environment."),
+            (true, "Keeps your Mac clean: Python packages, Node runtimes, Java compilers and other tools stay in the container."),
+            (true, "A mistake breaks only the container. Restart it to get a clean one."),
+            (false, "Linux only: no Xcode."),
+        ])
+        case .vm: ("macwindow", "macOS VM", "Secure", theme.accent, [
+            (true, "Sees only its folder. Your other files and projects stay safe."),
+            (true, "Keeps your Mac clean: the tools that you install stay in the VM."),
+            (true, "macOS with Xcode, for builds of apps for Apple devices."),
+            (false, "No firewall: it can reach any host."),
+            (false, "Uses some 50 GB of disk and more memory than a container."),
+        ])
+        case .mac: ("laptopcomputer", "Mac", "Not secure", theme.danger, [
+            (false, "No sandbox: agents and scripts can read, change and delete all your files, also your keys and other projects."),
+            (false, "One wrong command can destroy important data."),
+            (false, "No firewall: it can send your data to any host."),
+            (false, "Packages, runtimes and compilers install on your Mac and stay there."),
+        ])
         }
+        // A selected Mac shows the color of danger, so that it does not look safe.
+        let border: AnyShapeStyle = !isSelected ? AnyShapeStyle(.separator) : runtime == .mac ? AnyShapeStyle(theme.danger) : AnyShapeStyle(.tint)
         return Button { select(runtime) } label: {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: icon).foregroundStyle(color)
                     Text(title).fontWeight(.semibold)
@@ -49,17 +65,31 @@ struct SandboxCard: View {
                     }
                     Spacer()
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                        .foregroundStyle(isSelected ? border : AnyShapeStyle(.tertiary))
                 }
-                Text(text).font(.callout).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Label(rating, systemImage: runtime == .mac ? "exclamationmark.triangle.fill" : "lock.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(color)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(color.opacity(0.12), in: Capsule())
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(points, id: \.1) { good, text in
+                        Label {
+                            Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: good ? "checkmark" : "xmark")
+                                .foregroundStyle(good ? theme.success : theme.danger)
+                        }
+                        .font(.callout)
+                    }
+                }
             }
             .padding(12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(isSelected ? AnyShapeStyle(.tint.opacity(0.08)) : AnyShapeStyle(.clear),
+            .background(isSelected ? (runtime == .mac ? AnyShapeStyle(theme.danger.opacity(0.08)) : AnyShapeStyle(.tint.opacity(0.08)))
+                                   : AnyShapeStyle(.clear),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.separator), lineWidth: isSelected ? 2 : 1))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(border, lineWidth: isSelected ? 2 : 1))
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)

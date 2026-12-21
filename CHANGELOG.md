@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- The **Sandbox** card on the page of a project selects where its folders run: in a **Container**, in a **macOS VM**, or on the **Mac**. Each option tells what it protects. A VM is macOS with Xcode in Tart, for example for Xcode builds. VS Code and the terminal then run in the VM. The card replaces the switch **Use Containers**.
+- The **Sandbox** card on the page of a project selects where its folders run: in a **Container**, in a **macOS VM**, or on the **Mac**. Each option shows how secure it is and what it protects: a container keeps tools like Python packages, Node runtimes and Java compilers off your Mac, and the **Mac** shows as not secure. A VM is macOS with Xcode in Tart, for example for Xcode builds. VS Code and the terminal then run in the VM. The card replaces the switch **Use Containers**.
 - The **Overview** of a folder has a **Sandbox** card too. A folder can run in another place than its project: in a container, in a VM or on the Mac. It replaces the switch **Use a Container** of the **Container** card.
 - The page of a project has a **Branches** card with all local branches. A branch without a folder can be reset to the main branch or deleted.
 - **New Branch…** tells you when a branch with the name already exists and turns off **Create**. Before, git failed with an error.

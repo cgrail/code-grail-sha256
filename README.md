@@ -192,7 +192,7 @@ VS Code and the terminal run in the container of the selected project or worktre
 
 ### Run a folder without a container
 
-The **Sandbox** card on the page of a project selects where VS Code and the terminal of all its folders run, also of the worktrees that you add later: **Container**, **macOS VM** or **Mac**. Each option tells what it protects.
+The **Sandbox** card on the page of a project selects where VS Code and the terminal of all its folders run, also of the worktrees that you add later: **Container**, **macOS VM** or **Mac**. Each option shows how secure it is and what it protects. A container is the most secure: it sees only its folder, its firewall limits the hosts, and the tools that a project installs, like Python packages, Node runtimes or Java compilers, stay in it. On the **Mac**, agents can read, change and delete all your files.
 Select **Mac** to run them on the Mac.
 To run only one folder in another place, select it in the **Sandbox** card of the **Overview** of the folder. The tag **Project** marks the place of the project. Select it again to follow the project. The other folders of the project stay where they are.
 The **Overview** of a folder on the Mac then shows a warning in place of the graphs, and has no **Network** card.
