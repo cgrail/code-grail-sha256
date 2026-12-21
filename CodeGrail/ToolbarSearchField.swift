@@ -10,8 +10,8 @@ struct ToolbarSearchField: View {
         Button { showsResults = true } label: {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
-                Text("Search")
-                Spacer(minLength: 12)
+                // A Spacer in a toolbar item turns the item into a flexible space, so the text takes the free width.
+                Text("Search").frame(maxWidth: .infinity, alignment: .leading)
                 Text("⌘G").font(.caption.monospaced())
             }
             .foregroundStyle(.secondary)
