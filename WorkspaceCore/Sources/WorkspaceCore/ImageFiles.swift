@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 26
+    public static let version = 27
     public static let imageTag = "code-grail:\(version)"
 
     public static let all: [String: String] = [
@@ -17,7 +17,8 @@ public enum ImageFiles {
         "fish_prompt.fish": fishPrompt,
         "ls.fish": fishLs,
         "port-relay.js": portRelay,
-        "machine-settings.js": machineSettings
+        "machine-settings.js": machineSettings,
+        "managed-settings.json": EditorAttention.managedSettings
     ]
 
     static let containerfile = #"""
@@ -54,6 +55,9 @@ public enum ImageFiles {
     # A short prompt: the container shows only one worktree, so the full path tells nothing.
     # ls shows one entry per line, with readable sizes and a mark for folders.
     COPY fish_prompt.fish ls.fish /etc/fish/functions/
+
+    # Hooks of Claude Code that tell the app when Claude in VS Code waits for the user.
+    COPY managed-settings.json /etc/claude-code/
 
     # Pushes use the git token from the app settings.
     RUN git config --system credential.helper /usr/local/share/code-grail/git-credential-token.sh
@@ -237,29 +241,6 @@ public enum ImageFiles {
       exit 1
     fi
     echo "Firewall is active."
-    """#
-
-    /// Git asks this helper for a password. It gives the token from the app only over HTTPS
-    /// and only to the git host from the app settings.
-    static let credentialHelper = #"""
-    #!/bin/bash
-    [ "${1:-}" = "get" ] || exit 0
-
-    protocol=""
-    host=""
-    while IFS='=' read -r key value; do
-      [ -z "$key" ] && break
-      case "$key" in
-        protocol) protocol="$value" ;;
-        host) host="$value" ;;
-      esac
-    done
-
-    if [ "$protocol" = "https" ] && [ -n "${WW_GIT_HOST:-}" ] && [ "$host" = "$WW_GIT_HOST" ] \
-       && [ -n "${WW_GIT_TOKEN:-}" ]; then
-      echo "username=x-access-token"
-      echo "password=$WW_GIT_TOKEN"
-    fi
     """#
 
     /// Forwards each `relay:target` pair of `WW_PORTS` from all addresses to the target port on localhost.

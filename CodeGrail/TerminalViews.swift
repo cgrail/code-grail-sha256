@@ -101,8 +101,11 @@ struct WorkViewPicker: View {
         Picker("View", selection: Binding(
             get: { model.terminals.shownView(for: path, default: model.settings.defaultView) },
             set: { model.terminals.pickedViews[path] = $0 })) {
-            ForEach(model.tabs, id: \.self) {
-                Text($0.tabTitle(changedFiles: model.changedFileCounts[path] ?? 0, in: model.tabs)).tag($0)
+            ForEach(model.tabs, id: \.self) { view in
+                // A dot shows that Claude Code in VS Code or a program in the terminal waits for the user.
+                let waits = view == .editor ? model.editorAttention.contains(path)
+                    : view == .terminal && model.terminals.asksForAttention(path: path)
+                Text(view.tabTitle(changedFiles: model.changedFileCounts[path] ?? 0, in: model.tabs) + (waits ? " ●" : "")).tag(view)
             }
         }
         .pickerStyle(.segmented)

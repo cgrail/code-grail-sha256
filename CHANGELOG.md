@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- When Claude Code in VS Code of a container or VM waits for you or is done, the folder in the sidebar shows a bell and **VS Code** at the top shows a dot. The image version is 27, so the app builds the image again.
 - A terminal tab, its folder in the sidebar and **Terminal** at the bottom of the sidebar show a bell when a program waits for you, for example when Claude Code asks a question. Claude Code in a container or VM now sends these notifications too.
 - **Terminal tabs on the left** in **Settings**, or **Tabs on the Left** in the `…` menu of the terminal, shows the terminal tabs in a column on the left.
 - **Overview** and **Git** show **Push 3 Commits** when the branch has commits that the remote does not have, and **Push Branch** for a branch that is not on the remote yet. The count updates with each commit, not only after a fetch.

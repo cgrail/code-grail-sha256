@@ -12,6 +12,6 @@ Todo
 - [x] offer a push commit button in git view and overview page to allow pushing commits. also indicate that there are open commits
 - [x] allow to put the terminal tabs on the left side. could be a setting. 
 - [x] allow icon if claude for example has questions in terminal view. indicate that there is an open question or when you need to confirm someting like that.
-- [ ] indicate confirmation needed also for vscode if claude is ready with some task
+- [x] indicate confirmation needed also for vscode if claude is ready with some task
 - [ ] add themes in settings like dark/light and also a commodore 64 one. the themes should be applied throughout the app. in vs code as well as in terminal. but in light mode, terminal should still stay dark. or at least offer an option light vscode, light terminal. and light vs code dark terminal.
 - [ ] report the commands of zsh and bash on the Mac too, for the command buttons (only fish reports them now)

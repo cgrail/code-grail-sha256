@@ -68,6 +68,8 @@ final class AppModel {
     @ObservationIgnored var vmProxies: [String: HostFilterProxy] = [:]
     /// The recent stats and the data of the day of each container. `watchUsage` fills it.
     var usage = ContainerUsage.load()
+    /// The folders whose Claude Code in VS Code waits for the user, by path. See `checkEditorAttention`.
+    var editorAttention: Set<String> = []
     /// How often each folder ran each command, for the command buttons.
     var commands = FolderCommands.load()
     @ObservationIgnored private var idle = IdleTracker()

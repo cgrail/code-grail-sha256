@@ -8,6 +8,7 @@ extension AppModel {
             while true {
                 try? await Task.sleep(for: .seconds(5))
                 guard let self else { return }
+                await self.checkEditorAttention()
                 guard var stats = await self.containers.stats() else { continue }
                 // shortcut: a VM that does not answer once counts as stopped, so its data of the day can count twice. Keep its counters if this shows.
                 for name in self.sessions.values.map(\.containerName) where TartVM.isVM(name) {

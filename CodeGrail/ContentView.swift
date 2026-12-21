@@ -71,7 +71,10 @@ struct ContentView: View {
         }
         // Open Quickly is a command palette: it picks an action and closes.
         .sheet(isPresented: $model.showsQuickOpen, onDismiss: { model.runPendingQuickAction() }) { QuickOpenView() }
+        .onChange(of: model.selectedPath) { model.seeEditor() }
+        .onChange(of: model.shownView) { model.seeEditor() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.seeEditor()
             Task { await model.refresh() }
         }
         .navigationTitle(windowTitle.title)

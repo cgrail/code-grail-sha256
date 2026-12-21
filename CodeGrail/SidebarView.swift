@@ -182,9 +182,9 @@ struct SidebarView: View {
                     .background(.secondary.opacity(0.15), in: Capsule())
                     .help("\(count) changed files are not committed")
             }
-            if model.terminals.asksForAttention(path: target.path) {
+            if model.terminals.asksForAttention(path: target.path) || model.editorAttention.contains(target.path) {
                 Image(systemName: "bell.badge.fill").foregroundStyle(theme.warning)
-                    .help("A program in the terminal waits for you, for example a question of Claude Code")
+                    .help("Claude Code or another program in the terminal or VS Code waits for you")
             }
             statusDot(for: target)
         }
