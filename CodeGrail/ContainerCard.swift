@@ -26,6 +26,7 @@ struct ContainerCard: View {
                 Button(session == nil ? "Start" : "Restart", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
                     .controlSize(.large)
             }
+            if let session { problem(session) }
             // The graphs show as soon as the container has a session; the first stats come some seconds later.
             if let name = session?.containerName, usesContainer {
                 Divider()
@@ -104,6 +105,48 @@ struct ContainerCard: View {
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .frame(height: 56)
+    }
+
+    /// What the user can do when the start failed: a short text and buttons that fix it or show more.
+    @ViewBuilder private func problem(_ session: EditorSession) -> some View {
+        switch session.state {
+        case .missingTart:
+            fix("A macOS VM runs with Tart, and Tart is not installed on this Mac. Install it, then click Try Again. Or select Container in the Sandbox card.") {
+                Button("Install with Homebrew") { model.runInWorkspaceTerminal(TartVM.installCommand, name: "Install Tart") }
+                    .buttonStyle(.borderedProminent)
+                    .help("Run brew install openai/tools/tart in the terminal of the workspace")
+                Link("Tart Website", destination: TartVM.website)
+            }
+        case .missingContainerTool:
+            fix("A container runs with Apple's container tool, and it is not installed on this Mac. Install its signed package, then click Try Again.") {
+                Link("Download the Container Tool", destination: ContainerManager.downloadURL)
+                    .buttonStyle(.borderedProminent)
+            }
+        case .failed(let message):
+            fix(message) {
+                Button("Show Log") { model.terminals.pickedViews[target.path] = .editor }
+                    .help("Show the log of the start in place of VS Code")
+                Button("Ask Claude…") {
+                    model.askClaude(problem: "The editor did not start: " + message, logPath: session.logPath)
+                }
+            }
+        case .starting, .running:
+            EmptyView()
+        }
+    }
+
+    private func fix(_ text: String, @ViewBuilder actions: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Divider()
+            Text(text)
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                actions()
+                Button("Try Again", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
+            }
+        }
     }
 
     private func status(_ state: EditorState?, vm: Bool) -> some View {
