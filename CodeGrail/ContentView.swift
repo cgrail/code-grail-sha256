@@ -19,6 +19,11 @@ struct ContentView: View {
         } detail: {
             EditorArea(showsCloneProject: $model.showsCloneProject)
                 .safeAreaInset(edge: .top, spacing: 0) { NoticeBars() }
+                // On the content column, so the field is at the right of its toolbar section, not in the sidebar section.
+                .toolbar {
+                    ToolbarItem { ToolbarSearchField() }
+                        .visibilityPriority(.high)
+                }
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
@@ -66,9 +71,6 @@ struct ContentView: View {
                     .help("Servers in the container that your Mac can reach")
                 }
             }
-            // `.primaryAction` is at the leading edge on macOS. The automatic placement puts the field last, at the right.
-            ToolbarItem { ToolbarSearchField() }
-                .visibilityPriority(.high)
         }
         // Open Quickly is a command palette: it picks an action and closes.
         .sheet(isPresented: $model.showsQuickOpen, onDismiss: { model.runPendingQuickAction() }) { QuickOpenView() }
