@@ -12,8 +12,6 @@ public enum TartError: Error, Equatable, LocalizedError {
 /// The VM gets the folder, at the same path as on the Mac, and runs `code serve-web` of VS Code.
 public struct TartVM: Sendable {
     public static let tool = "tart"
-    /// A macOS image of Cirrus Labs with Xcode, the Tart guest agent, and the user `admin` with sudo.
-    public static let image = "ghcr.io/cirruslabs/macos-tahoe-xcode:latest"
     public static let user = "admin"
     public static let namePrefix = "cg-"
     /// Installs Tart with Homebrew, in a terminal on the Mac.
@@ -128,16 +126,18 @@ public struct TartVM: Sendable {
         }
     }
 
-    /// Clones the VM when it is missing and starts it when it does not run. `hostOnly` gives it the host-only network.
+    /// Clones the VM from `image` when it is missing and starts it when it does not run. `hostOnly` gives it the host-only network.
+    /// The images of Cirrus Labs have the Tart guest agent and the user `admin` with sudo.
     /// The output of the VM goes to `logPath`. Returns the IP address of the VM.
-    public func boot(_ target: EditorTarget, cpus: Int, memoryGB: Int, hostOnly: Bool, tokenFolder: String = tokenFolder.path,
+    public func boot(_ target: EditorTarget, image: VMImage = .standard, cpus: Int, memoryGB: Int, hostOnly: Bool,
+                     tokenFolder: String = tokenFolder.path,
                      logPath: String, report: @escaping StartReport = { _ in }) async throws -> String {
         let name = Self.name(for: target)
         report(.step(.services))
         let vm = try await list().first { $0.name == name }
         if vm == nil {
             report(.step(.image))
-            try await runLogged(["clone", Self.image, name], report: report)
+            try await runLogged(["clone", image.reference, name], report: report)
         }
         if vm?.running != true {
             report(.step(.container))
@@ -164,6 +164,15 @@ public struct TartVM: Sendable {
 
     public func stop(name: String) async {
         _ = try? await runner.run(Self.tool, ["stop", name, "--timeout", "10"])
+    }
+
+    /// Stops the VMs of `names` and deletes them with their disks. A VM that does not exist is no error.
+    public func delete(names: [String]) async {
+        let existing = Set(((try? await list()) ?? []).map(\.name))
+        for name in names where existing.contains(name) {
+            await stop(name: name)
+            _ = try? await runner.run(Self.tool, ["delete", name])
+        }
     }
 
     /// Stops all VMs of the app, also the ones that a crash of the app left.

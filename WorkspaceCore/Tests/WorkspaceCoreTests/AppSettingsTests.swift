@@ -93,7 +93,7 @@ final class AppSettingsTests: XCTestCase {
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "projectsWithoutContainer",
-                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "environments", "environmentIDs"])
+                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "environments", "environmentIDs"])
     }
 
     func testAFolderCanRunWithoutAContainer() throws {
@@ -188,5 +188,16 @@ final class AppSettingsTests: XCTestCase {
 
     func testStandardStoreIsInApplicationSupport() {
         XCTAssertTrue(SettingsStore.standard().fileURL.path.hasSuffix("CodeGrail/settings.json"))
+    }
+
+    func testVMImageIsTheStandardUntilTheProjectSelectsOne() throws {
+        var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        XCTAssertEqual(settings.vmImage(projectPath: "/p"), .standard)
+        let xcode = VMImage(version: .goldenGate, edition: .xcode)
+        settings.setVMImage(xcode, projectPath: "/p")
+        XCTAssertEqual(settings.vmImage(projectPath: "/p"), xcode)
+        XCTAssertEqual(settings.vmImage(projectPath: "/other"), .standard)
+        settings.setVMImage(.standard, projectPath: "/p")
+        XCTAssertEqual(settings.vmImages, [:])
     }
 }

@@ -215,7 +215,9 @@ An editor that runs or is selected starts again the other way.
 
 Select **macOS VM** in the **Sandbox** card on the page of a project to run its folders in macOS VMs of [Tart](https://github.com/openai/tart), for example for Xcode builds.
 
-- Each folder gets its own VM, with the name `cg-` and the name of the folder. The first start downloads the image `ghcr.io/cirruslabs/macos-tahoe-xcode:latest` with Xcode, some 50 GB. Each new VM is a copy of it.
+- Each folder gets its own VM, with the name `cg-` and the name of the folder. The first start downloads the image of the project, and each new VM is a copy of it.
+- Select the image in **macOS** of the **Sandbox** card: macOS 27 Golden Gate or macOS 26 Tahoe, each with Homebrew (some 34 or 27 GB) or with Xcode (some 70 GB). The default is macOS 27 Golden Gate with Homebrew. Select the edition with Xcode for builds of apps for Apple devices. The images without Homebrew are missing, because they have no guest agent of Tart, and the app needs it.
+- A new image deletes the VMs of the project after you approve it, with the tools that you installed in them. Your folders stay. The VMs that ran start again from the new image.
 - The VM gets the CPUs and the memory of the container settings.
 - The VM sees the folder at the same path as on the Mac. A worktree also sees the `.git` folder of its project. It sees no other files of the Mac.
 - VS Code runs in the VM with `code serve-web`. The first start downloads the VS Code CLI into the VM.

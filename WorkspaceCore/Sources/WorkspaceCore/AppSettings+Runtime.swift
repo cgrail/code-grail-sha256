@@ -46,6 +46,15 @@ extension AppSettings {
         Self.set(!on, path: projectPath, in: &projectsWithOpenVMNetwork)
     }
 
+    /// The image of the VMs of the project.
+    public func vmImage(projectPath: String) -> VMImage {
+        vmImages[projectPath].map(VMImage.init(reference:)) ?? .standard
+    }
+
+    public mutating func setVMImage(_ image: VMImage, projectPath: String) {
+        vmImages[projectPath] = image == .standard ? nil : image.reference
+    }
+
     public mutating func setRuntime(_ runtime: FolderRuntime, projectPath: String) {
         Self.set(runtime == .mac, path: projectPath, in: &projectsWithoutContainer)
         Self.set(runtime == .vm, path: projectPath, in: &projectsInVM)

@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **macOS** in the **Sandbox** card selects the image of the VMs of a project: macOS 27 Golden Gate or macOS 26 Tahoe, with Homebrew (some 34 GB) or with Xcode (some 70 GB). The default is macOS 27 Golden Gate with Homebrew, not macOS 26 Tahoe with Xcode.
 - **Search** at the right of the toolbar shows **Open Quickly** below the field. ⌘G still shows it in the middle of the window.
 - When Tart is missing, the **Sandbox** card shows the same help on the page of a project and on the overview of a folder: **Install with Homebrew**, **Tart Website**, **Check Again** and **Ask Claude…**. **Check Again** starts the VMs that waited for Tart.
 - **Before You Start**, **Clone from GitHub** and **New Worktree** show in place of the content with **Back** (⌘[), not in windows. An install runs in a terminal on the page. An error and the question for VS Code or Terminal show as a bar at the top. The whole commit message and a large message field open in place.

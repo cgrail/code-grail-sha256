@@ -8,6 +8,8 @@ struct SandboxCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     @AppStorage("sandboxShowsMore") private var showsMore = false
+    /// The image that waits for the approval to delete the VMs of the project.
+    @State private var pendingImage: VMImage?
     /// The project of the firewall switch of its VMs.
     let projectPath: String
     let intro: String
@@ -42,10 +44,29 @@ struct SandboxCard: View {
             if selected == .vm {
                 Divider()
                 if model.tartMissing { TartMissingNotice() }
+                vmImage
                 vmFirewall
             }
         }
         .card()
+    }
+
+    /// The macOS version and edition of the VMs of the project, with the size of the download.
+    private var vmImage: some View {
+        Picker("macOS", selection: Binding(get: { model.settings.vmImage(projectPath: projectPath) },
+                                           set: { pendingImage = $0 })) {
+            ForEach(VMImage.all) { Text("\($0.title) · \($0.downloadGB) GB").tag($0) }
+        }
+        .fixedSize()
+        .help("The image of the VMs of the project. The edition with Xcode is for builds of apps for Apple devices.")
+        .confirmationDialog("Use \(pendingImage?.title ?? "") for the VMs of the project?",
+                            isPresented: Binding(get: { pendingImage != nil }, set: { if !$0 { pendingImage = nil } })) {
+            Button("Delete the VMs and Use It", role: .destructive) {
+                if let pendingImage { model.setVMImage(pendingImage, projectPath: projectPath) }
+            }
+        } message: {
+            Text("The app deletes the VMs of the project, with the tools that you installed in them. Your folders stay. The next start downloads about \(pendingImage?.downloadGB ?? 0) GB.")
+        }
     }
 
     /// The firewall of the VMs of the project: the host-only network of Tart and the proxy of the app, and the environment with the allowed hosts.
@@ -88,7 +109,8 @@ struct SandboxCard: View {
     }
 
     private func facts(_ runtime: FolderRuntime) -> Facts {
-        switch runtime {
+        let image = model.settings.vmImage(projectPath: projectPath)
+        return switch runtime {
         case .container:
             // The image of `ImageFiles` is based on node:22-bookworm-slim.
             Facts(icon: "shippingbox", title: "Container", rating: "Most secure", color: theme.success,
@@ -102,16 +124,17 @@ struct SandboxCard: View {
                            (false, "Linux only: no Xcode.")])
         case .vm:
             Facts(icon: "macwindow", title: "macOS VM", rating: "Secure", color: theme.accent,
-                  system: "macOS 26 with Xcode, in Tart",
-                  factors: [("Disk", "About 50 GB", .poor), ("Memory", "All of macOS", .fair),
+                  system: image.title + ", in Tart",
+                  factors: [("Disk", "About \(image.downloadGB * 6 / 5) GB", .poor), ("Memory", "All of macOS", .fair),
                             ("Overhead", "A second macOS", .fair), ("Start", "About a minute", .fair)],
                   points: [(true, "Sees only its folder. Your other files and projects stay safe."),
                            (true, "Keeps your Mac clean: the tools that you install stay in the VM."),
-                           (true, "macOS with Xcode, for builds of apps for Apple devices."),
+                           image.edition == .xcode ? (true, "macOS with Xcode, for builds of apps for Apple devices.")
+                               : (true, "macOS with Homebrew. Select the edition with Xcode for builds of apps for Apple devices."),
                            model.settings.vmFirewall(projectPath: projectPath)
                                ? (true, "The firewall on the Mac lets it reach only the hosts of its environment.")
                                : (false, "No firewall: it can reach any host and your local network."),
-                           (false, "The first start downloads some 50 GB. Each VM needs more memory than a container.")])
+                           (false, "The first start downloads some \(image.downloadGB) GB. Each VM needs more memory than a container.")])
         case .mac:
             Facts(icon: "laptopcomputer", title: "Mac", rating: "Not secure", color: theme.danger,
                   system: "Your macOS, without a sandbox",

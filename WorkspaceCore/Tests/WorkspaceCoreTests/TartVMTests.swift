@@ -11,14 +11,15 @@ final class TartVMTests: XCTestCase {
         let (report, events) = eventRecorder()
 
         let vm = TartVM(runner: runner)
-        let ip = try await vm.boot(target, cpus: 6, memoryGB: 8, hostOnly: true, tokenFolder: "/tok", logPath: "/log/a", report: report)
+        let ip = try await vm.boot(target, image: VMImage(version: .tahoe, edition: .xcode), cpus: 6, memoryGB: 8, hostOnly: true,
+                                   tokenFolder: "/tok", logPath: "/log/a", report: report)
         try await vm.startEditor(target, proxy: nil, report: report)
 
         let name = TartVM.name(for: target)
         XCTAssertEqual(ip, "192.168.64.5")
         XCTAssertEqual(name, "cg-app-a-" + ContainerSpec.shortHash(target.path))
         let calls = runner.calls
-        XCTAssertEqual(calls[1], ["tart", "clone", TartVM.image, name])
+        XCTAssertEqual(calls[1], ["tart", "clone", "ghcr.io/cirruslabs/macos-tahoe-xcode:latest", name])
         XCTAssertEqual(calls[2], ["tart", "set", name, "--cpu", "6", "--memory", "8192"])
         XCTAssertEqual(Array(calls[3].prefix(2)), ["/bin/sh", "-c"])
         XCTAssertEqual(calls[3][2], "tart run \(name) --no-graphics --dir=grail:/tok:ro --dir=folder0:\(target.path) "
@@ -101,6 +102,25 @@ final class TartVMTests: XCTestCase {
         XCTAssertEqual(runner.calls.dropFirst().map { $0 }, [["tart", "stop", "cg-a", "--timeout", "10"]])
         let isRunning = await TartVM(runner: runner).isRunning("cg-b")
         XCTAssertFalse(isRunning)
+    }
+
+    func testDeleteStopsAndDeletesOnlyTheVMsThatExist() async {
+        let runner = FakeRunner()
+        runner.on(["tart", "list"], output: #"[{"Name":"cg-a","Running":true}]"#)
+        await TartVM(runner: runner).delete(names: ["cg-a", "cg-gone"])
+        XCTAssertEqual(Array(runner.calls.dropFirst()), [["tart", "stop", "cg-a", "--timeout", "10"], ["tart", "delete", "cg-a"]])
+    }
+
+    func testImagesAreTheEditionsWithTheGuestAgent() {
+        XCTAssertEqual(VMImage.all.map(\.reference), ["ghcr.io/cirruslabs/macos-golden-gate-base:latest",
+                                                      "ghcr.io/cirruslabs/macos-golden-gate-xcode:latest",
+                                                      "ghcr.io/cirruslabs/macos-tahoe-base:latest",
+                                                      "ghcr.io/cirruslabs/macos-tahoe-xcode:latest"])
+        XCTAssertEqual(VMImage.all.map(\.downloadGB), [34, 70, 27, 71])
+        XCTAssertEqual(VMImage.standard.title, "macOS 27 Golden Gate with Homebrew")
+        XCTAssertEqual(VMImage(reference: "ghcr.io/cirruslabs/macos-tahoe-xcode:latest").title, "macOS 26 Tahoe with Xcode")
+        XCTAssertEqual(VMImage(reference: "unknown"), .standard)
+        XCTAssertEqual(VMImage.standard.id, VMImage.standard.reference)
     }
 
     func testTokenFileIsOnlyForTheUser() throws {

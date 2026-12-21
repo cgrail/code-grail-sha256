@@ -12,7 +12,7 @@ extension AppModel {
             try TartVM.writeToken(editorToken)
             let resources = settings.containerSettings(projectPath: target.projectPath)
             let firewall = settings.vmFirewall(projectPath: target.projectPath)
-            let ip = try await vms.boot(target, cpus: resources.cpus, memoryGB: resources.memoryGB, hostOnly: firewall,
+            let ip = try await vms.boot(target, image: settings.vmImage(projectPath: target.projectPath), cpus: resources.cpus, memoryGB: resources.memoryGB, hostOnly: firewall,
                                         logPath: sessions[target.path]?.logPath ?? "/dev/null", report: report)
             vmProxies.removeValue(forKey: name)?.stop()
             var proxyAddress: (host: String, port: UInt16)?
@@ -44,6 +44,20 @@ extension AppModel {
         for (path, session) in sessions where TartVM.isVM(session.containerName) {
             guard let target = snapshot?.target(withPath: path), target.projectPath == projectPath else { continue }
             restartEditor(for: target)
+        }
+    }
+
+    /// Uses `image` for the VMs of a project. A VM keeps the image of its clone, so this deletes the VMs of the project.
+    /// The VMs that ran start again from the new image.
+    func setVMImage(_ image: VMImage, projectPath: String) {
+        settings.setVMImage(image, projectPath: projectPath)
+        guard let project = snapshot?.projects.first(where: { $0.path == projectPath }) else { return }
+        let targets = [project.mainCheckout] + project.worktrees
+        let running = targets.filter { sessions[$0.path].map { TartVM.isVM($0.containerName) } ?? false }
+        Task {
+            for target in running { await stopEditor(for: target) }
+            await vms.delete(names: targets.map(TartVM.name(for:)))
+            for target in running { openEditor(for: target) }
         }
     }
 }
