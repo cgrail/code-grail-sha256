@@ -26,7 +26,9 @@ final class TerminalCommandTests: XCTestCase {
         XCTAssertTrue(words.contains("GIT_CONFIG_VALUE_0=/dev/null"))
         XCTAssertTrue(words.contains("TERM=xterm-256color"))
         XCTAssertEqual(Array(words.suffix(4)), ["/opt/homebrew/bin/fish", "-l", "--init-command", TerminalCommand.fishInit])
-        XCTAssertEqual(Array(try shellWords(TerminalCommand.macShell("/bin/zsh")).suffix(2)), ["/bin/zsh", "-l"])
+        let noFiles = URL(fileURLWithPath: "/none")
+        XCTAssertEqual(Array(try shellWords(TerminalCommand.macShell("/bin/zsh", folder: noFiles)).suffix(3)),
+                       ["COLORTERM=truecolor", "/bin/zsh", "-l"])
         XCTAssertEqual(TerminalCommand.shell(.mac(shell: "/bin/zsh"), for: Sample.worktree("a", project: "a")),
                        TerminalCommand.macShell("/bin/zsh"))
         let target = Sample.worktree("project1-main", project: "project1")

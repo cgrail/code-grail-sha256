@@ -54,6 +54,31 @@ final class FolderCommandsTests: XCTestCase {
         XCTAssertEqual(try output("/bin/zsh", ["-f", "-c", script]), "\u{1B}]2;code-grail-command:npm install\u{07}")
     }
 
+    func testBashReportsOnlyTheCommandsThatSucceed() throws {
+        let script = "history -s old; " + TerminalCommand.bashCommandReport + "\n__grail_precmd; history -s 'npm install'; "
+            + "true; __grail_precmd; __grail_precmd; history -s 'npm test'; false; __grail_precmd; history -s $'a\\nb'; __grail_precmd"
+        XCTAssertEqual(try output("/bin/bash", ["--norc", "--noprofile", "-c", script]),
+                       "\u{1B}]2;code-grail-command:npm install\u{07}")
+    }
+
+    func testZshAndBashOnTheMacReadTheStartFilesOfTheUserAndReport() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let folder = home.appendingPathComponent("shell")
+        try TerminalCommand.writeShellFiles(to: folder)
+        try "user=zsh".write(to: home.appendingPathComponent(".zshrc"), atomically: true, encoding: .utf8)
+        try "user=bash".write(to: home.appendingPathComponent(".bash_profile"), atomically: true, encoding: .utf8)
+        let check = "echo $user $ZDOTDIR; type __grail_precmd > /dev/null && echo report"
+        XCTAssertEqual(try output("/usr/bin/env", ["-i", "HOME=" + home.path, "ZDOTDIR=" + folder.path + "/zsh",
+                                                   "/bin/zsh", "-i", "-c", check]), "zsh\nreport\n")
+        XCTAssertEqual(try output("/usr/bin/env", ["-i", "HOME=" + home.path, "/bin/bash",
+                                                   "--rcfile", folder.path + "/bashrc", "-i", "-c", check]), "bash\nreport\n")
+        XCTAssertEqual(try shellWords(TerminalCommand.macShell("/bin/zsh", folder: folder, zdotdir: "/z")).suffix(4),
+                       ["ZDOTDIR=" + folder.path + "/zsh", "GRAIL_ZDOTDIR=/z", "/bin/zsh", "-l"])
+        XCTAssertEqual(try shellWords(TerminalCommand.macShell("/bin/bash", folder: folder)).suffix(3),
+                       ["/bin/bash", "--rcfile", folder.path + "/bashrc"])
+    }
+
     private func output(_ path: String, _ arguments: [String]) throws -> String {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)

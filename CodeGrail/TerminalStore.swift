@@ -33,6 +33,11 @@ final class TerminalStore {
     /// A shell of a target reported a command that succeeded: the command and the path of the target.
     var commandRan: (String, String) -> Void = { _, _ in }
 
+    init() {
+        // Also after an update of the app, so that the shells get the new start files.
+        try? TerminalCommand.writeShellFiles()
+    }
+
     /// `true` when a pane of `tab` asks for attention.
     func asksForAttention(_ tab: TerminalTabs<TerminalPane>.Tab) -> Bool {
         tab.panes.contains { attention.contains($0.id) }

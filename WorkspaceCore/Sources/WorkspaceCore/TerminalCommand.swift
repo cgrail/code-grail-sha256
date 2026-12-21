@@ -43,11 +43,21 @@ public enum TerminalCommand {
 
     /// The login shell `shell` of the user on the Mac. The app starts it in the folder of the worktree.
     /// The git options of `HostGit` apply to each git command in it, also to the git calls of a prompt.
-    public static func macShell(_ shell: String) -> String {
-        line(["/usr/bin/env"] + HostGit.environment
-             // The Mac has no terminfo for Ghostty.
-             + ["TERM=xterm-256color", "COLORTERM=truecolor", shell, "-l"]
-             + (shell.hasSuffix("/fish") ? ["--init-command", fishInit] : []))
+    /// fish, zsh and bash report the commands that succeed. zsh and bash get the files of `writeShellFiles` in `folder`.
+    public static func macShell(_ shell: String, folder: URL = shellFolder,
+                                zdotdir: String? = ProcessInfo.processInfo.environment["ZDOTDIR"]) -> String {
+        let zshEnv = folder.appendingPathComponent("zsh/.zshenv"), bashRC = folder.appendingPathComponent("bashrc")
+        // Without its start file, zsh would read no start files of the user.
+        let has = { (file: URL) in FileManager.default.fileExists(atPath: file.path) }
+        let start: [String] = switch (shell as NSString).lastPathComponent {
+        case "fish": [shell, "-l", "--init-command", fishInit]
+        case "zsh" where has(zshEnv):
+            ["ZDOTDIR=" + zshEnv.deletingLastPathComponent().path] + (zdotdir.map { ["GRAIL_ZDOTDIR=" + $0] } ?? []) + [shell, "-l"]
+        case "bash" where has(bashRC): [shell, "--rcfile", bashRC.path]
+        default: [shell, "-l"]
+        }
+        // The Mac has no terminfo for Ghostty.
+        return line(["/usr/bin/env"] + HostGit.environment + ["TERM=xterm-256color", "COLORTERM=truecolor"] + start)
     }
 
     /// Shows a log file from its start and follows the new lines.
