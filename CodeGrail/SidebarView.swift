@@ -40,7 +40,7 @@ struct SidebarView: View {
                     Button("Clone from GitHub…", systemImage: "arrow.down.circle") { showsCloneProject = true }
                         .disabled(model.workspaceRootPath == nil)
                         .help("Clone a GitHub repository into the workspace folder with the GitHub CLI")
-                    Button("New Group…", systemImage: "square.stack.3d.up") { model.showsNewGroup = true }
+                    Button("New Group…", systemImage: "square.stack.3d.up") { model.editedGroup = FolderGroup(name: "", paths: []) }
                         .disabled(model.snapshot?.projects.isEmpty ?? true)
                         .help("Open folders of different projects in one container, one VS Code window and one terminal")
                 }
@@ -231,6 +231,7 @@ struct SidebarView: View {
                 Button("Remove Worktree…", role: .destructive) { worktreeToRemove = target }
             }
             if target.kind == .group {
+                Button("Edit Group…") { model.editGroup(target) }
                 Divider()
                 Button("Delete Group…", role: .destructive) { groupToDelete = target }
             }

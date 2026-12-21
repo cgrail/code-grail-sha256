@@ -37,8 +37,8 @@ final class AppModel {
     @ObservationIgnored var pendingQuickAction: QuickAction?
     /// `true` while **Clone from GitHub** shows as a sub view.
     var showsCloneProject = false
-    /// `true` while **New Group** shows as a sub view.
-    var showsNewGroup = false
+    /// The group of **New Group** or **Edit Group** while it shows as a sub view. A new group is not in the settings.
+    var editedGroup: FolderGroup?
     /// The output of the last clone from GitHub, and the same output in a file for the log terminal.
     private(set) var cloneLog = StartLog()
     private(set) var cloneLogPath: String?

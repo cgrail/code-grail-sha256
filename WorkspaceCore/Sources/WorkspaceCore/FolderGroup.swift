@@ -9,11 +9,23 @@ public struct FolderGroup: Codable, Equatable, Identifiable, Sendable {
     public var name: String
     /// The folders of the group, by path: main checkouts or worktrees.
     public var paths: [String]
+    /// The folder name after a rename. The path of the group stays, and with it its settings and its editor.
+    /// `nil`: the folder name comes from `name`.
+    public var folder: String?
 
     public init(id: UUID = UUID(), name: String, paths: [String]) {
         self.id = id
         self.name = name
         self.paths = paths
+    }
+
+    /// The group with a new name and new folders. It keeps its folder.
+    public func edited(name: String, paths: [String]) -> FolderGroup {
+        var group = self
+        group.folder = folder ?? Self.folderName(self.name)
+        group.name = name.trimmingCharacters(in: .whitespaces)
+        group.paths = paths
+        return group
     }
 
     /// `~/Library/Application Support/CodeGrail/groups`: the folders of the groups.
@@ -24,11 +36,12 @@ public struct FolderGroup: Codable, Equatable, Identifiable, Sendable {
         String(name.trimmingCharacters(in: .whitespaces).map { $0 == "/" || $0 == ":" ? "-" : $0 })
     }
 
-    /// The problem of the name of a new group, or `nil`. Each group has its own folder.
+    /// The problem of the name of a group, or `nil`. Each group has its own folder and its own name.
+    /// `existing` are the other groups.
     public static func nameError(_ name: String, existing: [FolderGroup]) -> String? {
         let folder = folderName(name)
         if folder.isEmpty || folder.hasPrefix(".") { return "Type a name that does not start with a dot." }
-        if existing.contains(where: { folderName($0.name).lowercased() == folder.lowercased() }) {
+        if existing.contains(where: { [folderName($0.name), $0.folder].contains { $0?.lowercased() == folder.lowercased() } }) {
             return "A group with this name exists."
         }
         return nil
@@ -37,7 +50,7 @@ public struct FolderGroup: Codable, Equatable, Identifiable, Sendable {
     /// The group as a folder that the app opens, in `root`. A folder that is gone is not in it.
     public func target(root: String = FolderGroup.standardRoot, projects: [Project]) -> EditorTarget {
         let all = projects.flatMap { [$0.mainCheckout] + $0.worktrees }
-        let path = root + "/" + Self.folderName(name)
+        let path = root + "/" + (folder ?? Self.folderName(name))
         return EditorTarget(path: path, name: name, branch: nil, kind: .group, projectPath: path,
                             members: paths.compactMap { path in all.first { $0.path == path } })
     }

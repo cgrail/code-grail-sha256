@@ -1,16 +1,25 @@
 import SwiftUI
 import WorkspaceCore
 
-/// **New Group**, a sub view: a name, and a folder or more of each project. The group opens them together
+/// **New Group** and **Edit Group**, a sub view: a name, and a folder or more of each project. The group opens them together
 /// in one container, one VS Code window and one terminal.
 struct NewGroupView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
-    @State private var name = ""
-    @State private var paths: [String] = []
+    @State private var name: String
+    @State private var paths: [String]
+    private let group: FolderGroup
+
+    init(group: FolderGroup) {
+        self.group = group
+        _name = State(initialValue: group.name)
+        _paths = State(initialValue: group.paths)
+    }
+
+    private var isNew: Bool { !model.settings.groups.contains { $0.id == group.id } }
 
     private var nameError: String? {
-        name.isEmpty ? nil : FolderGroup.nameError(name, existing: model.settings.groups)
+        name.isEmpty ? nil : FolderGroup.nameError(name, existing: model.settings.groups.filter { $0.id != group.id })
     }
 
     var body: some View {
@@ -23,7 +32,7 @@ struct NewGroupView: View {
                     }
                 } header: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("New Group").font(.title2.weight(.semibold))
+                        Text(isNew ? "New Group" : "Edit Group").font(.title2.weight(.semibold))
                         Text("A group opens folders of different projects in one container, one VS Code window and one terminal. For example, Claude Code can then search all of them. Commit the changes in the folder of each project.")
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -48,7 +57,7 @@ struct NewGroupView: View {
                     HStack {
                         Text(paths.count == 1 ? "1 folder" : "\(paths.count) folders").foregroundStyle(.secondary)
                         Spacer()
-                        Button("Create") { model.createGroup(name: name, paths: paths) }
+                        Button(isNew ? "Create" : "Save") { model.saveGroup(group, name: name, paths: paths) }
                             .keyboardShortcut(.defaultAction)
                             .disabled(name.isEmpty || nameError != nil || paths.isEmpty)
                     }

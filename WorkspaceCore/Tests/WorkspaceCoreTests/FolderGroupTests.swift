@@ -35,6 +35,20 @@ final class FolderGroupTests: XCTestCase {
         XCTAssertNotNil(FolderGroup.nameError("..", existing: existing))
     }
 
+    func testAnEditedGroupKeepsItsFolder() throws {
+        let old = FolderGroup(name: "Services", paths: [api.path])
+        let edited = old.edited(name: " Shop ", paths: [web.path]).edited(name: "Store", paths: [web.path])
+        XCTAssertEqual(edited.name, "Store")
+        XCTAssertEqual(edited.id, old.id)
+        let target = edited.target(root: "/groups", projects: [api, web])
+        XCTAssertEqual(target.path, "/groups/Services", "the settings and the editor of the group stay")
+        XCTAssertEqual(target.members.map(\.path), [web.path])
+        XCTAssertNotNil(FolderGroup.nameError("services", existing: [edited]), "the folder name stays in use")
+        XCTAssertNotNil(FolderGroup.nameError("store", existing: [edited]))
+        let decoded = try JSONDecoder().decode(FolderGroup.self, from: JSONEncoder().encode(edited))
+        XCTAssertEqual(decoded, edited)
+    }
+
     func testTwoFoldersWithTheSameNameGetTwoLinks() {
         XCTAssertEqual(FolderGroup.linkNames(["/a/app", "/b/app", "/c/web"]).map(\.name), ["app", "app-2", "web"])
     }

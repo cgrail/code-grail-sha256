@@ -123,8 +123,8 @@ struct EditorArea: View {
             NewWorktreeView(projectPath: request.projectPath, mode: request.mode).id(request.id)
         } else if model.showsCloneProject {
             CloneProjectView()
-        } else if model.showsNewGroup {
-            NewGroupView()
+        } else if let group = model.editedGroup {
+            NewGroupView(group: group).id(group.id)
         } else if model.showsWorkspaceTerminal {
             EmptyView()
         } else if model.showsSettings {

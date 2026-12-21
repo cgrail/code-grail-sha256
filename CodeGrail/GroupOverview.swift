@@ -16,6 +16,10 @@ struct GroupOverview: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(target.name).font(.largeTitle.weight(.bold)).lineLimit(1)
                     FolderLine(path: target.path)
+                    ActionCardButton(systemImage: "pencil", title: "Edit Group", detail: "Change the name and the folders") {
+                        model.editGroup(target)
+                    }
+                    .help("Rename the group, and add or remove folders")
                 }
                 Spacer(minLength: 0)
             }
