@@ -106,12 +106,19 @@ struct OverviewView: View {
                     MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
                 }
                 if target.branch != nil {
-                    Toggle("Update Automatically", isOn: Binding(
+                    Toggle(isOn: Binding(
                         get: { model.settings.autoUpdatePaths.contains(target.path) },
-                        set: { model.settings.setUpdatesAutomatically($0, path: target.path) }))
-                        .toggleStyle(.checkbox)
-                        .padding(.leading, 4)
-                        .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
+                        set: { model.settings.setUpdatesAutomatically($0, path: target.path) })) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Update Automatically")
+                            Text("After each fetch, get the newest commits of the remote when no file is changed")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .toggleStyle(.checkbox)
+                    .padding(.leading, 4)
+                    .help("After each fetch, move the branch forward to its upstream branch when no file is changed and the branch has no own commits")
                 }
             }
             .frame(width: 280)
