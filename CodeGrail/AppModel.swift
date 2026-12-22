@@ -43,9 +43,8 @@ final class AppModel {
     var editedGroup: FolderGroup?
     /// The chat of **Claude** at the bottom of the sidebar.
     var claudeChats = ClaudeChats()
-    /// The output of the last clone from GitHub, and the same output in a file for the log terminal.
-    private(set) var cloneLog = StartLog()
-    private(set) var cloneLogPath: String?
+    /// The clones from GitHub that run or failed. See `AppModel+Clone.swift`.
+    var clones: [ProjectClone] = []
     var hasGitToken = GitTokenStore.load() != nil
     /// The repository that **Clone from GitHub** shows alone, from a link or from **Home**. `nil` shows the list.
     var pendingClone: GitHubRepository?
@@ -161,31 +160,9 @@ final class AppModel {
     /// Reads the project order and the groups of the settings again, with the folders of the last scan.
     func updateSnapshot() {
         // Read the projects first: the closure must not read `snapshot` while the assignment changes it.
-        let projects = settings.ordered(snapshot?.projects ?? [])
+        let projects = ProjectClone.complete(settings.ordered(snapshot?.projects ?? []), clones: clones)
         snapshot?.projects = projects
         snapshot?.groups = settings.groups.map { $0.target(projects: projects) }
-    }
-
-    /// Clones a GitHub repository into the workspace folder, sets the options of the project and selects it.
-    func cloneProject(_ repository: GitHubRepository, options: CloneOptions) async throws {
-        guard let root = workspaceRootPath else { return }
-        cloneLog = StartLog()
-        let logPath = LogFile.create(name: "clone-" + repository.name)
-        cloneLogPath = logPath
-        let path = try await gitHub.clone(repository, rootPath: root,
-                                          folderExists: { FileManager.default.fileExists(atPath: $0) },
-                                          onOutput: { [weak self] text in
-            LogFile.append(text, to: logPath)
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.cloneLog.append(text) } }
-        })
-        // Before the selection, which starts the editor of the project.
-        settings.apply(options, projectPath: path)
-        await selectClonedProject(at: path)
-    }
-
-    func selectClonedProject(at path: String) async {
-        await refresh()
-        selectedPath = path
     }
 
     // MARK: Editors

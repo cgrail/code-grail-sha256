@@ -9,6 +9,7 @@ struct ContentView: View {
         if model.showsWorkspaceTerminal { return ("Terminal", model.workspaceTerminalTarget.path) }
         if model.showsClaude { return ("Claude", model.workspaceTerminalTarget.path) }
         if model.showsSettings { return ("Settings", "") }
+        if let clone = model.selectedClone { return (clone.repository.name, "Clone") }
         return model.snapshot?.windowTitle(forSelection: model.selectedPath) ?? ("Code Grail", "")
     }
 
@@ -157,6 +158,8 @@ struct EditorArea: View {
             } actions: {
                 Button("Select Workspace Folder…") { model.chooseWorkspaceRoot() }
             }
+        } else if let clone = model.selectedClone {
+            ClonePage(clone: clone).id(clone.logPath)
         } else if model.snapshot?.projects.isEmpty == true {
             ContentUnavailableView {
                 Label("No Projects", systemImage: "folder.badge.questionmark")

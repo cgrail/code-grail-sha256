@@ -126,8 +126,11 @@ The app clones GitHub repositories with the GitHub CLI on the Mac. It uses the s
 
    The app sets the options before it opens the project. Change them later in the **Overview** of each folder. **Default Sandbox for New Worktrees** on the page of the project changes the default.
 
-The app clones the repository to `<workspace>/<repository name>` and selects it.
-**Clone from GitHub** shows in place of the content, with **Back** (⌘[) at the top. While the clone runs, the page shows the progress in percent and the time. Click **Show Log** to see all output of git.
+The app clones the repository to `<workspace>/<repository name>`. The new project shows in the sidebar at once, with the progress in percent, and the app selects it.
+**Clone from GitHub** shows in place of the content, with **Back** (⌘[) at the top.
+While the clone runs, its page shows the progress and the time. Click **Show Log** to see all output of git. You can select another folder, or start another clone. No container starts before the clone is complete.
+When the clone is complete, the project replaces it. If the clone is still selected, the app selects the main checkout.
+If the clone fails, its row gets a red dot, and its page shows the error. **Try Again** starts it again, and **Remove from Sidebar** removes the row.
 If a repository uses Git LFS and `git-lfs` is not installed, the clone stops with an error.
 Click **Install Git LFS**: a terminal runs `brew install git-lfs` and then checks out the files of the clone.
 The owner list shows your GitHub account and its organizations. Your account shows with the name of your profile, for example "Christian Grail (cgrail)".

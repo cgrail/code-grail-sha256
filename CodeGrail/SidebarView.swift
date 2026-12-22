@@ -22,6 +22,7 @@ struct SidebarView: View {
                 switch item {
                 case .home: Label("Home", systemImage: "house").moveDisabled(true)
                 case .project(let project): projectRow(project)
+                case .clone(let clone): CloneRow(clone: clone).moveDisabled(true)
                 case .groups:
                     Label("Groups", systemImage: "square.stack.3d.up").font(.headline).foregroundStyle(.primary)
                         .padding(.top, 8)
@@ -145,6 +146,7 @@ struct SidebarView: View {
     private enum SidebarItem {
         case home
         case project(Project)
+        case clone(ProjectClone)
         /// The title over the groups, so that they do not look like folders of the last project.
         case groups
         case target(EditorTarget)
@@ -154,6 +156,7 @@ struct SidebarView: View {
             switch self {
             case .home: AppModel.homeSelection
             case .project(let project): WorkspaceSnapshot.selection(ofProject: project.path)
+            case .clone(let clone): clone.id
             case .groups: "groups"
             case .target(let target): target.path
             }
@@ -169,7 +172,8 @@ struct SidebarView: View {
         [.home] + (snapshot?.projects ?? []).flatMap { project in
             let targets = project.targets(matching: filter)
             return targets.isEmpty ? [] : [.project(project)] + targets.map(SidebarItem.target)
-        } + groupRows(snapshot?.groups ?? [])
+        } + model.clones.filter { filter.isEmpty || $0.repository.name.localizedCaseInsensitiveContains(filter) }.map(SidebarItem.clone)
+            + groupRows(snapshot?.groups ?? [])
     }
 
     private func groupRows(_ groups: [EditorTarget]) -> [SidebarItem] {

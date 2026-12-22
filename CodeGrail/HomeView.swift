@@ -16,7 +16,7 @@ struct HomeView: View {
     var body: some View {
         let projects = model.snapshot?.projects ?? model.home.projects
         let gitHubProjects = model.workspaceRootPath.map {
-            GitHubProjects.newest(model.home.repositories ?? [], notIn: projects.map(\.path), rootPath: $0)
+            GitHubProjects.newest(model.home.repositories ?? [], notIn: model.clonedPaths, rootPath: $0)
         } ?? []
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CardPage {
