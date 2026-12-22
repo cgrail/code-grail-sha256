@@ -33,17 +33,22 @@ public enum LinuxSystem: String, CaseIterable, Identifiable, Sendable {
 
 /// An image of the app for containers. The app builds each image when the first container needs it.
 public struct ContainerImage: Hashable, Sendable {
-    public var system: LinuxSystem
+    public let system: LinuxSystem
+    /// The names of the tools for `mise install`, like `node@20`.
+    let tools: [String]
 
-    public init(system: LinuxSystem = .standard) {
+    public init(system: LinuxSystem = .standard, tools: [ToolVersion] = []) {
         self.system = system
+        self.tools = tools.map(\.installName)
     }
 
     public static let standard = ContainerImage()
 
-    /// For example `code-grail:31-debian-12`.
-    public var tag: String { "code-grail:\(ImageFiles.version)-\(system.rawValue)" }
+    /// For example `code-grail:32-debian-12-node-20`.
+    public var tag: String {
+        "code-grail:" + (["\(ImageFiles.version)", system.rawValue] + tools.map { $0.replacingOccurrences(of: "[@:]", with: "-", options: .regularExpression) }).joined(separator: "-")
+    }
 
     /// The arguments of `container build` that the `Containerfile` reads.
-    var buildArguments: [String] { ["--build-arg", "BASE_IMAGE=" + system.baseImage] }
+    var buildArguments: [String] { ["--build-arg", "BASE_IMAGE=" + system.baseImage, "--build-arg", "TOOLS=" + tools.joined(separator: " ")] }
 }

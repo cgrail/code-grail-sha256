@@ -3,7 +3,7 @@ import WorkspaceCore
 /// The images of the containers.
 extension AppModel {
     func containerImage(of target: EditorTarget) -> ContainerImage {
-        ContainerImage(system: settings.linuxSystem(projectPath: target.projectPath))
+        settings.containerImage(projectPath: target.projectPath, detected: ToolDetection.versions(in: target.path))
     }
 
     /// The images of all folders that run in a container.
@@ -14,6 +14,11 @@ extension AppModel {
 
     func setLinuxSystem(_ system: LinuxSystem, projectPath: String) {
         settings.setLinuxSystem(system, projectPath: projectPath)
+        restartEditors(projectPath: projectPath, runtime: .container)
+    }
+
+    func setToolChoice(_ choice: String?, for tool: DevTool, projectPath: String) {
+        settings.setToolChoice(choice, for: tool, projectPath: projectPath)
         restartEditors(projectPath: projectPath, runtime: .container)
     }
 

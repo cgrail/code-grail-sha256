@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 31
+    public static let version = 32
 
     public static let all: [String: String] = [
         "Containerfile": containerfile,
@@ -15,6 +15,8 @@ public enum ImageFiles {
         "allowed-hosts.txt": allowedHosts,
         "fish_prompt.fish": fishPrompt,
         "ls.fish": fishLs,
+        "java.fish": javaHome,
+        "install-tools.sh": installTools,
         "port-relay.js": portRelay,
         "xdg-open": xdgOpen,
         "machine-settings.js": machineSettings,
@@ -73,6 +75,13 @@ public enum ImageFiles {
 
     # Pushes use the git token from the app settings.
     RUN git config --system credential.helper /usr/local/share/code-grail/git-credential-token.sh
+
+    # The tools of the project come last, so that images with other tools share the layers above.
+    COPY java.fish /etc/fish/conf.d/
+    COPY install-tools.sh /usr/local/share/code-grail/
+    ENV PATH=/opt/tools/bin:$PATH
+    ARG TOOLS=""
+    RUN bash /usr/local/share/code-grail/install-tools.sh ${TOOLS}
 
     EXPOSE 8000
     ENTRYPOINT ["/usr/local/share/code-grail/entrypoint.sh"]
@@ -145,13 +154,16 @@ public enum ImageFiles {
       done
     fi
 
+    # The scripts of the app use the Node.js of the image, not the version of the project.
     # Forwarded ports: a relay as dev finds the servers, and makes the servers on localhost reachable from the Mac.
     setpriv --reuid=dev --regid=dev --init-groups --inh-caps=-all --bounding-set=-all --no-new-privs \
-      node /usr/local/share/code-grail/port-relay.js &
+      /usr/local/bin/node /usr/local/share/code-grail/port-relay.js &
 
     # The VS Code settings of the app, like the assistant and Retro. They come after the user settings in the browser.
-    setpriv --reuid=dev --regid=dev --init-groups node /usr/local/share/code-grail/machine-settings.js "${WW_EDITOR_SETTINGS:-null}" \
+    setpriv --reuid=dev --regid=dev --init-groups /usr/local/bin/node /usr/local/share/code-grail/machine-settings.js "${WW_EDITOR_SETTINGS:-null}" \
       || echo "WARNING: The VS Code settings from the app do not apply." >&2
+
+    if [ -d /opt/tools/java ]; then export JAVA_HOME=/opt/tools/java; fi
 
     token="${WW_TOKEN:?WW_TOKEN is not set}"
     unset WW_TOKEN

@@ -109,7 +109,7 @@ final class AppSettingsTests: XCTestCase {
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "pathsWithoutAutoUpdate", "projectsWithoutContainer",
-                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "linuxSystems", "environments", "environmentIDs",
+                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "linuxSystems", "toolVersions", "environments", "environmentIDs",
                                    "hiddenViews", "terminalTabsOnLeft", "appearance", "terminalMatchesApp", "projectMemoryGB",
                                    "projectsWithoutAutoStart", "projectsWithVMAutoStart", "portMappings", "pushesAfterCommit", "groups", "claudeMode", "projectOrder"])
     }

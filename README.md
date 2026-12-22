@@ -237,6 +237,15 @@ The **Sandbox** card in the **Overview** of a folder selects where VS Code and t
 **Memory** in the **Container** or **VM** card, under the graph of the memory, sets the memory of each container and VM of the project. A project without its own value gets **Memory** of **Settings**. A container or VM gets the new value when it starts again.
 **Linux** in the **Sandbox** card selects the Linux system of the containers of the project: Debian 12 (the default), Debian 13, Ubuntu 24.04 LTS or Ubuntu 26.04 LTS. All of them have the same tools, like Node.js, git and Claude Code. The first start with a system builds its image, which takes some minutes. A change starts the containers of the project that run again. Your folders and the state of VS Code stay.
 
+**Tools** in the **Sandbox** card selects the versions of Node.js, pnpm, Python and Java in the containers of the project. The app installs them in the image, so they are there when the container starts, also with the firewall. The first start with new versions builds an image, which takes about a minute. **Automatic**, the default, reads the version from the files of the folder:
+
+- **Node.js**: `.nvmrc`, `.node-version`, or `volta` or `engines` in `package.json`. Without them, the containers have Node.js 22. The app also uses it when 22 is in the range of `engines`, like `>=18`.
+- **pnpm**: `packageManager` in `package.json`.
+- **Python**: `.python-version`, or `requires-python` in `pyproject.toml`. Without them, it is the Python of the Linux system.
+- **Java**: `.java-version`, `.sdkmanrc`, `pom.xml` or `build.gradle`. The app installs Eclipse Temurin in the newest update of the major version.
+
+The app reads the files when a container starts. To use a new version in a file, restart the container. If an image cannot install a version, the start fails, and the log shows the reason. Select another version then. A group has no version files of its own, so select its versions.
+
 **Default Sandbox for New Worktrees** on the page of a project selects where the worktrees run that you add later. The folders that the project has now stay where they are. In the **Overview** of a folder, the tag **Default** marks the default of the project.
 The **Overview** of a folder on the Mac then shows a warning in place of the graphs, and has no **Network** card.
 An editor that runs or is selected starts again the other way.

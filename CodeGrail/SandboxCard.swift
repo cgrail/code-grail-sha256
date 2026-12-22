@@ -32,6 +32,7 @@ struct SandboxCard: View {
                 Divider()
                 if model.containerToolMissing { ContainerToolMissingNotice() }
                 linuxSystem
+                if let folderPath { ToolsRow(projectPath: projectPath, folderPath: folderPath) }
                 NetworkAccessRow(projectPath: projectPath)
                 if let folderPath { PortForwardingRow(path: folderPath) }
             }

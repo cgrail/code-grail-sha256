@@ -24,7 +24,7 @@ The developer runs the app and judges how it looks and feels. End each change wi
 
 ## Rules a change can break
 
-- **Container image:** the image files are in `WorkspaceCore/Sources/WorkspaceCore/ImageFiles.swift`. If you change them, increase `ImageFiles.version`, and name the new version in the changelog. Put a new image file in its own `ImageFiles+<topic>.swift`, because `ImageFiles.swift` is near 300 lines. The image must build and start on each `LinuxSystem`, so use only packages that all of them have.
+- **Container image:** the image files are in `WorkspaceCore/Sources/WorkspaceCore/ImageFiles.swift`. If you change them, increase `ImageFiles.version`, and name the new version in the changelog. Put a new image file in its own `ImageFiles+<topic>.swift`, because `ImageFiles.swift` is near 300 lines. The image must build and start on each `LinuxSystem`, so use only packages that all of them have. The versions of **Tools** come from files that a container can write, so `ToolVersion` accepts only digits and dots. Scripts of the app run `/usr/local/bin/node`, not the version of the project.
 - **Saved data:** `AppSettings` keys keep their names and meaning. A new key decodes with a default, so old settings files keep loading. The keys `firewallEnabled` and `extraAllowedHosts` of version 0.3 and older stay unread: **Network Access** of each project replaces them.
 - **Old app name:** up to version 0.3 the app was Worktree Workspace. Keep the data move from `WorktreeWorkspace` and the container prefix `ww-`.
 - **VS Code icon:** use the icon only with the words "Open in VS Code". It is a trademark of Microsoft.

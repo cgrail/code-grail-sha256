@@ -85,6 +85,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var vmImages: [String: String] = [:]
     /// The `LinuxSystem` of the containers of a project, by project path. No entry: `LinuxSystem.standard`.
     public var linuxSystems: [String: String] = [:]
+    /// The versions that the user picked for the containers of a project, by project path and `DevTool`. See `toolChoice`.
+    public var toolVersions: [String: [String: String]] = [:]
     /// The targets that run in a VM in place of the runtime of their project, by path.
     public var pathsInVM: [String] = []
     /// The targets that run in a container in place of the runtime of their project, by path.
@@ -186,6 +188,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case projectsWithOpenVMNetwork
         case vmImages
         case linuxSystems
+        case toolVersions
         case pathsInContainer
         case environments
         case environmentIDs
@@ -237,6 +240,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         projectsWithOpenVMNetwork = try container.decodeIfPresent([String].self, forKey: .projectsWithOpenVMNetwork) ?? []
         vmImages = try container.decodeIfPresent([String: String].self, forKey: .vmImages) ?? [:]
         linuxSystems = try container.decodeIfPresent([String: String].self, forKey: .linuxSystems) ?? [:]
+        toolVersions = try container.decodeIfPresent([String: [String: String]].self, forKey: .toolVersions) ?? [:]
         pathsInContainer = try container.decodeIfPresent([String].self, forKey: .pathsInContainer) ?? []
         environments = try container.decodeIfPresent([ContainerEnvironment].self, forKey: .environments) ?? []
         environmentIDs = try container.decodeIfPresent([String: UUID].self, forKey: .environmentIDs) ?? [:]
