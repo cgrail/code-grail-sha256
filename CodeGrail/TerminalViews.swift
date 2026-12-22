@@ -35,16 +35,15 @@ struct TerminalLayer: View {
                             }
                         }
                         // Without a tab, the empty view shows the commands.
-                        if !tabs.tabs.isEmpty && !model.commands.top(path: path).isEmpty {
+                        if !tabs.tabs.isEmpty && model.hasCommands(path: path) {
                             Divider()
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack { CommandButtons(target: target) }
-                                    .padding(.horizontal, 8).padding(.vertical, 5)
-                            }
-                            .background(.bar)
+                            CommandRow(target: target)
+                                .padding(.horizontal, 8).padding(.vertical, 5)
+                                .background(.bar)
                         }
                     }
                 }
+                .readsProjectActions(of: target, model: model, isShown: isShown)
                 .background(.background)
                 .opacity(isShown ? 1 : 0)
                 .allowsHitTesting(isShown)

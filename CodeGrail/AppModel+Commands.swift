@@ -24,4 +24,24 @@ extension AppModel {
         terminals.pickedViews[target.path] = .terminal
         terminals.type(command, for: target, default: defaultTerminal)
     }
+
+    /// Reads the commands of the project files, like `package.json`, away from the main thread.
+    func loadProjectActions(of target: EditorTarget) async {
+        // The workspace folder has all projects as subfolders.
+        guard target.path != workspaceTerminalTarget.path else { return }
+        let macOS = runtime(target) != .container
+        let groups = await Task.detached {
+            ProjectActions.groups(in: target.path, macOS: macOS, followsLinks: target.kind == .group)
+        }.value
+        if projectActions[target.path] != groups { projectActions[target.path] = groups }
+    }
+
+    func projectActionLayout(for target: EditorTarget) -> (buttons: [FolderCommand], menu: [ProjectActionGroup]) {
+        ProjectActions.layout(projectActions[target.path] ?? [], used: commands.top(path: target.path))
+    }
+
+    /// `true` when the folder has a command that ran, or project files with commands.
+    func hasCommands(path: String) -> Bool {
+        !commands.top(path: path).isEmpty || !(projectActions[path] ?? []).isEmpty
+    }
 }

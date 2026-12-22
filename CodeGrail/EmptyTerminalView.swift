@@ -26,7 +26,7 @@ struct EmptyTerminalView: View {
                     card(mac, title: "New Mac Terminal", shortcut: hasShortcuts ? "⇧⌘T" : nil)
                 }
             }
-            if !model.commands.top(path: target.path).isEmpty { CommandsCard(target: target).fixedSize(horizontal: false, vertical: true) }
+            if model.hasCommands(path: target.path) { CommandsCard(target: target).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: 640)
         .padding(24)

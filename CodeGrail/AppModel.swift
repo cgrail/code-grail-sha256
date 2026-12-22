@@ -85,6 +85,8 @@ final class AppModel {
     var editorAttention: Set<String> = []
     /// How often each folder ran each command, for the command buttons.
     var commands = FolderCommands.load()
+    /// The commands of the project files of each folder, by path. `loadProjectActions` fills it.
+    var projectActions: [String: [ProjectActionGroup]] = [:]
     /// The last lists of **Home**, which show until the new ones are ready.
     var home = HomeContent.load() {
         didSet { try? home.save() }

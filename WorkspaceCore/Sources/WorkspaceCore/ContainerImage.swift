@@ -44,7 +44,7 @@ public struct ContainerImage: Hashable, Sendable {
 
     public static let standard = ContainerImage()
 
-    /// For example `code-grail:32-debian-12-node-20`.
+    /// For example `code-grail:33-debian-12-node-20`.
     public var tag: String {
         "code-grail:" + (["\(ImageFiles.version)", system.rawValue] + tools.map { $0.replacingOccurrences(of: "[@:]", with: "-", options: .regularExpression) }).joined(separator: "-")
     }

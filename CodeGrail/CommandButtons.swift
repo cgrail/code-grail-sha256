@@ -38,16 +38,15 @@ struct CommandsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Commands", systemImage: "apple.terminal") { EmptyView() }
-            if model.commands.top(path: target.path).isEmpty {
-                Text("The commands that you run most in the terminal of this folder show here. Click one, or press ⌥⌘1 to ⌥⌘5, to run it in the terminal.")
+            if !model.hasCommands(path: target.path) {
+                Text("The commands of the project, like the scripts of package.json, and the commands that you run most in the terminal of this folder show here. Click one, or press ⌥⌘1 to ⌥⌘5, to run it in the terminal.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack { CommandButtons(target: target) }
-                }
+                CommandRow(target: target)
             }
         }
         .card()
+        .readsProjectActions(of: target, model: model)
     }
 }
