@@ -55,6 +55,15 @@ extension AppSettings {
         vmImages[projectPath] = image == .standard ? nil : image.reference
     }
 
+    /// The Linux system of the containers of the project. An unknown one of a newer version gives the standard.
+    public func linuxSystem(projectPath: String) -> LinuxSystem {
+        linuxSystems[projectPath].flatMap(LinuxSystem.init) ?? .standard
+    }
+
+    public mutating func setLinuxSystem(_ system: LinuxSystem, projectPath: String) {
+        linuxSystems[projectPath] = system == .standard ? nil : system.rawValue
+    }
+
     /// Selects the default runtime of the new worktrees of `project`. Its folders of now stay where they are.
     public mutating func setDefaultRuntime(_ runtime: FolderRuntime, for project: Project) {
         let folders = ([project.mainCheckout] + project.worktrees).map { ($0, self.runtime($0)) }

@@ -44,10 +44,7 @@ extension AppModel {
     /// Turns the firewall of the VMs of a project on or off, and starts the VMs that run again, because the network is set at the boot.
     func setVMFirewall(_ on: Bool, projectPath: String) {
         settings.setVMFirewall(on, projectPath: projectPath)
-        for (path, session) in sessions where TartVM.isVM(session.containerName) {
-            guard let target = snapshot?.target(withPath: path), target.projectPath == projectPath else { continue }
-            restartEditor(for: target)
-        }
+        restartEditors(projectPath: projectPath, runtime: .vm)
     }
 
     /// Uses `image` for the VMs of a project. A VM keeps the image of its clone, so this deletes the VMs of the project.

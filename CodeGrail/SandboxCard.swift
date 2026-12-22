@@ -31,6 +31,7 @@ struct SandboxCard: View {
             if selected == .container {
                 Divider()
                 if model.containerToolMissing { ContainerToolMissingNotice() }
+                linuxSystem
                 NetworkAccessRow(projectPath: projectPath)
                 if let folderPath { PortForwardingRow(path: folderPath) }
             }
@@ -52,6 +53,16 @@ struct SandboxCard: View {
             get: { model.settings.startsAutomatically(projectPath: projectPath, runtime: selected) },
             set: { model.settings.setStartsAutomatically($0, projectPath: projectPath, runtime: selected) }))
             .help("Also when the app starts. When it is off, start the \(sandbox) with Start. A VM needs more memory and time, so this is off for VMs by default.")
+    }
+
+    /// The Linux system of the containers of the project.
+    private var linuxSystem: some View {
+        Picker("Linux", selection: Binding(get: { model.settings.linuxSystem(projectPath: projectPath) },
+                                           set: { model.setLinuxSystem($0, projectPath: projectPath) })) {
+            ForEach(LinuxSystem.allCases) { Text($0.title).tag($0) }
+        }
+        .fixedSize()
+        .help("The Linux system of the containers of the project. A change starts a container that runs again. The first start with a system builds its image, which takes some minutes.")
     }
 
     /// The macOS version and edition of the VMs of the project, with the size of the download.

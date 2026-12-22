@@ -51,9 +51,8 @@ struct SandboxOptions: View {
         let image = model.settings.vmImage(projectPath: projectPath)
         return switch runtime {
         case .container:
-            // The image of `ImageFiles` is based on node:22-bookworm-slim.
             Facts(icon: "shippingbox", title: "Container", rating: "Most secure", color: theme.success,
-                  system: "Debian 12 Linux, lightweight",
+                  system: model.settings.linuxSystem(projectPath: projectPath).title + ", lightweight Linux",
                   factors: [("Disk", "About 0.5 GB", .good), ("Memory", "Only its programs", .good),
                             ("Overhead", "Small", .good), ("Start", "Seconds", .good)],
                   points: [(true, "Sees only its folder. Your other files and projects stay safe."),

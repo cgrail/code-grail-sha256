@@ -35,11 +35,13 @@ public actor ContainerManager {
     public static let downloadURL = URL(string: "https://github.com/apple/container/releases")!
 
     let runner: CommandRunner
-    private let buildFolder: URL
+    let buildFolder: URL
     private let sharedFolders: SharedFolders
-    /// The first preparation. Later editors wait for it and do not build the image again.
-    private var preparation: Task<Void, Error>?
-    private var isPrepared = false
+    /// The first preparation for each image. Later editors with the image wait for it and do not build the image again.
+    private var preparations: [ContainerImage: Task<Void, Error>] = [:]
+    private var prepared: Set<ContainerImage> = []
+    /// The newest preparation. The next one waits for it, because all of them create the shared folders.
+    private var lastPreparation: Task<Void, Error>?
 
     public init(runner: CommandRunner,
                 buildFolder: URL = FileManager.default.temporaryDirectory.appendingPathComponent("code-grail-image"),
@@ -51,32 +53,31 @@ public actor ContainerManager {
 
     /// Starts the container system, builds the image when it is missing and creates the shared folders.
     /// - Parameters:
+    ///   - image: the image of the container.
     ///   - userID: the uid of the Mac user. The `dev` user in the container gets the same uid.
     ///   - report: gets the steps and the command output.
-    public func prepare(userID: UInt32, report: @escaping StartReport = { _ in }) async throws {
+    public func prepare(_ image: ContainerImage = .standard, userID: UInt32, report: @escaping StartReport = { _ in }) async throws {
         report(.step(.services))
-        if let preparation {
-            if !isPrepared {
+        if let preparation = preparations[image] {
+            if !prepared.contains(image) {
                 report(.output("Another editor prepares the container services and the image. This editor waits for it.\n"))
             }
             try await preparation.value
             return
         }
-        let task = Task { try await self.runPreparation(userID: userID, report: report) }
-        preparation = task
+        let task = Task { [lastPreparation] in
+            _ = await lastPreparation?.result
+            try await self.runPreparation(image, userID: userID, report: report)
+        }
+        preparations[image] = task
+        lastPreparation = task
         do {
             try await task.value
-            isPrepared = true
+            prepared.insert(image)
         } catch {
-            preparation = nil
+            preparations[image] = nil
             throw error
         }
-    }
-
-    /// Builds the image again, for example after the image files changed.
-    public func rebuildImage(userID: UInt32, report: @escaping StartReport = { _ in }) async throws {
-        try await startSystem(report: report)
-        try await buildImage(userID: userID, report: report)
     }
 
     /// Starts the editor container for the spec. A container with the same name is removed first.
@@ -203,19 +204,18 @@ public actor ContainerManager {
         return names
     }
 
-    private func runPreparation(userID: UInt32, report: @escaping StartReport) async throws {
+    private func runPreparation(_ image: ContainerImage, userID: UInt32, report: @escaping StartReport) async throws {
         try await startSystem(report: report)
-        let hasImage = try await imageExists()
-        if !hasImage {
+        if try await !exists(image) {
             report(.step(.image))
-            try await buildImage(userID: userID, report: report)
+            try await build(image, userID: userID, report: report)
         }
-        try await createSharedFolders(report: report)
+        try await createSharedFolders(image, report: report)
     }
 
     /// Creates the shared folders that are missing. A new folder gets the content of the named volume
     /// of app version 0.2, so that the Claude Code sign-in and history stay. The volumes stay as they are.
-    private func createSharedFolders(report: @escaping StartReport) async throws {
+    private func createSharedFolders(_ image: ContainerImage, report: @escaping StartReport) async throws {
         let fileManager = FileManager.default
         let missing = SharedFolders.all.filter { !fileManager.fileExists(atPath: sharedFolders.path(of: $0)) }
         guard !missing.isEmpty else { return }
@@ -233,7 +233,7 @@ public actor ContainerManager {
                 let result = try await runLogged(["run", "--rm", "--entrypoint", "/bin/cp",
                                                   "--volume", "\(folder.oldVolume):/from", "--volume", "\(partial):/to",
                                                   // Not `-a`: a folder of the Mac refuses new owners and times.
-                                                  ImageFiles.imageTag, "-R", "/from/.", "/to/"],
+                                                  image.tag, "-R", "/from/.", "/to/"],
                                                  report: report)
                 try check(result, ["run"])
             }
@@ -243,7 +243,7 @@ public actor ContainerManager {
 
     /// Starts the container services. The first start installs the default Linux kernel
     /// without a question, because the app has no terminal to answer it.
-    private func startSystem(report: @escaping StartReport) async throws {
+    func startSystem(report: @escaping StartReport) async throws {
         let result = try await runLogged(["system", "start", "--enable-kernel-install"], report: report)
         // `env` gives 127 when it cannot find the tool.
         if result.status == 127 { throw ContainerManagerError.notInstalled }
@@ -251,42 +251,20 @@ public actor ContainerManager {
     }
 
     /// Runs the command, writes it and its output to the log while it runs.
-    private func runLogged(_ arguments: [String], report: @escaping StartReport) async throws -> CommandResult {
+    func runLogged(_ arguments: [String], report: @escaping StartReport) async throws -> CommandResult {
         report(.output("$ " + ([Self.tool] + arguments).joined(separator: " ") + "\n"))
         return try await runner.run(Self.tool, arguments) { report(.output($0)) }
     }
 
-    private func check(_ result: CommandResult, _ commandWords: [String]) throws {
+    func check(_ result: CommandResult, _ commandWords: [String]) throws {
         guard result.succeeded else {
             throw CommandError(command: ([Self.tool] + commandWords).joined(separator: " "), result: result)
         }
-    }
-
-    private func imageExists() async throws -> Bool {
-        let result = try await runner.runChecked(Self.tool, ["image", "list", "--format", "json"])
-        return result.output.contains(ImageFiles.imageTag)
-    }
-
-    private func buildImage(userID: UInt32, report: @escaping StartReport) async throws {
-        try writeBuildFiles()
-        let result = try await runLogged(["build", "--progress", "plain", "--tag", ImageFiles.imageTag,
-                                          "--build-arg", "USER_UID=\(userID)",
-                                          "--file", buildFolder.appendingPathComponent("Containerfile").path,
-                                          buildFolder.path], report: report)
-        try check(result, ["build"])
     }
 
     private func createVolumeIfMissing(_ name: String) async throws {
         let list = try await runner.runChecked(Self.tool, ["volume", "list", "--format", "json"])
         guard !list.output.contains("\"\(name)\"") else { return }
         try await runner.runChecked(Self.tool, ["volume", "create", name])
-    }
-
-    func writeBuildFiles() throws {
-        let manager = FileManager.default
-        try manager.createDirectory(at: buildFolder, withIntermediateDirectories: true)
-        for (name, content) in ImageFiles.all {
-            try content.write(to: buildFolder.appendingPathComponent(name), atomically: true, encoding: .utf8)
-        }
     }
 }

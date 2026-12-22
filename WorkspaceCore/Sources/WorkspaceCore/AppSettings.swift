@@ -83,6 +83,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var projectsWithOpenVMNetwork: [String] = []
     /// The `VMImage.reference` of the VMs of a project, by project path. No entry: `VMImage.standard`.
     public var vmImages: [String: String] = [:]
+    /// The `LinuxSystem` of the containers of a project, by project path. No entry: `LinuxSystem.standard`.
+    public var linuxSystems: [String: String] = [:]
     /// The targets that run in a VM in place of the runtime of their project, by path.
     public var pathsInVM: [String] = []
     /// The targets that run in a container in place of the runtime of their project, by path.
@@ -102,7 +104,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     /// `false` when the folder runs on the Mac or in a VM.
     public func usesContainer(_ target: EditorTarget) -> Bool { runtime(target) == .container }
-
 
     /// **Update Automatically** of the folder in `path`. It is on by default.
     public func updatesAutomatically(_ path: String) -> Bool { !pathsWithoutAutoUpdate.contains(path) }
@@ -184,6 +185,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case pathsInVM
         case projectsWithOpenVMNetwork
         case vmImages
+        case linuxSystems
         case pathsInContainer
         case environments
         case environmentIDs
@@ -234,6 +236,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         pathsInVM = try container.decodeIfPresent([String].self, forKey: .pathsInVM) ?? []
         projectsWithOpenVMNetwork = try container.decodeIfPresent([String].self, forKey: .projectsWithOpenVMNetwork) ?? []
         vmImages = try container.decodeIfPresent([String: String].self, forKey: .vmImages) ?? [:]
+        linuxSystems = try container.decodeIfPresent([String: String].self, forKey: .linuxSystems) ?? [:]
         pathsInContainer = try container.decodeIfPresent([String].self, forKey: .pathsInContainer) ?? []
         environments = try container.decodeIfPresent([ContainerEnvironment].self, forKey: .environments) ?? []
         environmentIDs = try container.decodeIfPresent([String: UUID].self, forKey: .environmentIDs) ?? [:]

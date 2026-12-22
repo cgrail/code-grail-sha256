@@ -41,10 +41,10 @@ final class ContainerSpecTests: XCTestCase {
         XCTAssertEqual(values(after: "--memory", in: args), ["4G"])
         XCTAssertEqual(values(after: "--publish", in: args), ["127.0.0.1:51000:8000"])
         XCTAssertEqual(values(after: "--cap-drop", in: args), ["ALL"])
-        XCTAssertEqual(values(after: "--cap-add", in: args), ["CHOWN", "SETUID", "SETGID", "NET_ADMIN", "NET_RAW"])
+        XCTAssertEqual(values(after: "--cap-add", in: args), ["CHOWN", "SETUID", "SETGID", "SETPCAP", "NET_ADMIN", "NET_RAW"])
         XCTAssertTrue(args.contains("--read-only"))
         XCTAssertEqual(values(after: "--tmpfs", in: args), ["/tmp", "/run", "/home/dev"])
-        XCTAssertEqual(args.last, ImageFiles.imageTag)
+        XCTAssertEqual(args.last, ContainerImage.standard.tag)
         XCTAssertEqual(values(after: "--workdir", in: args), [worktree.path])
     }
 

@@ -3,7 +3,7 @@ import XCTest
 
 final class ImageFilesTests: XCTestCase {
     func testImageTagHasVersion() {
-        XCTAssertEqual(ImageFiles.imageTag, "code-grail:\(ImageFiles.version)")
+        XCTAssertEqual(ContainerImage.standard.tag, "code-grail:\(ImageFiles.version)-debian-12")
     }
 
     func testFilesHaveNoIndentFromTheSwiftSource() {

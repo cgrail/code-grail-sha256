@@ -109,7 +109,7 @@ final class AppSettingsTests: XCTestCase {
                                    "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "pathsWithoutAutoUpdate", "projectsWithoutContainer",
-                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "environments", "environmentIDs",
+                                   "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "linuxSystems", "environments", "environmentIDs",
                                    "hiddenViews", "terminalTabsOnLeft", "appearance", "terminalMatchesApp", "projectMemoryGB",
                                    "projectsWithoutAutoStart", "projectsWithVMAutoStart", "portMappings", "pushesAfterCommit", "groups", "claudeMode", "projectOrder"])
     }
@@ -263,5 +263,14 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(settings.vmImage(projectPath: "/other"), .standard)
         settings.setVMImage(.standard, projectPath: "/p")
         XCTAssertEqual(settings.vmImages, [:])
+    }
+
+    func testLinuxSystemIsTheStandardUntilTheProjectSelectsOne() throws {
+        var settings = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"linuxSystems":{"/new":"future-1"}}"#.utf8))
+        XCTAssertEqual(settings.linuxSystem(projectPath: "/new"), .standard)
+        settings.setLinuxSystem(.ubuntu2404, projectPath: "/p")
+        XCTAssertEqual(settings.linuxSystem(projectPath: "/p"), .ubuntu2404)
+        settings.setLinuxSystem(.standard, projectPath: "/p")
+        XCTAssertNil(settings.linuxSystems["/p"])
     }
 }

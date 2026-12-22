@@ -4,8 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 30
-    public static let imageTag = "code-grail:\(version)"
+    public static let version = 31
 
     public static let all: [String: String] = [
         "Containerfile": containerfile,
@@ -23,18 +22,26 @@ public enum ImageFiles {
     ]
 
     static let containerfile = #"""
-    FROM node:22-bookworm-slim
+    ARG BASE_IMAGE=debian:bookworm-slim
+
+    # Node.js, npm and Yarn run on each base image. The scripts of the app and Claude Code need them.
+    FROM node:22-bookworm-slim AS node
+
+    FROM ${BASE_IMAGE}
 
     ARG USER_UID=501
 
     RUN apt-get update \
      && apt-get install -y --no-install-recommends \
-        git git-lfs fish ca-certificates curl iptables ipset dnsutils dnsmasq-base iproute2 jq procps less ripgrep util-linux vim wget \
+        git git-lfs fish ca-certificates curl iptables ipset bind9-dnsutils dnsmasq-base iproute2 jq libstdc++6 mawk procps less ripgrep util-linux vim wget \
      && rm -rf /var/lib/apt/lists/*
 
-    # The node image has a user "node" with uid 1000. Replace it with "dev" that has the host uid.
+    COPY --from=node /usr/local/ /usr/local/
+    COPY --from=node /opt/ /opt/
+
+    # The Ubuntu images have a user "ubuntu" with uid 1000. The user "dev" has the host uid.
     # fish is the shell of the terminal and of the editor terminal.
-    RUN userdel -r node \
+    RUN if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
      && useradd --create-home --uid "${USER_UID}" --shell /usr/bin/fish dev
 
     RUN npm install -g @anthropic-ai/claude-code

@@ -137,7 +137,7 @@ struct SettingsView: View {
             Section {
                 Button("Rebuild Image") { model.rebuildImage() }
             } footer: {
-                Text("Stops all editors and builds the container image again, for example to get a new Claude Code version.")
+                Text("Stops all editors and builds the container images of the projects again, for example to get a new Claude Code version.")
             }
         }
         .formStyle(.grouped)

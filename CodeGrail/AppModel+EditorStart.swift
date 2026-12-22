@@ -7,14 +7,15 @@ extension AppModel {
     func start(_ target: EditorTarget) async {
         let report = reporter(for: target.path)
         do {
-            try await containers.prepare(userID: getuid(), report: report)
+            let image = containerImage(of: target)
+            try await containers.prepare(image, userID: getuid(), report: report)
             try proxy.start()
 
             guard let port = EditorSupport.freePort() else {
                 throw CocoaError(.featureUnsupported, userInfo: [NSLocalizedDescriptionKey: "No free port found."])
             }
             let identity = await gitIdentity()
-            let spec = ContainerSpec(target: target, settings: settings.containerSettings(projectPath: target.projectPath), hostPort: port, token: editorToken,
+            let spec = ContainerSpec(target: target, settings: settings.containerSettings(projectPath: target.projectPath), image: image, hostPort: port, token: editorToken,
                                      gitIdentity: identity, gitToken: await gitToken(),
                                      hostClaude: try EditorSupport.hostClaude(), proxyPort: Int(EditorProxy.standardPort))
             proxy.setRoute(spec.containerName, port: port)

@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Linux** in the **Sandbox** card selects the Linux system of the containers of a project: Debian 12, Debian 13, Ubuntu 24.04 LTS or Ubuntu 26.04 LTS. The image version is 31, so the app builds the image again.
 - A clone from GitHub shows in the sidebar at once, with its progress like **Receiving objects: 45%**. Its page shows the progress, the time and the log. You can work in another folder while it runs. A failed clone stays in the sidebar with **Try Again**. Before, the project showed only after the clone.
 - **Home** shows its last lists and sizes at once, also after a restart. While it reads the new ones, a small wheel turns in **Refresh**, which is now at the top right. Then all lists change at the same time. New commits show as soon as the app fetched all projects. Before, the cards came one after the other.
 - VS Code in a container installs and updates extensions also when the extension store changes its addresses. Before, the firewall then blocked the store. The image version is 30, so the app builds the image again.

@@ -26,7 +26,7 @@ final class ContainerManagerTests: XCTestCase {
         XCTAssertEqual(calls.first, ["container", "system", "start", "--enable-kernel-install"])
         let build = try XCTUnwrap(calls.first { $0.count > 1 && $0[1] == "build" })
         XCTAssertTrue(build.contains("USER_UID=501"))
-        XCTAssertTrue(build.contains(ImageFiles.imageTag))
+        XCTAssertTrue(build.contains(ContainerImage.standard.tag))
 
         let files = try FileManager.default.contentsOfDirectory(atPath: buildFolder.path)
         XCTAssertEqual(Set(files), Set(ImageFiles.all.keys).union(["shared"]))
@@ -34,7 +34,7 @@ final class ContainerManagerTests: XCTestCase {
 
     func testPrepareCopiesTheOldVolumesIntoNewSharedFolders() async throws {
         let runner = FakeRunner()
-        runner.on(["container", "image", "list"], output: #"[{"reference":"\#(ImageFiles.imageTag)"}]"#)
+        runner.on(["container", "image", "list"], output: #"[{"reference":"\#(ContainerImage.standard.tag)"}]"#)
         runner.on(["container", "volume", "list"], output: #"[{"name":"ww-claude"}]"#)
         runner.on(["container", "list"], output: #"[{"configuration":{"id":"ww-old-editor-123abc"}}]"#)
         let root = buildFolder.appendingPathComponent("shared")
@@ -47,7 +47,7 @@ final class ContainerManagerTests: XCTestCase {
         let stop = try XCTUnwrap(calls.firstIndex(of: ["container", "stop", "--signal", "SIGINT", "ww-old-editor-123abc"]))
         let copy = try XCTUnwrap(calls.firstIndex { $0.contains("ww-claude:/from") })
         XCTAssertLessThan(stop, copy)
-        XCTAssertEqual(Array(calls[copy].suffix(4)), [ImageFiles.imageTag, "-R", "/from/.", "/to/"])
+        XCTAssertEqual(Array(calls[copy].suffix(4)), [ContainerImage.standard.tag, "-R", "/from/.", "/to/"])
         XCTAssertTrue(calls[copy].contains(root.path + "/claude.partial:/to"))
         XCTAssertEqual(calls.filter { $0.contains("--entrypoint") }.count, 1)
         let folders = try FileManager.default.contentsOfDirectory(atPath: root.path)
@@ -56,7 +56,7 @@ final class ContainerManagerTests: XCTestCase {
 
     func testFailedCopyLeavesNoSharedFolder() async throws {
         let runner = FakeRunner()
-        runner.on(["container", "image", "list"], output: #"[{"reference":"\#(ImageFiles.imageTag)"}]"#)
+        runner.on(["container", "image", "list"], output: #"[{"reference":"\#(ContainerImage.standard.tag)"}]"#)
         runner.on(["container", "volume", "list"], output: #"[{"name":"ww-vscode-cli"}]"#)
         runner.on(["container", "run", "--rm"], status: 1, errorOutput: "storage device attachment is invalid")
 
@@ -72,13 +72,31 @@ final class ContainerManagerTests: XCTestCase {
 
     func testPrepareSkipsBuildWhenImageExistsAndRunsOnce() async throws {
         let runner = FakeRunner()
-        runner.on(["container", "image", "list"], output: #"[{"reference":"\#(ImageFiles.imageTag)"}]"#)
+        runner.on(["container", "image", "list"], output: #"[{"reference":"\#(ContainerImage.standard.tag)"}]"#)
         let subject = manager(runner)
         try await subject.prepare(userID: 501)
         try await subject.prepare(userID: 501)
 
         XCTAssertFalse(runner.calls.contains { $0.count > 1 && $0[1] == "build" })
         XCTAssertEqual(runner.calls.filter { $0.starts(with: ["container", "system", "start"]) }.count, 1)
+    }
+
+    func testEachLinuxSystemGetsItsOwnImage() async throws {
+        let runner = FakeRunner()
+        runner.on(["container", "image", "list"], output: #"[{"reference":"\#(ContainerImage.standard.tag)"}]"#)
+        let subject = manager(runner)
+        let ubuntu = ContainerImage(system: .ubuntu2404)
+        async let first: Void = subject.prepare(userID: 501)
+        async let second: Void = subject.prepare(ubuntu, userID: 501)
+        _ = try await (first, second)
+
+        let builds = runner.calls.filter { $0.count > 1 && $0[1] == "build" }
+        XCTAssertEqual(builds.count, 1)
+        XCTAssertTrue(builds[0].contains(ubuntu.tag))
+        XCTAssertTrue(builds[0].contains("BASE_IMAGE=ubuntu:24.04"))
+        let spec = ContainerSpec(target: Sample.worktree("a", project: "p"), settings: .defaults, image: ubuntu,
+                                 hostPort: 1, token: "t", gitIdentity: nil)
+        XCTAssertEqual(spec.runArguments.last, ubuntu.tag)
     }
 
     func testPrepareFailsWhenSystemDoesNotStart() async {
@@ -94,7 +112,7 @@ final class ContainerManagerTests: XCTestCase {
 
     func testRebuildImageAlwaysBuilds() async throws {
         let runner = FakeRunner()
-        try await manager(runner).rebuildImage(userID: 502)
+        try await manager(runner).rebuild([.standard], userID: 502)
         XCTAssertTrue(runner.calls.contains { $0.contains("USER_UID=502") })
     }
 
@@ -184,7 +202,7 @@ final class ContainerManagerTests: XCTestCase {
         runner.on(["container", "system", "start"], status: 1, errorOutput: "apiserver did not start")
 
         do {
-            try await manager(runner).rebuildImage(userID: 501)
+            try await manager(runner).rebuild([.standard], userID: 501)
             XCTFail("Expected an error")
         } catch {
             XCTAssertEqual(error.localizedDescription, "container system start failed with status 1: apiserver did not start")

@@ -264,7 +264,7 @@ final class AppModel {
         Task {
             await stopAllEditors()
             do {
-                try await containers.rebuildImage(userID: getuid())
+                try await containers.rebuild(usedImages, userID: getuid())
             } catch {
                 errorMessage = error.localizedDescription
             }

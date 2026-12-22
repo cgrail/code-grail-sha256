@@ -18,6 +18,7 @@ public struct ContainerSpec: Equatable, Sendable {
 
     public let target: EditorTarget
     public let settings: AppSettings
+    public let image: ContainerImage
     public let hostPort: Int
     public let token: String
     public let gitIdentity: GitIdentity?
@@ -30,11 +31,12 @@ public struct ContainerSpec: Equatable, Sendable {
     /// Folders on the Mac that all containers share, for example the Claude Code sign-in.
     public let sharedFolders: SharedFolders
 
-    public init(target: EditorTarget, settings: AppSettings, hostPort: Int, token: String,
+    public init(target: EditorTarget, settings: AppSettings, image: ContainerImage = .standard, hostPort: Int, token: String,
                 gitIdentity: GitIdentity?, gitToken: String? = nil, hostClaude: HostClaude? = nil,
                 proxyPort: Int? = nil, sharedFolders: SharedFolders = .standard) {
         self.target = target
         self.settings = settings
+        self.image = image
         self.hostPort = hostPort
         self.token = token
         self.gitIdentity = gitIdentity
@@ -71,7 +73,8 @@ public struct ContainerSpec: Equatable, Sendable {
 
         // Only what the entrypoint needs: folder owners, firewall and the switch to the dev user.
         args += ["--cap-drop", "ALL"]
-        for capability in ["CHOWN", "SETUID", "SETGID"] {
+        // SETPCAP: without it, the switch cannot empty the bounding set, and setpriv of Debian 13 and Ubuntu stops.
+        for capability in ["CHOWN", "SETUID", "SETGID", "SETPCAP"] {
             args += ["--cap-add", capability]
         }
         if settings.firewallEnabled {
@@ -106,7 +109,7 @@ public struct ContainerSpec: Equatable, Sendable {
             args += ["--env", variable]
         }
 
-        args += ["--workdir", target.path, ImageFiles.imageTag]
+        args += ["--workdir", target.path, image.tag]
         return args
     }
 
