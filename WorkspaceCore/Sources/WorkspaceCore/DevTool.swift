@@ -2,8 +2,8 @@ import Foundation
 
 /// A tool that the app installs in the image of a container, in the version of the project.
 public enum DevTool: String, CaseIterable, Identifiable, Sendable {
-    // pnpm runs on the Node.js before it.
-    case node, pnpm, python, java
+    // pnpm runs on the Node.js before it, and Maven and Gradle on the Java.
+    case node, pnpm, python, java, maven, gradle
 
     /// The major version of Node.js in each image. See the `Containerfile`.
     static let imageNode = 22
@@ -16,6 +16,8 @@ public enum DevTool: String, CaseIterable, Identifiable, Sendable {
         case .pnpm: "pnpm"
         case .python: "Python"
         case .java: "Java"
+        case .maven: "Maven"
+        case .gradle: "Gradle"
         }
     }
 
@@ -24,7 +26,7 @@ public enum DevTool: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .node: "Built in (\(Self.imageNode))"
         case .python: "Built in"
-        case .pnpm, .java: "None"
+        case .pnpm, .java, .maven, .gradle: "None"
         }
     }
 
@@ -36,6 +38,8 @@ public enum DevTool: String, CaseIterable, Identifiable, Sendable {
         case .pnpm: ["10", "9", "8"]
         case .python: ["3.14", "3.13", "3.12", "3.11", "3.10"]
         case .java: ["25", "21", "17", "11", "8"]
+        case .maven: ["3"]
+        case .gradle: ["9", "8", "7"]
         }
     }
 }
@@ -58,7 +62,7 @@ public struct ToolVersion: Equatable, Sendable {
     /// The name for `mise install`.
     var installName: String {
         switch tool {
-        case .node, .python: tool.rawValue + "@" + version
+        case .node, .python, .maven, .gradle: tool.rawValue + "@" + version
         case .pnpm: "npm:pnpm@" + version
         case .java: "java@temurin-" + version
         }
@@ -73,7 +77,8 @@ public enum ToolDetection {
     public static func versions(in folder: String, read: (String) -> String? = ProjectFile.read) -> [ToolVersion] {
         func file(_ name: String) -> String? { read(folder + "/" + name) }
         let package = ProjectFile.object(file("package.json"))
-        return [node(file, package), pnpm(package), python(file), java(file)].compactMap { $0 }
+        let java = java(file)
+        return [node(file, package), pnpm(package), python(file), java, maven(file), gradle(file, java: java)].compactMap { $0 }
     }
 
     private static func node(_ file: (String) -> String?, _ package: [String: Any]?) -> ToolVersion? {
@@ -129,7 +134,20 @@ public enum ToolDetection {
             let parts = without("1.", version).split(separator: ".")
             return parts.first.flatMap { ToolVersion(.java, String($0), source: name) }
         }
-        return nil
+        // The build needs a Java, also when its file names no version.
+        return ["pom.xml", "build.gradle", "build.gradle.kts"].first { file($0) != nil }.flatMap { ToolVersion(.java, "21", source: $0) }
+    }
+
+    /// Only without the wrapper `mvnw`, which gets its own Maven.
+    private static func maven(_ file: (String) -> String?) -> ToolVersion? {
+        file("pom.xml") != nil && file("mvnw") == nil ? ToolVersion(.maven, "3", source: "pom.xml") : nil
+    }
+
+    /// Only without the wrapper `gradlew`. Gradle 9 needs Java 17.
+    private static func gradle(_ file: (String) -> String?, java: ToolVersion?) -> ToolVersion? {
+        guard file("gradlew") == nil, let source = ["build.gradle", "build.gradle.kts"].first(where: { file($0) != nil }) else { return nil }
+        let isOld = java.flatMap { Int($0.version) }.map { $0 < 17 } ?? false
+        return ToolVersion(.gradle, isOld ? "8" : "9", source: source)
     }
 
     private static func firstLine(_ text: String) -> String? {

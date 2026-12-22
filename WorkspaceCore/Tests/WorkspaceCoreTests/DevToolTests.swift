@@ -30,9 +30,16 @@ final class DevToolTests: XCTestCase {
         XCTAssertEqual(found(["pyproject.toml": "[project]\nrequires-python = \"<3.14,>=3.11\"\n"]), ["python@3.11 pyproject.toml"])
         XCTAssertEqual(found([".java-version": "temurin-21.0.2+13"]), ["java@temurin-21 .java-version"])
         XCTAssertEqual(found([".sdkmanrc": "java=17.0.9-tem"]), ["java@temurin-17 .sdkmanrc"])
-        XCTAssertEqual(found(["pom.xml": "<properties><java.version>1.8</java.version></properties>"]), ["java@temurin-8 pom.xml"])
+        XCTAssertEqual(found(["pom.xml": "<properties><java.version>1.8</java.version></properties>"]), ["java@temurin-8 pom.xml", "maven@3 pom.xml"])
         XCTAssertEqual(found(["build.gradle.kts": "java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }"]),
-                       ["java@temurin-21 build.gradle.kts"])
+                       ["java@temurin-21 build.gradle.kts", "gradle@9 build.gradle.kts"])
+    }
+
+    func testMavenAndGradleComeOnlyWithoutTheirWrapper() {
+        XCTAssertEqual(found(["pom.xml": "<project/>"]), ["java@temurin-21 pom.xml", "maven@3 pom.xml"])
+        XCTAssertEqual(found(["pom.xml": "<project/>", "mvnw": "#!/bin/sh"]), ["java@temurin-21 pom.xml"])
+        XCTAssertEqual(found(["build.gradle": "", "gradlew": "#!/bin/sh"]), ["java@temurin-21 build.gradle"])
+        XCTAssertEqual(found(["build.gradle": "", ".java-version": "11"]), ["java@temurin-11 .java-version", "gradle@8 build.gradle"])
     }
 
     func testAVersionCannotCarryACommand() {
@@ -55,8 +62,8 @@ final class DevToolTests: XCTestCase {
     }
 
     func testEachToolHasAName() {
-        XCTAssertEqual(DevTool.allCases.map(\.title), ["Node.js", "pnpm", "Python", "Java"])
-        XCTAssertEqual(DevTool.allCases.map(\.builtIn), ["Built in (22)", "None", "Built in", "None"])
+        XCTAssertEqual(DevTool.allCases.map(\.title), ["Node.js", "pnpm", "Python", "Java", "Maven", "Gradle"])
+        XCTAssertEqual(DevTool.allCases.map(\.builtIn), ["Built in (22)", "None", "Built in", "None", "None", "None"])
         for tool in DevTool.allCases {
             XCTAssertEqual(tool.id, tool.rawValue)
             XCTAssertTrue(tool.versions.allSatisfy { ToolVersion(tool, $0) != nil })

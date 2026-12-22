@@ -238,12 +238,13 @@ The **Sandbox** card in the **Overview** of a folder selects where VS Code and t
 **Memory** in the **Container** or **VM** card, under the graph of the memory, sets the memory of each container and VM of the project. A project without its own value gets **Memory** of **Settings**. A container or VM gets the new value when it starts again.
 **Linux** in the **Sandbox** card selects the Linux system of the containers of the project: Debian 12 (the default), Debian 13, Ubuntu 24.04 LTS or Ubuntu 26.04 LTS. All of them have the same tools, like Node.js, git and Claude Code. The first start with a system builds its image, which takes some minutes. A change starts the containers of the project that run again. Your folders and the state of VS Code stay.
 
-**Tools** in the **Sandbox** card selects the versions of Node.js, pnpm, Python and Java in the containers of the project. The app installs them in the image, so they are there when the container starts, also with the firewall. The first start with new versions builds an image, which takes about a minute. **Automatic**, the default, reads the version from the files of the folder:
+**Tools** in the **Sandbox** card selects the versions of Node.js, pnpm, Python, Java, Maven and Gradle in the containers of the project. The app installs them in the image, so they are there when the container starts, also with the firewall. The first start with new versions builds an image, which takes about a minute. **Automatic**, the default, reads the version from the files of the folder:
 
 - **Node.js**: `.nvmrc`, `.node-version`, or `volta` or `engines` in `package.json`. Without them, the containers have Node.js 22. The app also uses it when 22 is in the range of `engines`, like `>=18`.
 - **pnpm**: `packageManager` in `package.json`.
 - **Python**: `.python-version`, or `requires-python` in `pyproject.toml`. Without them, it is the Python of the Linux system.
-- **Java**: `.java-version`, `.sdkmanrc`, `pom.xml` or `build.gradle`. The app installs Eclipse Temurin in the newest update of the major version.
+- **Java**: `.java-version`, `.sdkmanrc`, `pom.xml` or `build.gradle`. The app installs Eclipse Temurin in the newest update of the major version. If `pom.xml` or `build.gradle` names no version, it is Java 21.
+- **Maven** and **Gradle**: for a `pom.xml` without `mvnw` or a `build.gradle` without `gradlew`. It is Maven 3 and Gradle 9, or Gradle 8 with a Java before 17.
 
 The app reads the files when a container starts. To use a new version in a file, restart the container. If an image cannot install a version, the start fails, and the log shows the reason. Select another version then. A group has no version files of its own, so select its versions.
 
@@ -340,7 +341,7 @@ The header is at the top. Below it, cards show the git history and the changed f
   After them, **Commands** shows the commands of the project files, in the folder and in its direct subfolders:
   - `package.json`: `npm install`, `npm start`, `npm run dev`, `npm run test`, then the other scripts. With `packageManager` or a lock file of pnpm, Yarn or Bun, the commands use that tool.
   - Python: the install into `.venv`, or with uv or Poetry, the start of `main.py`, `app.py` or `manage.py`, and the tests.
-  - Maven and Gradle: install or build, run and test, with `mvnw` or `gradlew` if the project has it. The containers have no Maven, Gradle, uv, Poetry or Bun of their own.
+  - Maven and Gradle: install or build, run and test, with `mvnw` or `gradlew` if the project has it. The containers have no uv, Poetry or Bun of their own. **Tools** reads only the files at the root of the folder, so for a Maven or Gradle project in a subfolder, select Java and its build tool there.
   - Xcode: build and test of the shared schemes, for a folder in a VM or on the Mac.
 
   With more than 10 of these commands, only the main ones are buttons. **More** at the right then shows all: the main commands of each tool on top, and the others in **Other Commands**. The bar at the bottom of the terminal has the same buttons and **More**.

@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// **Tools** in the **Sandbox** card: the versions of Node.js, pnpm, Python and Java in the containers of the project.
+/// **Tools** in the **Sandbox** card: the versions of Node.js, pnpm, Python, Java, Maven and Gradle in the containers of the project.
 struct ToolsRow: View {
     @Environment(AppModel.self) private var model
     let projectPath: String
