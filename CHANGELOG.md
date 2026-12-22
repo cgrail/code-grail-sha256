@@ -2,6 +2,8 @@
 
 ## 0.3.0
 
+- **Terminal** of a folder whose container or VM does not run shows only **Start**, or the shells on the Mac that are open. Before, the message with **Start** covered a part of them.
+- **Commands** shows the commands of an Xcode project only once. Before, the workspace in the `.xcodeproj` folder had its own commands.
 - The page of a project shows a link to its GitHub repository under the folder. A click opens it in the browser.
 - **Commands** in **Overview** shows buttons that do not fit in one row in more rows. Before, the card cut them off at the right.
 - **Disk Space** on **Home** shows the container images that no folder uses, like the ones of older versions of the app. **Delete…** deletes them.

@@ -99,6 +99,11 @@ final class ProjectActionsTests: XCTestCase {
         XCTAssertEqual(xcode.others.last, "open 'My App.xcodeproj'")
     }
 
+    func testTheWorkspaceInAnXcodeProjectIsNoSubfolderProject() throws {
+        try write(["App.xcodeproj/project.xcworkspace/contents.xcworkspacedata": ""])
+        XCTAssertEqual(groups(macOS: true).map(\.folder), [""])
+    }
+
     func testMoreThanTenCommandsGoIntoTheMenu() {
         func group(_ others: Int) -> ProjectActionGroup {
             ProjectActionGroup(tool: "npm", folder: "", main: ["npm install", "npm start"], others: (0..<others).map { "npm run s\($0)" })

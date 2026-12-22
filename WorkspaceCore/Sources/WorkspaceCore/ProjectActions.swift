@@ -37,7 +37,9 @@ public enum ProjectActions {
     public static func groups(in path: String, macOS: Bool, followsLinks: Bool = false) -> [ProjectActionGroup] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: path))?.sorted() ?? []
         let subfolders = names.filter { name in
-            guard !name.hasPrefix("."), !skippedFolders.contains(name), !name.contains(where: \.isNewline) else { return false }
+            guard !name.hasPrefix("."), !skippedFolders.contains(name), !name.contains(where: \.isNewline),
+                  // An Xcode project is a folder with a workspace in it.
+                  !name.hasSuffix(".xcodeproj"), !name.hasSuffix(".xcworkspace") else { return false }
             let type = (try? FileManager.default.attributesOfItem(atPath: path + "/" + name))?[.type] as? FileAttributeType
             return type == .typeDirectory || (followsLinks && type == .typeSymbolicLink)
         }

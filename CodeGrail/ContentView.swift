@@ -108,9 +108,10 @@ struct EditorArea: View {
             let workspace = model.workspaceTerminalTarget.path
             let paths = Set(runningEditors.map(\.path)).union(model.terminals.tabs.keys).union(macTerminalShown ? [workspace] : [])
             ForEach(paths.sorted(), id: \.self) { path in
-                let shown = model.terminals.shownView(for: path, default: model.defaultView(for: path))
+                // Without a shell and without a container, the overlay shows **Start** or the progress in its place.
+                let hasContent = hasShells(path: path) || runningEditors.contains { $0.path == path }
                 TerminalLayer(path: path, isShown: !model.showsSubView && (macTerminalShown ? path == workspace
-                                                                                : path == model.selectedPath && shown == .terminal))
+                                                                                : path == model.selectedPath && showsTerminal(path: path) && hasContent))
             }
             overlay
         }
@@ -118,6 +119,12 @@ struct EditorArea: View {
 
     /// **Terminal**, or **Claude** in the terminal: both show the tabs of the workspace terminal.
     private var macTerminalShown: Bool { model.showsWorkspaceTerminal || model.showsClaudeTerminal }
+
+    private func showsTerminal(path: String) -> Bool {
+        model.terminals.shownView(for: path, default: model.defaultView(for: path)) == .terminal
+    }
+
+    private func hasShells(path: String) -> Bool { model.terminals.tabs[path]?.tabs.isEmpty == false }
 
     private var runningEditors: [(path: String, url: URL)] {
         model.sessions.compactMap { path, session in
@@ -227,6 +234,9 @@ struct EditorArea: View {
                     MacFirewallNotice.Actions(projectPath: target.projectPath)
                 }
                 .background(.background)
+            case .none where showsTerminal(path: target.path) && hasShells(path: target.path):
+                // The shells on the Mac work without the container.
+                EmptyView()
             case .none:
                 let runtime = model.settings.runtime(target)
                 ContentUnavailableView {
