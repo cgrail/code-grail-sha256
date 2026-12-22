@@ -8,6 +8,7 @@ struct ProjectPage: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let project: Project
+    @State private var gitHubURL: URL?
     @State private var commits: [Commit] = []
     @State private var historyMessage: String?
     @State private var pullRequests: [PullRequest] = []
@@ -26,6 +27,14 @@ struct ProjectPage: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)
                         FolderLine(path: project.path)
+                        if let gitHubURL {
+                            HStack(spacing: 6) {
+                                Image(systemName: "globe").foregroundStyle(.secondary)
+                                Link(gitHubURL.absoluteString.replacing("https://", with: ""), destination: gitHubURL)
+                                    .lineLimit(1)
+                                    .help("Open the project on GitHub in the browser")
+                            }
+                        }
                     }
                 }
                 HStack(spacing: 12) {
@@ -53,6 +62,11 @@ struct ProjectPage: View {
             DiskSpaceCard(projects: [project])
         }
         .readsHistory(of: project.path, runner: model.runner, into: $commits, message: $historyMessage)
+        .task(id: project.path) {
+            gitHubURL = nil
+            let url = await GitHubPage(runner: model.runner).url(in: project.path, branch: nil)
+            if !Task.isCancelled { gitHubURL = url }
+        }
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }
     }
 

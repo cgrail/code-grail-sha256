@@ -2,6 +2,8 @@
 
 ## 0.3.0
 
+- The page of a project shows a link to its GitHub repository under the folder. A click opens it in the browser.
+- **Commands** in **Overview** shows buttons that do not fit in one row in more rows. Before, the card cut them off at the right.
 - **Disk Space** on **Home** shows the container images that no folder uses, like the ones of older versions of the app. **Delete…** deletes them.
 - **Commands** in **Overview** and the bar of the terminal show the commands of the project, like `npm install`, `npm start` and the other scripts of `package.json`. They also know Python, Maven, Gradle and Xcode projects, and the direct subfolders. With more than 10 commands, **More** shows all in a menu. The containers can make a Python `venv`. The image version is 33, so the app builds the image again.
 - **Tools** in the **Sandbox** card selects the versions of Node.js, pnpm, Python, Java, Maven and Gradle in the containers of a project. **Automatic** reads them from the project, like `.nvmrc`, `package.json`, `.python-version` or `pom.xml`. The image version is 32, so the app builds the image again.

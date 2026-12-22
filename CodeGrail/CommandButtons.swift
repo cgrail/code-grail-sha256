@@ -43,7 +43,7 @@ struct CommandsCard: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                CommandRow(target: target)
+                CommandRow(target: target, wraps: true)
             }
         }
         .card()

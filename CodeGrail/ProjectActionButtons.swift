@@ -46,21 +46,53 @@ struct ProjectActionMenu: View {
     }
 }
 
-/// One row with the commands that ran most, the commands of the project files and their menu.
+/// The commands that ran most, the commands of the project files and their menu.
 struct CommandRow: View {
     let target: EditorTarget
+    /// `true` starts a new row when the buttons are too wide. `false` keeps one row that scrolls.
+    var wraps = false
 
     var body: some View {
-        HStack {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
-                    CommandButtons(target: target)
-                    ProjectActionButtons(target: target)
-                }
+        HStack(alignment: wraps ? .top : .center) {
+            if wraps {
+                WrappingRow { buttons }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) { HStack { buttons } }
             }
             // Outside of the scroll view, so that the menu always shows.
             ProjectActionMenu(target: target)
         }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        CommandButtons(target: target)
+        ProjectActionButtons(target: target)
+    }
+}
+
+/// Puts its views in a row and starts a new row when the next view does not fit.
+private struct WrappingRow: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let frames = frames(subviews, width: proposal.width ?? .infinity)
+        let used = frames.map(\.maxX).max() ?? 0
+        // The full width keeps the menu at the right.
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? used
+        return CGSize(width: width, height: frames.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, frame) in zip(subviews, frames(subviews, width: bounds.width)) {
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func frames(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
+        let sizes = subviews.map { subview in
+            let size = subview.sizeThatFits(.unspecified)
+            // A command that is wider than the card gets a shorter title with "…".
+            return size.width > width ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) : size
+        }
+        return WrappingRows.frames(sizes: sizes, width: width, spacing: 8)
     }
 }
 
