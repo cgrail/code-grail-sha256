@@ -1,8 +1,8 @@
 import Foundation
 
 /// A branch or a pull request of a project on the home page.
-public struct RecentChange: Equatable, Identifiable, Sendable {
-    public enum Kind: Equatable, Sendable {
+public struct RecentChange: Codable, Equatable, Identifiable, Sendable {
+    public enum Kind: Codable, Equatable, Sendable {
         case branch
         case pullRequest(number: Int, url: URL)
     }
@@ -22,6 +22,8 @@ public struct RecentChange: Equatable, Identifiable, Sendable {
     }
 
     public var id: String { "\(projectPath) \(kind) \(title)" }
+
+    var isPullRequest: Bool { kind != .branch }
 }
 
 /// An open pull request on GitHub, as `gh pr list --json` gives it.

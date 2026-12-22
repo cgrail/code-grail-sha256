@@ -1,8 +1,8 @@
 import Foundation
 
 /// A folder that the app can open in an editor: the main checkout of a project, one of its worktrees, or a group.
-public struct EditorTarget: Hashable, Identifiable, Sendable {
-    public enum Kind: Hashable, Sendable {
+public struct EditorTarget: Codable, Hashable, Identifiable, Sendable {
+    public enum Kind: Codable, Hashable, Sendable {
         case mainCheckout
         case worktree
         /// The folder of a `FolderGroup`, with a link to each of its `members`. It has no git data of its own.
@@ -50,7 +50,7 @@ public struct EditorTarget: Hashable, Identifiable, Sendable {
 }
 
 /// A project folder in the workspace root with its own `.git` folder.
-public struct Project: Hashable, Identifiable, Sendable {
+public struct Project: Codable, Hashable, Identifiable, Sendable {
     public var id: String { path }
     public let name: String
     public let path: String

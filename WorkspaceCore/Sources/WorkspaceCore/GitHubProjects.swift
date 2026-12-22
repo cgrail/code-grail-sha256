@@ -1,7 +1,7 @@
 import Foundation
 
 /// A repository on GitHub, as `gh repo list --json` gives it.
-public struct GitHubRepository: Decodable, Hashable, Identifiable, Sendable {
+public struct GitHubRepository: Codable, Hashable, Identifiable, Sendable {
     public var id: String { nameWithOwner }
     public let name: String
     /// For example `cgrail/code-grail`.

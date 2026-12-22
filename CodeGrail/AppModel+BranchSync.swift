@@ -26,6 +26,7 @@ extension AppModel {
                 branchSyncs[target.path] = sync
             }
         }
+        fetchCount += 1
     }
 
     /// Reads the open pull requests of the project. Without GitHub, the list is empty.

@@ -9,9 +9,10 @@ struct DiskSpaceCard: View {
     @Environment(AppModel.self) private var model
     let projects: [Project]
     var showsUnused = false
+    /// `nil` until the first measurement ends. Until then, **Home** shows the last sizes without the clean up:
+    /// a folder that was gone can be back.
     @State private var usage: WorkspaceDiskUsage?
-    /// The bytes of the downloaded macOS images, or `nil` without Tart.
-    @State private var imageBytes: Int64?
+    @State private var isLoading = false
     @State private var asksToDeleteImages = false
     @State private var reloads = 0
     /// The clean up that the confirmation dialog asks for.
@@ -27,9 +28,12 @@ struct DiskSpaceCard: View {
     }
 
     var body: some View {
+        let shown = usage ?? (showsUnused ? model.home.disk : nil)
         VStack(alignment: .leading, spacing: 12) {
-            CardHeader("Disk Space", systemImage: "internaldrive") { EmptyView() }
-            if let usage {
+            CardHeader("Disk Space", systemImage: "internaldrive") {
+                if isLoading, shown != nil { ProgressView().controlSize(.small) }
+            }
+            if let usage = shown {
                 Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 10) {
                     GridRow {
                         Text("Project")
@@ -41,13 +45,13 @@ struct DiskSpaceCard: View {
                         let projectUsage = usage.projects[project.path]
                         let volumes = projectUsage?.deletableVolumes(of: project, running: Set(model.sessions.keys)) ?? []
                         row(CleanUp(name: project.name, project: project, volumes: volumes),
-                            folders: projectUsage?.folders, data: projectUsage?.volumesTotal ?? 0)
+                            folders: projectUsage?.folders, data: projectUsage?.volumesTotal)
                     }
                     if showsUnused && !usage.unusedVolumes.isEmpty {
                         row(CleanUp(name: "Folders that are gone", project: nil, volumes: usage.unusedVolumes.keys.sorted()),
                             folders: nil, data: usage.unusedVolumes.values.reduce(0, +))
                     }
-                    if showsUnused, let imageBytes, imageBytes > 0 { imagesRow(imageBytes) }
+                    if showsUnused, let imageBytes = usage.imageBytes, imageBytes > 0 { imagesRow(imageBytes) }
                 }
                 .monospacedDigit()
             } else {
@@ -55,9 +59,15 @@ struct DiskSpaceCard: View {
             }
         }
         .card()
-        .task(id: projects.map { "\($0.path) \($0.worktrees.count)" } + [String(reloads)]) {
-            usage = await DiskUsage(runner: model.runner).usage(of: projects)
-            if showsUnused { imageBytes = await model.vms.imageCacheBytes() }
+        .task(id: projects.map { "\($0.path) \($0.worktrees.count)" } + [String(model.snapshot == nil), String(reloads)]) {
+            guard model.snapshot != nil else { return }
+            isLoading = true
+            var measured = await DiskUsage(runner: model.runner).usage(of: projects)
+            if showsUnused { measured.imageBytes = await model.vms.imageCacheBytes() }
+            guard !Task.isCancelled else { return }
+            usage = measured
+            if showsUnused { model.home.disk = measured }
+            isLoading = false
         }
         .confirmationDialog("Delete the macOS images?", isPresented: $asksToDeleteImages) {
             Button("Delete Images", role: .destructive) { deleteImages() }
@@ -73,7 +83,7 @@ struct DiskSpaceCard: View {
         }
     }
 
-    private func row(_ cleanUp: CleanUp, folders: Int64?, data: Int64) -> some View {
+    private func row(_ cleanUp: CleanUp, folders: Int64?, data: Int64?) -> some View {
         GridRow {
             if let project = cleanUp.project {
                 Button { model.folderSizesPath = project.mainCheckout.path } label: {
@@ -89,12 +99,12 @@ struct DiskSpaceCard: View {
                 Text(cleanUp.name).fontWeight(.medium).lineLimit(1)
             }
             Text(folders.map(Self.text) ?? "")
-            Text(Self.text(data))
+            Text(data.map(Self.text) ?? "")
             if running.contains(cleanUp.name) {
                 ProgressView().controlSize(.small)
             } else {
                 Button(cleanUp.project == nil ? "Delete Container Data…" : "Clean Up…") { request = cleanUp }
-                    .disabled(cleanUp.project == nil && cleanUp.volumes.isEmpty)
+                    .disabled(usage == nil || cleanUp.project == nil && cleanUp.volumes.isEmpty)
                     .help(cleanUp.project == nil
                           ? "Delete the container data of the folders that are not in the workspace anymore."
                           : "Delete the data of the containers that do not run, and pack the git objects of the project.")
@@ -112,6 +122,7 @@ struct DiskSpaceCard: View {
                 ProgressView().controlSize(.small)
             } else {
                 Button("Delete…") { asksToDeleteImages = true }
+                    .disabled(usage == nil)
                     .help("Delete the macOS images that Tart downloaded. All VMs of an image share one download.")
             }
         }

@@ -7,19 +7,16 @@ import WorkspaceCore
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
-    @State private var commits: [String: [Commit]] = [:]
-    @State private var changes: [RecentChange] = []
-    @State private var repositories: [GitHubRepository] = []
-    /// `false` until the first answer of GitHub, so the card shows "Loading…".
-    @State private var repositoriesLoaded = false
     @State private var isRefreshing = false
+    /// `true` while the page reads its lists. It shows the last ones until then.
+    @State private var isLoading = false
     /// Counts the clicks on Refresh, so that the page reads its lists again.
     @State private var reloads = 0
 
     var body: some View {
-        let projects = model.snapshot?.projects ?? []
+        let projects = model.snapshot?.projects ?? model.home.projects
         let gitHubProjects = model.workspaceRootPath.map {
-            GitHubProjects.newest(repositories, notIn: projects.map(\.path), rootPath: $0)
+            GitHubProjects.newest(model.home.repositories ?? [], notIn: projects.map(\.path), rootPath: $0)
         } ?? []
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CardPage {
@@ -31,7 +28,7 @@ struct HomeView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 20)], spacing: 20) {
                     ForEach(projects) { projectCard($0, now: context.date) }
                 }
-                if !changes.isEmpty {
+                if !model.home.changes.isEmpty {
                     recentCard(now: context.date)
                 }
                 if !projects.isEmpty {
@@ -39,18 +36,18 @@ struct HomeView: View {
                 }
             }
         }
-        .task(id: projects.map(\.path) + [String(reloads)]) {
+        .task(id: projects.map(\.path) + [String(model.snapshot == nil), String(model.fetchCount), String(reloads)]) {
+            // Before the first scan, the projects are the saved ones.
+            guard model.snapshot != nil else { return }
             while !Task.isCancelled {
-                let feed = HomeFeed(runner: model.runner)
-                var all: [RecentChange] = []
-                for project in projects {
-                    commits[project.path] = await feed.commits(of: project.path)
-                    all += await feed.branches(of: project.path) + feed.pullRequests(of: project.path)
-                }
-                changes = HomeFeed.newest(all)
-                // Without the GitHub CLI or its sign-in, the page has no GitHub projects.
-                repositories = (try? await model.gitHub.recentRepositories()) ?? []
-                repositoriesLoaded = true
+                isLoading = true
+                var content = await HomeFeed(runner: model.runner).content(of: projects, old: model.home)
+                // A canceled load has no full lists.
+                guard !Task.isCancelled else { return }
+                // The Disk Space card can write its new sizes during the load.
+                content.disk = model.home.disk
+                model.home = content
+                isLoading = false
                 // Each project asks GitHub for its pull requests, so read less often than the history.
                 try? await Task.sleep(for: .seconds(120))
             }
@@ -58,25 +55,21 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 16) {
-                PageIcon(systemImage: "house")
-                Text("Home").font(.largeTitle.weight(.bold))
-            }
-            HStack(spacing: 12) {
-                ActionCardButton(systemImage: "arrow.clockwise", title: isRefreshing ? "Refreshing…" : "Refresh",
-                                 detail: "Fetch all projects, and update the branches without own commits",
-                                 isBusy: isRefreshing) {
-                    isRefreshing = true
-                    Task {
-                        await model.fetchAll(updatesBranches: true)
-                        reloads += 1
-                        isRefreshing = false
-                    }
+        HStack(alignment: .top, spacing: 16) {
+            PageIcon(systemImage: "house")
+            Text("Home").font(.largeTitle.weight(.bold))
+            Spacer()
+            ActionCardButton(systemImage: "arrow.clockwise", title: isRefreshing || isLoading ? "Refreshing…" : "Refresh",
+                             detail: "Fetch all projects, and update the branches without own commits",
+                             isBusy: isRefreshing || isLoading) {
+                isRefreshing = true
+                Task {
+                    await model.fetchAll(updatesBranches: true)
+                    reloads += 1
+                    isRefreshing = false
                 }
-                .frame(maxWidth: 400)
-                Spacer()
             }
+            .frame(maxWidth: 400)
         }
         .padding(.horizontal, 4)
         .padding(.bottom, 8)
@@ -85,7 +78,7 @@ struct HomeView: View {
     private func recentCard(now: Date) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Recent branches and pull requests", systemImage: "clock") { EmptyView() }
-            ForEach(Array(changes.enumerated()), id: \.element.id) { index, change in
+            ForEach(Array(model.home.changes.enumerated()), id: \.element.id) { index, change in
                 if index > 0 { Divider() }
                 HStack(spacing: 12) {
                     changeLabel(change)
@@ -102,7 +95,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Projects on GitHub", systemImage: "icloud.and.arrow.down") { EmptyView() }
             if shown.isEmpty {
-                Text(repositoriesLoaded ? "No projects to clone. The app reads them with the GitHub CLI." : "Loading…")
+                Text(model.home.repositories != nil ? "No projects to clone. The app reads them with the GitHub CLI." : "Loading…")
                     .foregroundStyle(.secondary)
             }
             ForEach(Array(shown.enumerated()), id: \.element.id) { index, repository in
@@ -134,9 +127,9 @@ struct HomeView: View {
                     .buttonStyle(.link)
                     .help("Show the page of the project")
             }
-            let projectCommits = commits[project.path] ?? []
+            let projectCommits = model.home.commits[project.path] ?? []
             if projectCommits.isEmpty {
-                Text("No commits yet.").foregroundStyle(.secondary)
+                Text(model.home.commits[project.path] == nil ? "Loading…" : "No commits yet.").foregroundStyle(.secondary)
             }
             ForEach(Array(projectCommits.enumerated()), id: \.element.id) { index, commit in
                 if index > 0 { Divider() }

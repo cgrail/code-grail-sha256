@@ -1,7 +1,7 @@
 import Foundation
 
 /// The disk space of a project on the Mac: its folders, and the data volumes of the containers of its folders.
-public struct ProjectDiskUsage: Equatable, Sendable {
+public struct ProjectDiskUsage: Codable, Equatable, Sendable {
     /// Bytes of the main checkout and the worktrees.
     public var folders: Int64
     /// Bytes of the data volumes, by target path. A target without a volume has no entry.
@@ -23,11 +23,13 @@ public struct ProjectDiskUsage: Equatable, Sendable {
 }
 
 /// The disk space of the projects, and of the data volumes of folders that are gone.
-public struct WorkspaceDiskUsage: Equatable, Sendable {
+public struct WorkspaceDiskUsage: Codable, Equatable, Sendable {
     /// By project path.
     public var projects: [String: ProjectDiskUsage]
     /// Bytes of the data volumes of no folder of the projects, by volume name. For example, the folder of a removed worktree.
     public var unusedVolumes: [String: Int64]
+    /// Bytes of the macOS images that Tart downloaded, or `nil` without Tart. `DiskUsage` does not read it.
+    public var imageBytes: Int64?
 
     public init(projects: [String: ProjectDiskUsage], unusedVolumes: [String: Int64]) {
         self.projects = projects

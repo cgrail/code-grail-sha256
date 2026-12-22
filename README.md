@@ -61,7 +61,9 @@ workspace/
 ## Home
 
 The app starts with **Home**. Home also shows when nothing else is selected. To go back to it, select **Home** at the top of the sidebar.
-Home looks like **Overview**: a header with **Refresh**, and cards below it.
+Home looks like **Overview**: a header, and cards below it. **Refresh** is at the top right.
+
+Home shows the lists and sizes of the last time at once, also after a restart. While it reads the new ones, **Refresh** shows **Refreshing…** with a small wheel. Then all lists change at the same time. Home reads its lists when it opens, after each fetch of all projects and every 2 minutes. **Disk Space** has its own wheel, because it takes longer. Its delete buttons work when the new sizes are there.
 
 **Refresh** on Home fetches all projects. Then it moves each branch forward to its upstream branch when the branch has no own commits.
 If changes that are not committed are in the way, the branch stays as it is.
@@ -72,7 +74,7 @@ If changes that are not committed are in the way, the branch stays as it is.
 - **Disk Space** at the bottom shows, for each project, the space of its folders and of the data of its containers. **Clean Up…** works like on the page of the project. The row **Folders that are gone** shows the container data of folders that are not in the workspace anymore, for example of removed worktrees. **Delete Container Data…** deletes it.
 - The row **macOS images** shows the space of the macOS images that Tart downloaded for the VMs. Tart keeps one copy of each image, and each VM is a copy-on-write clone of it, so all VMs of an image share one download. **Delete…** deletes the images. The VMs keep their disks, and the next new VM downloads its image again.
 
-The app gets the pull requests and the GitHub projects with the GitHub CLI. Without the GitHub CLI or its sign-in, the page shows only branches and commits.
+The app gets the pull requests and the GitHub projects with the GitHub CLI. If GitHub does not answer, for example offline, the page keeps the last ones. If the GitHub CLI was never signed in, the page shows only branches and commits.
 
 ## Projects and worktrees
 

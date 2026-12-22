@@ -86,8 +86,14 @@ final class AppModel {
     var editorAttention: Set<String> = []
     /// How often each folder ran each command, for the command buttons.
     var commands = FolderCommands.load()
+    /// The last lists of **Home**, which show until the new ones are ready.
+    var home = HomeContent.load() {
+        didSet { try? home.save() }
+    }
     @ObservationIgnored private var idle = IdleTracker()
     @ObservationIgnored var isFetching = false
+    /// Counts the fetches of all projects that ended, so that **Home** reads its lists again.
+    var fetchCount = 0
 
     init() {
         settings = settingsStore.load()

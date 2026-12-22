@@ -1,7 +1,7 @@
 import Foundation
 
 /// One commit in the history of a branch.
-public struct Commit: Equatable, Identifiable, Sendable {
+public struct Commit: Codable, Equatable, Identifiable, Sendable {
     public let hash: String
     public let shortHash: String
     public let author: String
