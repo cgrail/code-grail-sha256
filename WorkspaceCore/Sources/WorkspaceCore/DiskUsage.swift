@@ -30,6 +30,8 @@ public struct WorkspaceDiskUsage: Codable, Equatable, Sendable {
     public var unusedVolumes: [String: Int64]
     /// Bytes of the macOS images that Tart downloaded, or `nil` without Tart. `DiskUsage` does not read it.
     public var imageBytes: Int64?
+    /// The container images that no folder uses, or `nil` without the `container` tool. `DiskUsage` does not read it.
+    public var unusedImages: UnusedImages?
 
     public init(projects: [String: ProjectDiskUsage], unusedVolumes: [String: Int64]) {
         self.projects = projects

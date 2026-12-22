@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Disk Space** on **Home** shows the container images that no folder uses, like the ones of older versions of the app. **Delete…** deletes them.
 - **Commands** in **Overview** and the bar of the terminal show the commands of the project, like `npm install`, `npm start` and the other scripts of `package.json`. They also know Python, Maven, Gradle and Xcode projects, and the direct subfolders. With more than 10 commands, **More** shows all in a menu. The containers can make a Python `venv`. The image version is 33, so the app builds the image again.
 - **Tools** in the **Sandbox** card selects the versions of Node.js, pnpm, Python and Java in the containers of a project. **Automatic** reads them from the project, like `.nvmrc`, `package.json`, `.python-version` or `pom.xml`. The image version is 32, so the app builds the image again.
 - **Linux** in the **Sandbox** card selects the Linux system of the containers of a project: Debian 12, Debian 13, Ubuntu 24.04 LTS or Ubuntu 26.04 LTS. The image version is 31, so the app builds the image again.

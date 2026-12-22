@@ -4,7 +4,7 @@ import WorkspaceCore
 /// The disk space of projects: their folders and the data of their containers.
 /// A click on a project shows **Folder Sizes** of its main checkout. **Clean Up…** deletes the data of the containers that do not run, and runs `git gc` in the project.
 /// With `showsUnused`, a last row shows the data of folders that are gone, for example of removed worktrees,
-/// and a row shows the macOS images that Tart downloaded for the VMs.
+/// and rows show the container images that no folder uses and the macOS images that Tart downloaded for the VMs.
 struct DiskSpaceCard: View {
     @Environment(AppModel.self) private var model
     let projects: [Project]
@@ -14,6 +14,7 @@ struct DiskSpaceCard: View {
     @State private var usage: WorkspaceDiskUsage?
     @State private var isLoading = false
     @State private var asksToDeleteImages = false
+    @State private var asksToDeleteContainerImages = false
     @State private var reloads = 0
     /// The clean up that the confirmation dialog asks for.
     @State private var request: CleanUp?
@@ -51,7 +52,15 @@ struct DiskSpaceCard: View {
                         row(CleanUp(name: "Folders that are gone", project: nil, volumes: usage.unusedVolumes.keys.sorted()),
                             folders: nil, data: usage.unusedVolumes.values.reduce(0, +))
                     }
-                    if showsUnused, let imageBytes = usage.imageBytes, imageBytes > 0 { imagesRow(imageBytes) }
+                    if showsUnused, let images = usage.unusedImages, !images.tags.isEmpty {
+                        imagesRow("Container images without a folder (\(images.tags.count))", bytes: images.bytes, asks: $asksToDeleteContainerImages,
+                                  help: "Delete the container images that no folder uses, like the ones of older versions of the app. Images share data, so this can free less.")
+                    }
+                    if showsUnused, let imageBytes = usage.imageBytes, imageBytes > 0 {
+                        // All VMs share one download of each image, so the images count once here.
+                        imagesRow("macOS images", bytes: imageBytes, asks: $asksToDeleteImages,
+                                  help: "Delete the macOS images that Tart downloaded. All VMs of an image share one download.")
+                    }
                 }
                 .monospacedDigit()
             } else {
@@ -63,16 +72,26 @@ struct DiskSpaceCard: View {
             guard model.snapshot != nil else { return }
             isLoading = true
             var measured = await DiskUsage(runner: model.runner).usage(of: projects)
-            if showsUnused { measured.imageBytes = await model.vms.imageCacheBytes() }
+            if showsUnused {
+                measured.imageBytes = await model.vms.imageCacheBytes()
+                measured.unusedImages = try? await model.containers.unusedImages(used: model.usedImages)
+            }
             guard !Task.isCancelled else { return }
             usage = measured
             if showsUnused { model.home.disk = measured }
             isLoading = false
         }
         .confirmationDialog("Delete the macOS images?", isPresented: $asksToDeleteImages) {
-            Button("Delete Images", role: .destructive) { deleteImages() }
+            Button("Delete Images", role: .destructive) { deleteImages { try await model.vms.deleteImageCache() } }
         } message: {
             Text("The VMs keep their disks. The next new VM downloads its image again.")
+        }
+        .confirmationDialog("Delete the container images without a folder?", isPresented: $asksToDeleteContainerImages) {
+            Button("Delete Images", role: .destructive) {
+                deleteImages { try await model.containers.deleteUnusedImages(used: model.usedImages) }
+            }
+        } message: {
+            Text("Your folders and the data of the containers stay. If a folder needs one of the images again, its next start builds it, which takes some minutes.")
         }
         .confirmationDialog(request.map(title) ?? "", isPresented: Binding(get: { request != nil }, set: { if !$0 { request = nil } })) {
             if let request {
@@ -112,27 +131,26 @@ struct DiskSpaceCard: View {
         }
     }
 
-    /// All VMs share one download of each image, so the images count once here.
-    private func imagesRow(_ bytes: Int64) -> some View {
+    private func imagesRow(_ name: String, bytes: Int64, asks: Binding<Bool>, help: String) -> some View {
         GridRow {
-            Text("macOS images").fontWeight(.medium).lineLimit(1)
+            Text(name).fontWeight(.medium).lineLimit(1)
             Text("")
             Text(Self.text(bytes))
             if running.contains("images") {
                 ProgressView().controlSize(.small)
             } else {
-                Button("Delete…") { asksToDeleteImages = true }
+                Button("Delete…") { asks.wrappedValue = true }
                     .disabled(usage == nil)
-                    .help("Delete the macOS images that Tart downloaded. All VMs of an image share one download.")
+                    .help(help)
             }
         }
     }
 
-    private func deleteImages() {
+    private func deleteImages(_ delete: @escaping () async throws -> Void) {
         running.insert("images")
         Task {
             do {
-                try await model.vms.deleteImageCache()
+                try await delete()
             } catch {
                 model.errorMessage = error.localizedDescription
             }

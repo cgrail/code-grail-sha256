@@ -80,6 +80,12 @@ public actor ContainerManager {
         }
     }
 
+    /// The next start with one of the images looks for the image again.
+    func forgetPreparations(of tags: [String]) {
+        preparations = preparations.filter { !tags.contains($0.key.tag) }
+        prepared = prepared.filter { !tags.contains($0.tag) }
+    }
+
     /// Starts the editor container for the spec. A container with the same name is removed first.
     public func start(_ spec: ContainerSpec, report: @escaping StartReport = { _ in }) async throws {
         report(.step(.container))

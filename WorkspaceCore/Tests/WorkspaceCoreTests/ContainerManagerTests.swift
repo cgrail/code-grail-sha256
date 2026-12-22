@@ -99,6 +99,42 @@ final class ContainerManagerTests: XCTestCase {
         XCTAssertEqual(spec.runArguments.last, ubuntu.tag)
     }
 
+    func testOnlyImagesOfTheAppWithoutAFolderOrAContainerAreUnused() async throws {
+        let runner = FakeRunner()
+        let used = ContainerImage.standard, old = ContainerImage(system: .ubuntu2604)
+        let names = ["code-grail:15", "code-grail:16", "code-grail:29", "worktree-workspace:3", used.tag, old.tag,
+                     "node:22-bookworm-slim", "code-grail:mine", "code-grail-other:1"]
+        let images = names.map { name in
+            // The images 15 and 16 are the same.
+            #"{"id":"\#(name == "code-grail:16" ? "code-grail:15" : name)","configuration":{"name":"docker.io/library/\#(name)"},"variants":[{"size":10}]}"#
+        }
+        runner.on(["container", "image", "list"], output: "[" + images.joined(separator: ",") + "]")
+        runner.on(["container", "list"], output: #"[{"configuration":{"image":{"reference":"docker.io/library/code-grail:29"}}}]"#)
+        let subject = manager(runner)
+        try await subject.prepare(old, userID: 501)
+
+        let unused = try await subject.unusedImages(used: [used])
+        XCTAssertEqual(unused, UnusedImages(tags: ["code-grail:15", "code-grail:16", "worktree-workspace:3", old.tag], bytes: 30))
+        try await subject.deleteUnusedImages(used: [used])
+        XCTAssertEqual(runner.calls.last, ["container", "image", "delete"] + unused.tags)
+
+        // The next start with a deleted image looks for it again.
+        let starts = runner.calls.filter { $0.contains("start") }.count
+        try await subject.prepare(old, userID: 501)
+        XCTAssertEqual(runner.calls.filter { $0.contains("start") }.count, starts + 1)
+    }
+
+    func testNoImageGoesWhenTheContainersAreUnknown() async {
+        let runner = FakeRunner()
+        runner.on(["container", "list"], status: 1)
+        do {
+            try await manager(runner).deleteUnusedImages(used: [])
+            XCTFail("Expected an error")
+        } catch {
+            XCTAssertFalse(runner.calls.contains { $0.contains("delete") })
+        }
+    }
+
     func testPrepareFailsWhenSystemDoesNotStart() async {
         let runner = FakeRunner()
         runner.on(["container", "system"], status: 1, errorOutput: "not installed")
