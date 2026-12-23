@@ -2,6 +2,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// Where VS Code and the terminal of a folder or a group run, with `SandboxOptions` and the network below.
+/// **Show More** also shows the Linux system and the tools of the containers.
 /// The switch at the top right sets if the containers and VMs of the project start with a selection. `ContainerCard` has their memory.
 struct SandboxCard: View {
     @Environment(\.theme) private var theme
@@ -31,8 +32,10 @@ struct SandboxCard: View {
             if selected == .container {
                 Divider()
                 if model.containerToolMissing { ContainerToolMissingNotice() }
-                linuxSystem
-                if let folderPath { ToolsRow(projectPath: projectPath, folderPath: folderPath) }
+                if showsMore {
+                    linuxSystem
+                    if let folderPath { ToolsRow(projectPath: projectPath, folderPath: folderPath) }
+                }
                 NetworkAccessRow(projectPath: projectPath)
                 if let folderPath { PortForwardingRow(path: folderPath) }
             }
@@ -58,21 +61,27 @@ struct SandboxCard: View {
 
     /// The Linux system of the containers of the project.
     private var linuxSystem: some View {
-        Picker("Linux", selection: Binding(get: { model.settings.linuxSystem(projectPath: projectPath) },
-                                           set: { model.setLinuxSystem($0, projectPath: projectPath) })) {
-            ForEach(LinuxSystem.allCases) { Text($0.title).tag($0) }
+        SettingRow("Linux", systemImage: "shippingbox") {
+            Picker("Linux", selection: Binding(get: { model.settings.linuxSystem(projectPath: projectPath) },
+                                               set: { model.setLinuxSystem($0, projectPath: projectPath) })) {
+                ForEach(LinuxSystem.allCases) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
         }
-        .fixedSize()
         .help("The Linux system of the containers of the project. A change starts a container that runs again. The first start with a system builds its image, which takes some minutes.")
     }
 
     /// The macOS version and edition of the VMs of the project, with the size of the download.
     private var vmImage: some View {
-        Picker("macOS", selection: Binding(get: { model.settings.vmImage(projectPath: projectPath) },
-                                           set: { pendingImage = $0 })) {
-            ForEach(VMImage.all) { Text("\($0.title) · \($0.downloadGB) GB").tag($0) }
+        SettingRow("macOS", systemImage: "macwindow") {
+            Picker("macOS", selection: Binding(get: { model.settings.vmImage(projectPath: projectPath) },
+                                               set: { pendingImage = $0 })) {
+                ForEach(VMImage.all) { Text("\($0.title) · \($0.downloadGB) GB").tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
         }
-        .fixedSize()
         .help("The image of the VMs of the project. The edition with Xcode is for builds of apps for Apple devices.")
         .confirmationDialog("Use \(pendingImage?.title ?? "") for the VMs of the project?",
                             isPresented: Binding(get: { pendingImage != nil }, set: { if !$0 { pendingImage = nil } })) {

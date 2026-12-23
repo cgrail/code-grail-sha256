@@ -11,9 +11,7 @@ struct PortForwardingRow: View {
     var body: some View {
         let rows = PortRow.rows(forwards: model.sessions[path]?.ports ?? [], mappings: model.settings.portMappings[path] ?? [],
                                 servers: model.sessions[path]?.servers ?? [])
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "powerplug").foregroundStyle(.secondary)
-            Text("Port Forwarding").foregroundStyle(.secondary)
+        SettingRow("Port Forwarding", systemImage: "powerplug", alignment: .top) {
             if rows.isEmpty { Text("No servers yet") }
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
                 ForEach(rows) { row in

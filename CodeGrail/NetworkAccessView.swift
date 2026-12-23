@@ -7,9 +7,7 @@ struct NetworkAccessRow: View {
     let projectPath: String
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "network").foregroundStyle(.secondary)
-            Text("Network").foregroundStyle(.secondary)
+        SettingRow("Network", systemImage: "network") {
             Text(summary).lineLimit(1)
             Spacer()
             Button("Network Access…") { model.networkAccessPath = projectPath }
