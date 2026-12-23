@@ -381,7 +381,7 @@ The app fetches first. Then:
 
 - If the branch has no own commits, **Update to origin/main** moves it forward.
 - If the branch has own commits, the button rebases on the main branch or merges it. The menu has both, and **Default** selects what the button does. The default is rebase.
-- **Reset to origin/main…** in the menu does a hard reset. It works when the branch or its files are not the same as the main branch. It asks first and lists the first 3 changed files. Then it moves the branch to the main branch and removes the changes, also new files. Own commits leave the branch. Pushed commits stay on the remote.
+- **Reset to origin/main…** in the menu does a hard reset. It works when the branch or its files are not the same as the main branch. It asks first and lists the first 3 changed files. Then it moves the branch to the main branch and removes the changes, also new files. Own commits leave the branch. Pushed commits stay on the remote. **Reset** keeps the files that git ignores. **Reset and Delete Ignored Files** deletes them too, like `git clean -dxf`: for example `.env`, `node_modules` and build output.
 
 A button that cannot run is dimmed. Hold the pointer over it to see why, for example "Commit the changes first, or reset them."
 If a rebase or a merge stops on a conflict, the app undoes it and shows the error. Then rebase or merge in the terminal.

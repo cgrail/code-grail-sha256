@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Reset to origin/main…** also offers **Reset and Delete Ignored Files**. It deletes the files that git ignores too, like `.env`, `node_modules` and build output.
 - **Overview** stays when a container, a VM or VS Code on the Mac is ready. A message at the bottom says so, and its button opens VS Code or the terminal.
 - The map of **Folder Sizes** first shows only the files and folders of the list. **Show Subfolders** at the top right shows the content of all folders.
 - **Views** in **Settings** also has **Terminal**. Drag the views to change their order at the top of the window. The shortcuts ⌘2 to ⌘6 follow the order.

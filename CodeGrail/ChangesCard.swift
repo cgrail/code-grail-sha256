@@ -85,6 +85,7 @@ struct MainSyncButtons: View {
         .actionCard()
         .confirmationDialog("Reset \(target.branch ?? "the branch") to \(status.main)?", isPresented: $confirmsReset) {
             Button("Reset", role: .destructive) { run(.reset) }
+            Button(MainSyncAction.resetAndClean.title(main: status.main), role: .destructive) { run(.resetAndClean) }
         } message: {
             Text(resetMessage(status))
         }
@@ -98,6 +99,8 @@ struct MainSyncButtons: View {
         if status.sync.ahead > 0 {
             lines.append("The branch also loses its \(status.sync.ahead) own commits. Commits that you pushed stay on the remote.")
         }
+        lines.append("Reset keeps the files that git ignores, like .env, dependencies and build output. "
+                     + "Reset and Delete Ignored Files deletes them too. They do not go to the Trash.")
         return lines.joined(separator: "\n")
     }
 
