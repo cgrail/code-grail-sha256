@@ -1,7 +1,7 @@
 import Foundation
 
 /// A file that a commit changed.
-public struct ChangedFile: Hashable, Identifiable, Sendable {
+public struct ChangedFile: Codable, Hashable, Identifiable, Sendable {
     /// The first letter of the git status, for example `M` for modified or `R` for renamed.
     public let status: String
     public let path: String

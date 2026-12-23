@@ -7,7 +7,6 @@ struct BranchesCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let project: Project
-    @State private var branches: [LocalBranch] = []
     @State private var reloads = 0
     /// The change that the confirmation dialog asks for.
     @State private var request: Change?
@@ -18,6 +17,7 @@ struct BranchesCard: View {
         case delete(String)
     }
 
+    private var branches: [LocalBranch] { model.overviews[project.path].branches }
     private var targets: [EditorTarget] { [project.mainCheckout] + project.worktrees }
     private var mainBranch: String? { project.mainCheckout.branch }
 
@@ -34,7 +34,8 @@ struct BranchesCard: View {
         }
         .card()
         .task(id: targets.map { "\($0.path) \($0.branch ?? "")" } + [String(reloads)]) {
-            branches = (try? await GitBranches(runner: model.runner).list(projectPath: project.path)) ?? []
+            let list = (try? await GitBranches(runner: model.runner).list(projectPath: project.path)) ?? []
+            model.updateOverview(project.path) { $0.branches = list }
         }
         .confirmationDialog(request.map(title) ?? "", isPresented: Binding(get: { request != nil }, set: { if !$0 { request = nil } })) {
             if let request {

@@ -9,7 +9,7 @@ struct DiskSpaceCard: View {
     @Environment(AppModel.self) private var model
     let projects: [Project]
     var showsUnused = false
-    /// `nil` until the first measurement ends. Until then, **Home** shows the last sizes without the clean up:
+    /// `nil` until the first measurement ends. Until then, the card shows the last sizes without the clean up:
     /// a folder that was gone can be back.
     @State private var usage: WorkspaceDiskUsage?
     @State private var isLoading = false
@@ -29,7 +29,7 @@ struct DiskSpaceCard: View {
     }
 
     var body: some View {
-        let shown = usage ?? (showsUnused ? model.home.disk : nil)
+        let shown = usage ?? model.home.disk
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Disk Space", systemImage: "internaldrive") {
                 if isLoading, shown != nil { ProgressView().controlSize(.small) }
@@ -78,7 +78,11 @@ struct DiskSpaceCard: View {
             }
             guard !Task.isCancelled else { return }
             usage = measured
-            if showsUnused { model.home.disk = measured }
+            if showsUnused {
+                model.home.disk = measured
+            } else {
+                model.home.disk?.projects.merge(measured.projects) { $1 }
+            }
             isLoading = false
         }
         .confirmationDialog("Delete the macOS images?", isPresented: $asksToDeleteImages) {

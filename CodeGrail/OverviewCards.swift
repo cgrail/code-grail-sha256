@@ -138,7 +138,7 @@ struct HistoryCard: View {
             CardHeader("Git history", systemImage: "clock.arrow.circlepath") {
                 if let showAll {
                     ShowAllButton(action: showAll)
-                } else if commits.count > 5 {
+                } else if commits.count > OverviewContent.shownCommits {
                     Button(showsMore ? "Show Less" : "Show More") { showsMore.toggle() }.buttonStyle(.link)
                 }
             }
@@ -146,7 +146,7 @@ struct HistoryCard: View {
                 Text(message).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 16) {
-                ForEach(Array((showsMore ? commits : Array(commits.prefix(5))).enumerated()), id: \.element.id) { index, commit in
+                ForEach(Array((showsMore ? commits : Array(commits.prefix(OverviewContent.shownCommits))).enumerated()), id: \.element.id) { index, commit in
                     HStack(alignment: .top, spacing: 14) {
                         Circle()
                             .strokeBorder(index == 0 ? theme.accent : Color.secondary, lineWidth: 2)

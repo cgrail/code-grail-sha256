@@ -90,6 +90,10 @@ final class AppModel {
     var home = HomeContent.load() {
         didSet { try? home.save() }
     }
+    /// The last lists of each **Overview**, which show until the new ones are ready.
+    var overviews = OverviewCache.load() {
+        didSet { try? overviews.save() }
+    }
     @ObservationIgnored private var idle = IdleTracker()
     @ObservationIgnored var isFetching = false
     /// Counts the fetches of all projects that ended, so that **Home** reads its lists again.
@@ -151,6 +155,7 @@ final class AppModel {
             let scanned = try await WorkspaceScanner(runner: runner).scan(rootPath: root)
             snapshot = scanned
             updateSnapshot()
+            overviews.keep(scanned.projects)
             // The scanner uses the parent folder when the user selected a project folder.
             if scanned.rootPath != root { settings.workspaceRootPath = scanned.rootPath }
             Task { await fetchAll() }

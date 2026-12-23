@@ -1,7 +1,7 @@
 import Foundation
 
 /// How far a branch is from its upstream branch.
-public struct BranchSync: Equatable, Sendable {
+public struct BranchSync: Codable, Equatable, Sendable {
     public let ahead: Int
     public let behind: Int
 

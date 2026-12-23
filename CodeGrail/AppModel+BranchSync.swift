@@ -31,7 +31,7 @@ extension AppModel {
 
     /// Reads the open pull requests of the project. Without GitHub, the list is empty.
     func loadPullRequests(of projectPath: String) async {
-        openPullRequests[projectPath] = await HomeFeed(runner: runner).openPullRequests(of: projectPath, limit: 50)
+        openPullRequests[projectPath] = await HomeFeed(runner: runner).openPullRequests(of: projectPath, limit: 50) ?? []
     }
 
     /// The ways to make a worktree for the project. **Pull Request** needs an open pull request.

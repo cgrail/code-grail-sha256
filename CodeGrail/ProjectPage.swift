@@ -8,15 +8,17 @@ struct ProjectPage: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let project: Project
-    @State private var gitHubURL: URL?
-    @State private var commits: [Commit] = []
     @State private var historyMessage: String?
-    @State private var pullRequests: [PullRequest] = []
     @State private var shownPullRequests = 3
-    @State private var hasMorePullRequests = false
     @State private var checkingOut: PullRequest.ID?
     @State private var pullRequestMessage: String?
 
+    private var content: OverviewContent { model.overviews[project.path] }
+    private var pullRequests: [PullRequest] {
+        Array(HomeFeed.notCheckedOut(content.pullRequests, branches: branches).prefix(shownPullRequests))
+    }
+    /// At most one pull request per worktree drops out, so asking for that many more fills the list.
+    private var pullRequestLimit: Int { shownPullRequests + branches.count }
     private var branches: [String?] { ([project.mainCheckout] + project.worktrees).map(\.branch) }
 
     var body: some View {
@@ -27,7 +29,7 @@ struct ProjectPage: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)
                         FolderLine(path: project.path)
-                        if let gitHubURL {
+                        if let gitHubURL = content.gitHubURL {
                             HStack(spacing: 6) {
                                 Image(systemName: "globe").foregroundStyle(.secondary)
                                 Link(gitHubURL.absoluteString.replacing("https://", with: ""), destination: gitHubURL)
@@ -53,7 +55,7 @@ struct ProjectPage: View {
                 pullRequestCard
             }
             // Git of the project page, not of the main checkout: a selection of the main checkout starts its container.
-            HistoryCard(branch: project.mainCheckout.branch, commits: commits, message: historyMessage, open: { hash in
+            HistoryCard(branch: project.mainCheckout.branch, commits: content.commits, message: historyMessage, open: { hash in
                 model.terminals.showProjectGit(path: project.path, commit: hash)
             }, showAll: {
                 model.terminals.showProjectGit(path: project.path, commit: nil)
@@ -61,11 +63,10 @@ struct ProjectPage: View {
             sandboxCard
             DiskSpaceCard(projects: [project])
         }
-        .readsHistory(of: project.path, runner: model.runner, into: $commits, message: $historyMessage)
+        .readsHistory(of: project.path, runner: model.runner, into: model.overviewCommits(project.path), message: $historyMessage)
         .task(id: project.path) {
-            gitHubURL = nil
             let url = await GitHubPage(runner: model.runner).url(in: project.path, branch: nil)
-            if !Task.isCancelled { gitHubURL = url }
+            model.updateOverview(project.path) { $0.gitHubURL = url }
         }
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }
     }
@@ -112,7 +113,7 @@ struct ProjectPage: View {
     private var pullRequestCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Pull Requests", systemImage: "arrow.triangle.pull") {
-                if hasMorePullRequests {
+                if content.pullRequests.count >= pullRequestLimit {
                     Button("Load More") { shownPullRequests += 10 }.buttonStyle(.link)
                 }
             }
@@ -144,13 +145,10 @@ struct ProjectPage: View {
         .card()
     }
 
-    /// The newest open pull requests without a worktree. At most one per worktree drops out,
-    /// so asking for that many more fills the list.
+    /// When GitHub does not answer, for example offline, the last pull requests stay.
     private func loadPullRequests() async {
-        let limit = shownPullRequests + branches.count
-        let all = await HomeFeed(runner: model.runner).openPullRequests(of: project.path, limit: limit)
-        pullRequests = Array(HomeFeed.notCheckedOut(all, branches: branches).prefix(shownPullRequests))
-        hasMorePullRequests = all.count == limit
+        guard let all = await HomeFeed(runner: model.runner).openPullRequests(of: project.path, limit: pullRequestLimit) else { return }
+        model.updateOverview(project.path) { $0.pullRequests = all }
     }
 
     private func checkOut(_ pullRequest: PullRequest) {

@@ -10,23 +10,24 @@ struct OverviewView: View {
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     @State private var connections: [NetworkConnection] = []
-    @State private var commits: [Commit] = []
     @State private var historyMessage: String?
-    @State private var files: [ChangedFile] = []
-    @State private var mainStatus: MainStatus?
+    /// `false` while the page shows the lists of the last time. **Reset** must not ask with an old list of files.
+    @State private var isLoaded = false
     @State private var isSyncing = false
+
+    private var content: OverviewContent { model.overviews[target.path] }
 
     var body: some View {
         CardPage {
             header
             Grid(horizontalSpacing: 20, verticalSpacing: 20) {
                 GridRow {
-                    HistoryCard(branch: target.branch, commits: commits, message: historyMessage, open: { hash in
+                    HistoryCard(branch: target.branch, commits: content.commits, message: historyMessage, open: { hash in
                         model.terminals.showGit(path: target.path, commit: hash)
                     }, showAll: {
                         model.terminals.showGit(path: target.path, commit: nil)
                     })
-                    ChangesCard(files: files, mainStatus: mainStatus) { file in
+                    ChangesCard(files: content.files, mainStatus: content.mainStatus) { file in
                         model.terminals.showGit(path: target.path, commit: WorkingChanges.id, file: file)
                     }
                     .frame(width: 400)
@@ -55,7 +56,7 @@ struct OverviewView: View {
                 }
             }
         }
-        .readsHistory(of: target.path, runner: model.runner, into: $commits, message: $historyMessage)
+        .readsHistory(of: target.path, runner: model.runner, into: model.overviewCommits(target.path), message: $historyMessage)
         .task(id: target.path) {
             // The container can commit or change files at any time.
             while !Task.isCancelled {
@@ -72,9 +73,14 @@ struct OverviewView: View {
     }
 
     private func reloadChanges() async {
-        mainStatus = await model.gitSync.mainStatus(of: target)
+        let mainStatus = await model.gitSync.mainStatus(of: target)
         await model.refreshSync(of: target)
-        files = (try? await WorkingChanges(runner: model.runner).files(in: target.path)) ?? []
+        let files = (try? await WorkingChanges(runner: model.runner).files(in: target.path)) ?? []
+        model.updateOverview(target.path) {
+            $0.mainStatus = mainStatus
+            $0.files = files
+        }
+        isLoaded = true
     }
 
     private var header: some View {
@@ -98,8 +104,9 @@ struct OverviewView: View {
             HStack(spacing: 12) {
                 FetchButton(target: target) { await reloadChanges() }
                 if target.branch != nil { PushButton(target: target) }
-                if let mainStatus {
+                if let mainStatus = content.mainStatus {
                     MainSyncButtons(target: target, status: mainStatus, isSyncing: $isSyncing) { await reloadChanges() }
+                        .disabled(!isLoaded)
                 }
                 ActionCardButton(systemImage: "square.grid.3x3.square", title: "Folder Sizes", detail: "See what uses the disk space") {
                     model.folderSizesPath = target.path

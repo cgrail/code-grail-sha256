@@ -1,7 +1,7 @@
 import Foundation
 
 /// A local branch of a project.
-public struct LocalBranch: Equatable, Identifiable, Sendable {
+public struct LocalBranch: Codable, Equatable, Identifiable, Sendable {
     public let name: String
     public let date: Date
     public let subject: String

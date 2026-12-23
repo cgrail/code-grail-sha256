@@ -27,8 +27,8 @@ public struct RecentChange: Codable, Equatable, Identifiable, Sendable {
 }
 
 /// An open pull request on GitHub, as `gh pr list --json` gives it.
-public struct PullRequest: Decodable, Equatable, Identifiable, Sendable {
-    public struct Author: Decodable, Equatable, Sendable {
+public struct PullRequest: Codable, Equatable, Identifiable, Sendable {
+    public struct Author: Codable, Equatable, Sendable {
         public let login: String
     }
 
@@ -89,24 +89,24 @@ public struct HomeFeed: Sendable {
     /// The newest open pull requests on GitHub. Empty when the project is not on GitHub
     /// or the GitHub CLI is missing or not signed in.
     public func pullRequests(of projectPath: String, limit: Int = 5) async -> [RecentChange] {
-        await openPullRequests(of: projectPath, limit: limit).map {
+        (await openPullRequests(of: projectPath, limit: limit) ?? []).map {
             RecentChange(projectPath: projectPath, title: $0.title, date: $0.createdAt,
                          kind: .pullRequest(number: $0.number, url: $0.url))
         }
     }
 
-    /// The newest `limit` open pull requests on GitHub, the newest first. Empty when the project is not on GitHub
-    /// or the GitHub CLI is missing or not signed in.
-    public func openPullRequests(of projectPath: String, limit: Int) async -> [PullRequest] {
+    /// The newest `limit` open pull requests on GitHub, the newest first. Empty when the project is not on GitHub.
+    /// `nil` when GitHub does not answer, or the GitHub CLI is missing or not signed in.
+    public func openPullRequests(of projectPath: String, limit: Int) async -> [PullRequest]? {
         guard let remote = try? await runner.run("git", HostGit.arguments(in: projectPath, ["config", "--get", "remote.origin.url"])),
-              let repository = Self.gitHubRepository(remoteURL: remote.output),
-              let result = try? await runner.run(GitHubProjects.tool, [
+              let repository = Self.gitHubRepository(remoteURL: remote.output) else { return [] }
+        guard let result = try? await runner.run(GitHubProjects.tool, [
                 "pr", "list", "--repo", repository, "--limit", String(limit),
                 "--json", "number,title,createdAt,url,headRefName,author"]),
-              result.succeeded else { return [] }
+              result.succeeded else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([PullRequest].self, from: Data(result.output.utf8))) ?? []
+        return try? decoder.decode([PullRequest].self, from: Data(result.output.utf8))
     }
 
     /// The pull requests that no worktree has: neither on its `pr-<number>` branch nor on its own branch.

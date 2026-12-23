@@ -1,7 +1,7 @@
 import Foundation
 
 /// How a branch stands against the main branch of its project.
-public struct MainStatus: Equatable, Sendable {
+public struct MainStatus: Codable, Equatable, Sendable {
     /// The default branch of `origin`, for example `origin/main`.
     public let main: String
     public let sync: BranchSync

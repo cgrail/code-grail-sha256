@@ -93,6 +93,7 @@ The page looks like **Overview**. The header shows the folder, and under it **Ne
 A pull request has a worktree when a worktree is on its `pr-<number>` branch or on its own branch.
 **Disk Space** on the page shows the space of the folders of the project and of the data of their containers, like on **Home**.
 **Clean Up…** deletes the container data of the folders whose container does not run, and runs `git gc` in the project. VS Code then loses the open files, the layout and the terminal history of these folders. The files of the project stay. `git gc` packs the git objects and removes the objects that no branch uses. It runs on the Mac without the hooks of the project.
+The page shows its lists and sizes of the last time at once, also after a restart, and reads the new ones when you open it. If GitHub does not answer, the last pull requests stay.
 The project page starts no container.
 Select the main checkout or a worktree to start VS Code and the terminal in its container.
 The window title shows the selected project and, under it, the branch.
@@ -343,6 +344,8 @@ Switch to **Overview** at the top of the window, or press ⌘1. ⌘2 shows **VS 
 
 A folder in a macOS VM also has **VM** after **VS Code** (⌘3). The views after it move one number up. **Open Screen** in **VM** shows the desktop of the VM in Screen Sharing. The user and the password are `admin`.
 The header is at the top. Below it, cards show the git history and the changed files, and then the container and the network.
+
+The git history, the changed files and the button of the main branch show the state of the last time at once, also after a restart. The app reads the new state when you open **Overview**. The button works when the new state is there.
 
 - The header shows the name, the branch and the folder. The arrow next to the folder shows it in the Finder.
 - A row under the name has buttons in one style: an icon, a title and a line under it. **Fetch** fetches the project and counts the commits again. Its line shows the time of the last fetch, for example "Last fetched 3 min. ago", also of a fetch in the terminal. Next to it are **Push** and the button of the main branch.
