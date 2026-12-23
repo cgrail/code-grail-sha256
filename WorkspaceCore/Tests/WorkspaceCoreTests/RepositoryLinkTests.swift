@@ -15,6 +15,26 @@ final class RepositoryLinkTests: XCTestCase {
         }
     }
 
+    func testReadsTheRepositoryOfATypedAddress() throws {
+        let kernel = "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git"
+        for address in [kernel, " \(kernel)/\n", kernel + "/tree/Makefile?h=v6.1#n1"] {
+            let repository = try XCTUnwrap(RepositoryLink(address: address)?.repository, address)
+            XCTAssertEqual(repository.name, "linux")
+            XCTAssertEqual(repository.nameWithOwner, "git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux")
+            XCTAssertEqual(repository.address, kernel)
+        }
+        for address in ["https://github.com/ggml-org/llama.cpp", "https://www.github.com/ggml-org/llama.cpp.git",
+                        "https://github.com/ggml-org/llama.cpp/tree/master/docs"] {
+            XCTAssertEqual(RepositoryLink(address: address)?.repository,
+                           GitHubRepository(name: "llama.cpp", nameWithOwner: "ggml-org/llama.cpp"), address)
+        }
+        for other in ["", "llama.cpp", "https://git.kernel.org", "https://github.com/ggml-org", "http://example.org/a.git",
+                      "file:///etc/a.git", "ext::sh -c id", "https://me:secret@example.org/a.git",
+                      "https://example.org/a/..", "https://example.org/a/.git"] {
+            XCTAssertNil(RepositoryLink(address: other), other)
+        }
+    }
+
     func testSelectsTheFolderOfTheBranchElseTheProjectElseNothing() throws {
         let worktree = Sample.worktree("app-fix", project: "app", branch: "fix")
         let project = Sample.project("app", worktrees: [worktree])

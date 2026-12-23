@@ -1,25 +1,28 @@
 import Foundation
 
-/// A repository on GitHub, as `gh repo list --json` gives it.
+/// A repository on GitHub, as `gh repo list --json` gives it, or on another git host with its `address`.
 public struct GitHubRepository: Codable, Hashable, Identifiable, Sendable {
     public var id: String { nameWithOwner }
     public let name: String
-    /// For example `cgrail/code-grail`.
+    /// For example `cgrail/code-grail`. On another git host the address without `https://`.
     public let nameWithOwner: String
     public let description: String?
     public let isPrivate: Bool
     public let isArchived: Bool
     /// The time of the last push. Only `recentRepositories()` reads it.
     public let pushedAt: Date?
+    /// The `https` address on another git host. `nil` on GitHub.
+    public let address: String?
 
     public init(name: String, nameWithOwner: String, description: String? = nil,
-                isPrivate: Bool = false, isArchived: Bool = false, pushedAt: Date? = nil) {
+                isPrivate: Bool = false, isArchived: Bool = false, pushedAt: Date? = nil, address: String? = nil) {
         self.name = name
         self.nameWithOwner = nameWithOwner
         self.description = description
         self.isPrivate = isPrivate
         self.isArchived = isArchived
         self.pushedAt = pushedAt
+        self.address = address
     }
 }
 
@@ -133,7 +136,7 @@ public struct GitHubProjects: Sendable {
         rootPath + "/" + repository.name
     }
 
-    /// Clones `repository` into `<root>/<name>` and returns that path.
+    /// Clones `repository` into `<root>/<name>` and returns that path. Another git host gets no GitHub sign-in.
     /// - Parameters:
     ///   - folderExists: tells if a path already exists.
     ///   - onOutput: gets the output of git while it runs, with the progress in percent.
@@ -148,10 +151,15 @@ public struct GitHubProjects: Sendable {
         guard !folderExists(path) else { throw GitHubProjectsError.folderExists(path) }
         // git shows the progress only to a terminal, unless it gets `--progress`.
         let arguments = ["repo", "clone", repository.nameWithOwner, path, "--", "--progress"]
-        let result = try await runner.run(Self.tool, arguments, onOutput: onOutput)
+        let result = if let address = repository.address {
+            try await runner.run("git", HostGit.arguments(in: rootPath, ["clone", "--progress", "--", address, path]), onOutput: onOutput)
+        } else {
+            try await runner.run(Self.tool, arguments, onOutput: onOutput)
+        }
         if !result.succeeded && result.errorOutput.contains("git-lfs: command not found") {
             throw GitHubProjectsError.gitLFSMissing(path)
         }
+        if repository.address != nil, !result.succeeded { throw CommandError(command: "git clone", result: result) }
         try Self.check(result, arguments)
         return path
     }

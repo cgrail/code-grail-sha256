@@ -1,14 +1,14 @@
 import Foundation
 import WorkspaceCore
 
-/// The clones from GitHub that run or failed.
+/// The clones that run or failed.
 extension AppModel {
     var selectedClone: ProjectClone? { clones.first { $0.id == selectedPath } }
 
     /// The folders that **Clone from GitHub** and **Home** do not offer: the projects and the clones.
     var clonedPaths: [String] { (snapshot?.projects ?? home.projects).map(\.path) + clones.map(\.path) }
 
-    /// Clones a GitHub repository into the workspace folder and selects the row of the clone in the sidebar.
+    /// Clones a repository into the workspace folder and selects the row of the clone in the sidebar.
     func cloneProject(_ repository: GitHubRepository, options: CloneOptions) {
         guard let root = workspaceRootPath else { return }
         let clone = ProjectClone(repository: repository, options: options, rootPath: root,

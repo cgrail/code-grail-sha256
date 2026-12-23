@@ -58,7 +58,7 @@ struct ClonePage: View {
 
     private var progress: some View {
         Group {
-            CardHeader("Cloning from GitHub", systemImage: "arrow.down.circle") {
+            CardHeader("Cloning the Repository", systemImage: "arrow.down.circle") {
                 TimelineView(.periodic(from: clone.startedAt, by: 1)) { context in
                     Text(StartLog.elapsedText(seconds: context.date.timeIntervalSince(clone.startedAt)))
                         .monospacedDigit().foregroundStyle(.secondary)

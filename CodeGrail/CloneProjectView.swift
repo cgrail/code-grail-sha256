@@ -2,7 +2,7 @@ import SwiftUI
 import WorkspaceCore
 
 /// **Clone from GitHub**, a sub view: lists the GitHub repositories of the `gh` sign-in and clones one into the workspace folder.
-/// From a link or from **Home**, it shows only that repository. The options of the new project are above **Clone**.
+/// From a link or from **Home**, it shows only that repository, which can be on another git host. The options of the new project are above **Clone**.
 struct CloneProjectView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
@@ -31,7 +31,7 @@ struct CloneProjectView: View {
             let margin = max(20, (geometry.size.width - width) / 2)
             VStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Clone from GitHub").font(.title2.weight(.semibold))
+                    Text(model.pendingClone?.address == nil ? "Clone from GitHub" : "Clone a Repository").font(.title2.weight(.semibold))
                     if let linked = model.pendingClone {
                         row(linked)
                     } else {

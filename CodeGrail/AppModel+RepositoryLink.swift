@@ -1,11 +1,14 @@
 import Foundation
 import WorkspaceCore
 
-/// The links of **Open with GitHub Desktop** on github.com.
+/// The links of **Open with GitHub Desktop** on github.com, and the addresses of **Clone a Repository** on **Home**.
 extension AppModel {
-    /// Selects the folder or the project of the link. For a repository without a clone, **Clone from GitHub** shows it.
     func open(_ url: URL) {
-        guard let link = RepositoryLink(url) else { return }
+        if let link = RepositoryLink(url) { open(link) }
+    }
+
+    /// Selects the folder or the project of the link. A repository without a clone shows with its options and **Clone**.
+    func open(_ link: RepositoryLink) {
         Task {
             // The link can start the app, before the first scan of the workspace.
             if snapshot == nil { await refresh() }
@@ -18,7 +21,7 @@ extension AppModel {
         }
     }
 
-    /// Shows **Clone from GitHub** with only `repository`, from a link or from **Home**.
+    /// Shows the clone view with only `repository`, from a link or from **Home**.
     func showClone(_ repository: GitHubRepository) {
         closeSubViews()
         pendingClone = repository

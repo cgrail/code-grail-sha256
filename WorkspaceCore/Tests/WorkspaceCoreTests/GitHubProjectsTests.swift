@@ -89,6 +89,23 @@ final class GitHubProjectsTests: XCTestCase {
         XCTAssertEqual(output.text, "Receiving objects:  45% (9/20)\r")
     }
 
+    func testCloneFromAnotherHostUsesGitWithoutTheGitHubSignIn() async throws {
+        let runner = FakeRunner()
+        let linux = GitHubRepository(name: "linux", nameWithOwner: "git.example/linux", address: "https://git.example/linux.git")
+        let projects = GitHubProjects(runner: runner)
+        try await projects.clone(linux, rootPath: "/ws", folderExists: { _ in false })
+        XCTAssertEqual(runner.calls, [["git"] + HostGit.arguments(in: "/ws", [
+            "clone", "--progress", "--", "https://git.example/linux.git", "/ws/linux"])])
+
+        runner.on(["git"], status: 128, errorOutput: "fatal: repository not found")
+        do {
+            try await projects.clone(linux, rootPath: "/ws", folderExists: { _ in false })
+            XCTFail("no error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "git clone failed with status 128: fatal: repository not found")
+        }
+    }
+
     func testCloneWithoutGitLFSSaysHowToInstallIt() async {
         let runner = FakeRunner()
         runner.on(["gh", "repo", "clone"], status: 1,

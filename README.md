@@ -68,6 +68,7 @@ Home shows the lists and sizes of the last time at once, also after a restart. W
 **Refresh** on Home fetches all projects. Then it moves each branch forward to its upstream branch when the branch has no own commits.
 If changes that are not committed are in the way, the branch stays as it is.
 
+- **Clone a Repository** clones a repository from its address, also from another git host than GitHub. See [Clone from an address](#clone-from-an-address).
 - **Projects on GitHub** lists the 3 projects with the newest pushes that you made, committed to or opened pull requests in, and that are not in the workspace folder. Archived projects do not show. **Clone…** shows **Clone from GitHub** with only this project, with its options.
 - Below, a card for each project shows the last 3 commits of its main branch. **Open** shows the page of the project.
 - Below the projects, **Recent Branches and Pull Requests** lists the 10 newest branches of `origin` and open pull requests of all projects, for example "2 hours ago". A branch shows the time of its last commit, because git does not keep the time when the branch was made. Click a pull request to open it in the browser. If there are no branches and no pull requests, the card does not show.
@@ -135,6 +136,17 @@ If the clone fails, its row gets a red dot, and its page shows the error. **Try 
 If a repository uses Git LFS and `git-lfs` is not installed, the clone stops with an error.
 Click **Install Git LFS**: a terminal runs `brew install git-lfs` and then checks out the files of the clone.
 The owner list shows your GitHub account and its organizations. Your account shows with the name of your profile, for example "Christian Grail (cgrail)".
+
+### Clone from an address
+
+1. Select **Home**.
+2. Paste the `https://` address of the repository into **Clone a Repository**, like `https://github.com/ggml-org/llama.cpp` or `https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git`.
+3. Click **Clone…**, set the options, then click **Clone**.
+
+The address of a page in the repository works too, if the repository is on GitHub or its name in the address ends with `.git`. The clone gets the default branch.
+The start page of a git host, like `https://git.kernel.org`, is not a repository. Open the repository there and copy its address.
+If the workspace folder has a project with the name of the repository, the app selects this project.
+The app clones from GitHub with the GitHub CLI. From another host, it clones with git on the Mac and the sign-in that git has for the host. The app fetches only public repositories from another host, because a fetch uses only the sign-in of the GitHub CLI.
 
 ### Open a repository from github.com
 

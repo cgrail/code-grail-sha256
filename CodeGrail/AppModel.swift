@@ -43,7 +43,7 @@ final class AppModel {
     var editedGroup: FolderGroup?
     /// The chat of **Claude** at the bottom of the sidebar.
     var claudeChats = ClaudeChats()
-    /// The clones from GitHub that run or failed. See `AppModel+Clone.swift`.
+    /// The clones that run or failed. See `AppModel+Clone.swift`.
     var clones: [ProjectClone] = []
     /// The repository that **Clone from GitHub** shows alone, from a link or from **Home**. `nil` shows the list.
     var pendingClone: GitHubRepository?

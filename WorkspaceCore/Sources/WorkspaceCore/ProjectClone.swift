@@ -1,6 +1,6 @@
 import Foundation
 
-/// A clone from GitHub. It has a row in the sidebar from its start until the project is ready or the user removes it.
+/// A clone from GitHub or another git host. It has a row in the sidebar from its start until the project is ready or the user removes it.
 public struct ProjectClone: Equatable, Identifiable, Sendable {
     public enum State: Equatable, Sendable {
         case running

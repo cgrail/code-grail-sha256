@@ -23,6 +23,7 @@ struct HomeView: View {
                 header
                 // The card shows before GitHub answers, so the page does not jump when the list comes.
                 if model.workspaceRootPath != nil {
+                    CloneAddressCard()
                     gitHubCard(gitHubProjects, now: context.date)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 20)], spacing: 20) {
