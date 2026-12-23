@@ -42,6 +42,20 @@ final class DevToolTests: XCTestCase {
         XCTAssertEqual(found(["build.gradle": "", ".java-version": "11"]), ["java@temurin-11 .java-version", "gradle@8 build.gradle"])
     }
 
+    func testMakeAndTheCompilerComeOnlyWithAMakefile() throws {
+        XCTAssertEqual(found(["Makefile": "all:"]), ["make Makefile"])
+        XCTAssertEqual(found(["package.json": "{}", "main.c": ""]), [])
+        XCTAssertFalse(ImageFiles.containerfile.contains("build-essential"))
+        let settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        let detected = ToolDetection.versions(in: "/p", read: { $0 == "/p/pom.xml" || $0 == "/p/Makefile" ? "" : nil })
+        let image = settings.containerImage(projectPath: "/p", detected: detected)
+        XCTAssertTrue(image.buildArguments.contains("TOOLS=java@temurin-21 maven@3 make"))
+        XCTAssertEqual(image.tag, ContainerImage.standard.tag + "-java-temurin-21-maven-3-make")
+        XCTAssertNil(ToolVersion(.make, "4"))
+        XCTAssertEqual(DevTool.make.title(version: "system"), "make, gcc and g++")
+        XCTAssertEqual(DevTool.node.title(version: "20"), "20")
+    }
+
     func testAVersionCannotCarryACommand() {
         XCTAssertEqual(found([".nvmrc": "20; rm -rf /", ".python-version": "$(id)"]), [])
         XCTAssertEqual(found(["package.json": #"{"packageManager":"pnpm@9 && id"}"#]), [])
@@ -62,8 +76,8 @@ final class DevToolTests: XCTestCase {
     }
 
     func testEachToolHasAName() {
-        XCTAssertEqual(DevTool.allCases.map(\.title), ["Node.js", "pnpm", "Python", "Java", "Maven", "Gradle"])
-        XCTAssertEqual(DevTool.allCases.map(\.builtIn), ["Built in (22)", "None", "Built in", "None", "None", "None"])
+        XCTAssertEqual(DevTool.allCases.map(\.title), ["Node.js", "pnpm", "Python", "Java", "Maven", "Gradle", "Make"])
+        XCTAssertEqual(DevTool.allCases.map(\.builtIn), ["Built in (22)", "None", "Built in", "None", "None", "None", "None"])
         for tool in DevTool.allCases {
             XCTAssertEqual(tool.id, tool.rawValue)
             XCTAssertTrue(tool.versions.allSatisfy { ToolVersion(tool, $0) != nil })

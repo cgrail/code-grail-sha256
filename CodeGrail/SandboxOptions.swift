@@ -53,7 +53,7 @@ struct SandboxOptions: View {
         case .container:
             Facts(icon: "shippingbox", title: "Container", rating: "Most secure", color: theme.success,
                   system: model.settings.linuxSystem(projectPath: projectPath).title + ", lightweight Linux",
-                  factors: [("Disk", "About 0.8 GB", .good), ("Memory", "Only its programs", .good),
+                  factors: [("Disk", "About 0.5 GB", .good), ("Memory", "Only its programs", .good),
                             ("Overhead", "Small", .good), ("Start", "Seconds", .good)],
                   points: [(true, "Sees only its folder. Your other files and projects stay safe."),
                            (true, "The firewall lets it reach only the hosts of its environment."),

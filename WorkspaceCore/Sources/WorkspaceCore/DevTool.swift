@@ -3,7 +3,7 @@ import Foundation
 /// A tool that the app installs in the image of a container, in the version of the project.
 public enum DevTool: String, CaseIterable, Identifiable, Sendable {
     // pnpm runs on the Node.js before it, and Maven and Gradle on the Java.
-    case node, pnpm, python, java, maven, gradle
+    case node, pnpm, python, java, maven, gradle, make
 
     /// The major version of Node.js in each image. See the `Containerfile`.
     static let imageNode = 22
@@ -18,7 +18,16 @@ public enum DevTool: String, CaseIterable, Identifiable, Sendable {
         case .java: "Java"
         case .maven: "Maven"
         case .gradle: "Gradle"
+        case .make: "Make"
         }
+    }
+
+    /// The only version of `make`: the one of the Linux system.
+    static let systemVersion = "system"
+
+    /// The text for `version` in **Tools**.
+    public func title(version: String) -> String {
+        self == .make ? "make, gcc and g++" : version
     }
 
     /// What a container has without an install.
@@ -26,7 +35,7 @@ public enum DevTool: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .node: "Built in (\(Self.imageNode))"
         case .python: "Built in"
-        case .pnpm, .java, .maven, .gradle: "None"
+        case .pnpm, .java, .maven, .gradle, .make: "None"
         }
     }
 
@@ -40,6 +49,7 @@ public enum DevTool: String, CaseIterable, Identifiable, Sendable {
         case .java: ["25", "21", "17", "11", "8"]
         case .maven: ["3"]
         case .gradle: ["9", "8", "7"]
+        case .make: [Self.systemVersion]
         }
     }
 }
@@ -53,18 +63,20 @@ public struct ToolVersion: Equatable, Sendable {
 
     /// `nil` for a version with other characters than digits and dots: it goes into a command of the image build.
     init?(_ tool: DevTool, _ version: String, source: String? = nil) {
-        guard version.range(of: #"^[0-9]{1,4}(\.[0-9]{1,4}){0,3}$"#, options: .regularExpression) != nil else { return nil }
+        guard tool == .make ? version == DevTool.systemVersion
+                : version.range(of: #"^[0-9]{1,4}(\.[0-9]{1,4}){0,3}$"#, options: .regularExpression) != nil else { return nil }
         self.tool = tool
         self.version = version
         self.source = source
     }
 
-    /// The name for `mise install`.
+    /// The name for the install script.
     var installName: String {
         switch tool {
         case .node, .python, .maven, .gradle: tool.rawValue + "@" + version
         case .pnpm: "npm:pnpm@" + version
         case .java: "java@temurin-" + version
+        case .make: tool.rawValue
         }
     }
 }
@@ -78,7 +90,7 @@ public enum ToolDetection {
         func file(_ name: String) -> String? { read(folder + "/" + name) }
         let package = ProjectFile.object(file("package.json"))
         let java = java(file)
-        return [node(file, package), pnpm(package), python(file), java, maven(file), gradle(file, java: java)].compactMap { $0 }
+        return [node(file, package), pnpm(package), python(file), java, maven(file), gradle(file, java: java), make(file)].compactMap { $0 }
     }
 
     private static func node(_ file: (String) -> String?, _ package: [String: Any]?) -> ToolVersion? {
@@ -148,6 +160,10 @@ public enum ToolDetection {
         guard file("gradlew") == nil, let source = ["build.gradle", "build.gradle.kts"].first(where: { file($0) != nil }) else { return nil }
         let isOld = java.flatMap { Int($0.version) }.map { $0 < 17 } ?? false
         return ToolVersion(.gradle, isOld ? "8" : "9", source: source)
+    }
+
+    private static func make(_ file: (String) -> String?) -> ToolVersion? {
+        ["Makefile", "makefile", "GNUmakefile"].first { file($0) != nil }.flatMap { ToolVersion(.make, DevTool.systemVersion, source: $0) }
     }
 
     private static func firstLine(_ text: String) -> String? {

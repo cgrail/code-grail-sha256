@@ -1,7 +1,7 @@
 import SwiftUI
 import WorkspaceCore
 
-/// **Tools** in **Show More** of the **Sandbox** card, a title with a row for each tool: the versions of Node.js, pnpm, Python, Java, Maven and Gradle in the containers of the project.
+/// **Tools** in **Show More** of the **Sandbox** card, a title with a row for each tool: the versions of Node.js, pnpm, Python, Java, Maven, Gradle and Make in the containers of the project.
 struct ToolsRow: View {
     @Environment(AppModel.self) private var model
     let projectPath: String
@@ -25,7 +25,7 @@ struct ToolsRow: View {
                                               set: { model.setToolChoice($0, for: tool, projectPath: projectPath) })) {
             Text(automatic(tool)).tag(String?.none)
             Divider()
-            ForEach(tool.versions, id: \.self) { Text($0).tag(Optional($0)) }
+            ForEach(tool.versions, id: \.self) { Text(tool.title(version: $0)).tag(Optional($0)) }
             Text(tool.builtIn).tag(Optional(AppSettings.builtInTool))
         }
         .labelsHidden()
@@ -35,6 +35,6 @@ struct ToolsRow: View {
     /// For example "Automatic: 20 from .nvmrc".
     private func automatic(_ tool: DevTool) -> String {
         guard let found = detected.first(where: { $0.tool == tool }) else { return "Automatic: " + tool.builtIn }
-        return "Automatic: \(found.version)" + (found.source.map { " from " + $0 } ?? "")
+        return "Automatic: \(tool.title(version: found.version))" + (found.source.map { " from " + $0 } ?? "")
     }
 }
