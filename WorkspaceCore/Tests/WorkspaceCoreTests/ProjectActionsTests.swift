@@ -46,6 +46,13 @@ final class ProjectActionsTests: XCTestCase {
         XCTAssertEqual(try onlyGroup().main, ["pnpm install"])
     }
 
+    func testAMissingPackageManagerRunsWithNpx() throws {
+        XCTAssertEqual(ProjectActions.toolsMissingOnMac { $0 == "/opt/homebrew/bin/yarn" }, ["pnpm", "bun"])
+        try write(["package.json": #"{"scripts":{"start":"x","build":"x"}}"#, "pnpm-lock.yaml": ""])
+        let group = try XCTUnwrap(ProjectActions.groups(in: root.path, macOS: true, missingTools: ["pnpm"]).first)
+        XCTAssertEqual((group.main + group.others).map(\.command), ["npx pnpm install", "npx pnpm start", "npx pnpm run build"])
+    }
+
     func testSubfoldersHaveTheirOwnCommands() throws {
         try write(["ui/package.json": #"{"scripts":{"start":"x"}}"#, "server/pom.xml": "<project/>",
                    "node_modules/package.json": "{}", ".hidden/package.json": "{}"])

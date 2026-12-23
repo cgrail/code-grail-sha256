@@ -34,7 +34,8 @@ public enum ProjectActions {
     /// - Parameters:
     ///   - macOS: `false` for a container: Xcode needs macOS.
     ///   - followsLinks: `true` for a group, whose subfolders are links. Else a link could leave the folder.
-    public static func groups(in path: String, macOS: Bool, followsLinks: Bool = false) -> [ProjectActionGroup] {
+    ///   - missingTools: the tools of `npxTools` that are not installed. Their commands run with `npx`.
+    public static func groups(in path: String, macOS: Bool, followsLinks: Bool = false, missingTools: Set<String> = []) -> [ProjectActionGroup] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: path))?.sorted() ?? []
         let subfolders = names.filter { name in
             guard !name.hasPrefix("."), !skippedFolders.contains(name), !name.contains(where: \.isNewline),
@@ -43,7 +44,16 @@ public enum ProjectActions {
             let type = (try? FileManager.default.attributesOfItem(atPath: path + "/" + name))?[.type] as? FileAttributeType
             return type == .typeDirectory || (followsLinks && type == .typeSymbolicLink)
         }
-        return ([""] + subfolders.prefix(maxSubfolders)).flatMap { groups(in: path, folder: $0, macOS: macOS) }
+        return ([""] + subfolders.prefix(maxSubfolders)).flatMap { groups(in: path, folder: $0, macOS: macOS, missingTools: missingTools) }
+    }
+
+    /// The package managers that `npx` of Node.js can run without an install.
+    private static let npxTools = ["pnpm", "yarn", "bun"]
+
+    /// The package managers that the Mac does not have, for a folder that runs on the Mac.
+    public static func toolsMissingOnMac(isInstalled: (String) -> Bool = FileManager.default.isExecutableFile) -> Set<String> {
+        let folders = HostSearchPath.value.split(separator: ":")
+        return Set(npxTools.filter { tool in !folders.contains { isInstalled($0 + "/" + tool) } })
     }
 
     /// The commands for the buttons, and the groups for the menu, which is empty when the buttons show all.
@@ -55,17 +65,17 @@ public enum ProjectActions {
         return (buttons, fits ? [] : groups)
     }
 
-    private static func groups(in root: String, folder: String, macOS: Bool) -> [ProjectActionGroup] {
+    private static func groups(in root: String, folder: String, macOS: Bool, missingTools: Set<String>) -> [ProjectActionGroup] {
         let path = folder.isEmpty ? root : root + "/" + folder
         let names = Set((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [])
         let read = { (name: String) in names.contains(name) ? ProjectFile.read(path + "/" + name) : nil }
-        let found = [node(names, read), python(names, read), maven(names, read), gradle(names, read), make(names, read), macOS ? xcode(names, path) : nil]
+        let found = [node(names, read, missingTools), python(names, read), maven(names, read), gradle(names, read), make(names, read), macOS ? xcode(names, path) : nil]
         return found.compactMap { $0 }.map { ProjectActionGroup(tool: $0.tool, folder: folder, main: $0.main, others: $0.others) }
     }
 
     private typealias Commands = (tool: String, main: [String], others: [String])
 
-    private static func node(_ names: Set<String>, _ read: (String) -> String?) -> Commands? {
+    private static func node(_ names: Set<String>, _ read: (String) -> String?, _ missingTools: Set<String>) -> Commands? {
         guard let package = ProjectFile.object(read("package.json")) else { return nil }
         let locks = [("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun")]
         let named = (package["packageManager"] as? String)?.split(separator: "@").first.map(String.init)
@@ -74,8 +84,9 @@ public enum ProjectActions {
         // A line break in a name would run the text after it.
         let scripts = ((package["scripts"] as? [String: Any]) ?? [:]).keys.filter { !$0.contains(where: \.isNewline) }.sorted()
         let main = ["start", "dev", "test"].filter(scripts.contains)
-        let run = { (script: String) in script == "start" ? tool + " start" : tool + " run " + TerminalCommand.quoted(script) }
-        return (tool, [tool + " install"] + main.map(run), scripts.filter { !main.contains($0) }.map(run))
+        let command = missingTools.contains(tool) ? "npx " + tool : tool
+        let run = { (script: String) in script == "start" ? command + " start" : command + " run " + TerminalCommand.quoted(script) }
+        return (tool, [command + " install"] + main.map(run), scripts.filter { !main.contains($0) }.map(run))
     }
 
     private static func python(_ names: Set<String>, _ read: (String) -> String?) -> Commands? {

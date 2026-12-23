@@ -29,9 +29,10 @@ extension AppModel {
     func loadProjectActions(of target: EditorTarget) async {
         // The workspace folder has all projects as subfolders.
         guard target.path != workspaceTerminalTarget.path else { return }
-        let macOS = runtime(target) != .container
+        let runtime = runtime(target)
         let groups = await Task.detached {
-            ProjectActions.groups(in: target.path, macOS: macOS, followsLinks: target.kind == .group)
+            ProjectActions.groups(in: target.path, macOS: runtime != .container, followsLinks: target.kind == .group,
+                                  missingTools: runtime == .mac ? ProjectActions.toolsMissingOnMac() : [])
         }.value
         if projectActions[target.path] != groups { projectActions[target.path] = groups }
     }

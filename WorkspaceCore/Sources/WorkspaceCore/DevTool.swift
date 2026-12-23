@@ -86,11 +86,12 @@ public enum ToolDetection {
     /// The names of the long-term versions of Node.js in `.nvmrc`, like `lts/iron`.
     private static let nodeNames = ["fermium": "14", "gallium": "16", "hydrogen": "18", "iron": "20", "jod": "22", "krypton": "24"]
 
-    public static func versions(in folder: String, read: (String) -> String? = ProjectFile.read) -> [ToolVersion] {
+    public static func versions(in folder: String, read: (String) -> String? = ProjectFile.read,
+                                readStart: (String) -> String? = ProjectFile.readStart) -> [ToolVersion] {
         func file(_ name: String) -> String? { read(folder + "/" + name) }
         let package = ProjectFile.object(file("package.json"))
         let java = java(file)
-        return [node(file, package), pnpm(package), python(file), java, maven(file), gradle(file, java: java), make(file)].compactMap { $0 }
+        return [node(file, package), pnpm(package, lock: readStart(folder + "/pnpm-lock.yaml")), python(file), java, maven(file), gradle(file, java: java), make(file)].compactMap { $0 }
     }
 
     private static func node(_ file: (String) -> String?, _ package: [String: Any]?) -> ToolVersion? {
@@ -118,9 +119,15 @@ public enum ToolDetection {
         return String(first)
     }
 
-    /// `packageManager` of `package.json`, like `pnpm@9.1.0+sha512.…`.
-    private static func pnpm(_ package: [String: Any]?) -> ToolVersion? {
-        guard let manager = package?["packageManager"] as? String, manager.hasPrefix("pnpm@") else { return nil }
+    /// `packageManager` of `package.json`, like `pnpm@9.1.0+sha512.…`. Without it, the version that wrote the lock file.
+    private static func pnpm(_ package: [String: Any]?, lock: String?) -> ToolVersion? {
+        guard let manager = package?["packageManager"] as? String else {
+            guard let lock else { return nil }
+            // Version 9 and newer all write the format 9.
+            let format = ProjectFile.match(#"lockfileVersion:\s*'?(\d+)"#, in: lock)
+            return ToolVersion(.pnpm, format == "5" ? "7" : format == "6" ? "8" : "10", source: "pnpm-lock.yaml")
+        }
+        guard manager.hasPrefix("pnpm@") else { return nil }
         let version = manager.dropFirst("pnpm@".count).prefix { $0 != "+" }
         return ToolVersion(.pnpm, String(version), source: "package.json")
     }

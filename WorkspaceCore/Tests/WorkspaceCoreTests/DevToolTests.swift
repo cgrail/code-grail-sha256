@@ -3,7 +3,8 @@ import XCTest
 
 final class DevToolTests: XCTestCase {
     private func found(_ files: [String: String]) -> [String] {
-        ToolDetection.versions(in: "/p", read: { files[String($0.dropFirst("/p/".count))] })
+        let read = { (path: String) in files[String(path.dropFirst("/p/".count))] }
+        return ToolDetection.versions(in: "/p", read: read, readStart: read)
             .map { "\($0.installName) \($0.source ?? "")" }
     }
 
@@ -21,6 +22,24 @@ final class DevToolTests: XCTestCase {
                       ">=18": nil, ">=18.17.0": nil, "^20 || ^22": nil, "22": nil, "*": nil]
         for (range, version) in ranges { XCTAssertEqual(ToolDetection.nodeVersion(range: range), version, range) }
         XCTAssertEqual(found(["package.json": #"{"engines":{"node":"^20.1"}}"#]), ["node@20 package.json"])
+    }
+
+    func testTheLockFileOfPnpmInstallsPnpm() {
+        for (format, version) in ["'9.0'": "10", "'6.0'": "8", "5.4": "7"] {
+            XCTAssertEqual(found(["package.json": "{}", "pnpm-lock.yaml": "lockfileVersion: \(format)\n"]), ["npm:pnpm@\(version) pnpm-lock.yaml"])
+        }
+        XCTAssertEqual(found(["package.json": #"{"packageManager":"yarn@4.1.0"}"#, "pnpm-lock.yaml": ""]), [])
+    }
+
+    func testReadsTheStartOfALongLockFileButNoLink() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let lock = folder.appendingPathComponent("pnpm-lock.yaml"), link = folder.appendingPathComponent("link")
+        try ("lockfileVersion: '6.0'\n" + String(repeating: "x", count: ProjectFile.maxBytes)).write(to: lock, atomically: true, encoding: .utf8)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: lock)
+        XCTAssertEqual(ToolDetection.versions(in: folder.path).map(\.installName), ["npm:pnpm@8"])
+        XCTAssertNil(ProjectFile.readStart(link.path))
     }
 
     func testVersionsOfPnpmPythonAndJava() {
