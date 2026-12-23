@@ -23,13 +23,16 @@ public struct RepositoryLink: Equatable, Sendable {
     }
 
     /// The repository of an `https` address on any git host. It can also be the address of a page in the repository.
-    /// `nil` for an address without a repository, like `https://git.kernel.org`, and for one with a password,
+    /// The start page of git.kernel.org gives the Linux kernel.
+    /// `nil` for another address without a repository, and for one with a password,
     /// because git keeps the address in the settings of the clone.
     public init?(address: String) {
         guard var url = URLComponents(string: address.trimmingCharacters(in: .whitespacesAndNewlines)),
               url.scheme?.lowercased() == "https", let host = url.host?.lowercased(), !host.isEmpty, url.password == nil
         else { return nil }
         let isGitHub = host == GitHubProjects.host || host == "www." + GitHubProjects.host
+        // The start page lists many repositories. The clone view shows the full name before the clone starts.
+        if host == "git.kernel.org", ["", "/"].contains(url.path) { url.path = "/pub/scm/linux/kernel/git/torvalds/linux.git" }
         var parts = url.path.split(separator: "/").map(String.init)
         if isGitHub {
             parts = Array(parts.prefix(2))

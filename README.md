@@ -145,7 +145,7 @@ The owner list shows your GitHub account and its organizations. Your account sho
 3. Click **Clone…**, set the options, then click **Clone**.
 
 The address of a page in the repository works too, if the repository is on GitHub or its name in the address ends with `.git`. The clone gets the default branch.
-The start page of a git host, like `https://git.kernel.org`, is not a repository. Open the repository there and copy its address.
+`https://git.kernel.org` gives the Linux kernel of Linus Torvalds. The start page of another git host is not a repository. Open the repository there and copy its address.
 If the workspace folder has a project with the name of the repository, the app selects this project.
 The app clones from GitHub with the GitHub CLI. From another host, it clones with git on the Mac and the sign-in that git has for the host. The app fetches only public repositories from another host, because a fetch uses only the sign-in of the GitHub CLI.
 
