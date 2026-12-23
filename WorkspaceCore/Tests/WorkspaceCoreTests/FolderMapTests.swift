@@ -38,6 +38,8 @@ final class FolderMapTests: XCTestCase {
 
         XCTAssertEqual(tiles.map(\.path), ["node_modules", "node_modules/a.js", "node_modules/b.js", "readme.md"])
         XCTAssertEqual(tiles.map(\.group), [0, 0, 0, 1])
+        let top = FolderMap.tiles(of: root, in: CGSize(width: 400, height: 300), subfolders: false)
+        XCTAssertEqual(top, [tiles[0], tiles[3]], "the same places, without the content")
         XCTAssertTrue(tiles[0].hasLabel)
         XCTAssertGreaterThanOrEqual(tiles[1].rect.minY, tiles[0].rect.minY + FolderMap.labelHeight)
         XCTAssertTrue(tiles[0].rect.contains(tiles[1].rect))

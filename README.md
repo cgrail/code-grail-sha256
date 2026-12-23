@@ -415,8 +415,8 @@ The app keeps your choices.
 
 Click **Folder Sizes** in the **Overview** of a folder, for example to see how large `node_modules` is.
 Or click the name of a project in **Disk Space**, on the page of the project or on **Home**. If the project has worktrees, **Folder** at the top right selects the main checkout or a worktree. This starts no container.
-The list at the left shows the files and folders, the largest first. In the map, each file is a rectangle, and its area shows its space on disk. The six largest items have the same color in the list and in the map. The other items are gray.
-Hold the pointer over the map to see the path and the size of a file. Click a folder in the list or in the map to show its content. The path above the list goes back to a folder above.
+The list at the left shows the files and folders, the largest first. In the map, each of them is a rectangle, and its area shows its space on disk. Turn on **Show Subfolders** at the top right to also see all files and folders in the folders. The app keeps this setting. The six largest items have the same color in the list and in the map. The other items are gray.
+Hold the pointer over the map to see the path and the size of a file or folder. Click a folder in the list or in the map to show its content. The path above the list goes back to a folder above.
 The app measures the files each time you open **Folder Sizes**. The data of the container is not in it: see **Disk Space** on the page of the project.
 To return to the page before, click **Back** at the top left or press ⌘[.
 

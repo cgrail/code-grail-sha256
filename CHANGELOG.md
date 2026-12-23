@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- The map of **Folder Sizes** first shows only the files and folders of the list. **Show Subfolders** at the top right shows the content of all folders.
 - **Views** in **Settings** also has **Terminal**. Drag the views to change their order at the top of the window. The shortcuts ⌘2 to ⌘6 follow the order.
 - Containers of a project with a `pnpm-lock.yaml` have pnpm, also when `package.json` does not name it. For a folder on the Mac without pnpm, Yarn or Bun, **Commands** uses `npx`, like `npx pnpm install`.
 - **Container** in **Overview** shows the size of the container under **Today**, like **VM** does. The app reads the size again every 30 seconds.
@@ -29,7 +30,7 @@
 - **Git** shows **Fetch** and the card of the main branch in one row. The card has a short title, like **Update**, and shows only when the main branch has new commits. **Overview** always shows it, with **Reset** in its menu.
 - A click on a project in **Disk Space**, on the page of the project or on **Home**, opens **Folder Sizes**. **Folder** at the top right selects the main checkout or a worktree.
 - **Terminal** without an open tab fills the window. It shows a card for a new terminal in the container or VM and one for a new terminal on the Mac, with their shortcuts, and the **Commands** of the folder. The tab bar stays at the top.
-- **Folder Sizes** in the **Overview** of a folder shows what uses its disk space, like `node_modules`. The largest files and folders come first in a list. A map shows each file as a rectangle, and its area shows the size. Click a folder to show its content.
+- **Folder Sizes** in the **Overview** of a folder shows what uses its disk space, like `node_modules`. The largest files and folders come first in a list. A map shows them as rectangles, and the area shows the size. Click a folder to show its content.
 - **Network Access** of a folder has **Port Forwarding**, where you add and remove ports. The **Sandbox** card in **Overview** only shows the ports, like `3000 → localhost:4000`.
 - **New Worktree** has **Sandbox**, which selects where the new worktree runs: **Container**, **macOS VM** or **Mac**. The page of a project has **Default Sandbox for New Worktrees** in place of its **Sandbox** card. A new default does not move the folders that the project has now. The **Sandbox** card in the **Overview** of each folder has **Network Access…**.
 - The names of **Terminal**, **Claude** and **Settings** at the bottom of the sidebar align.

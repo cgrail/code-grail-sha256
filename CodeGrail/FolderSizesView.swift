@@ -3,11 +3,13 @@ import WorkspaceCore
 
 /// What uses the disk space of a folder: a list of its files and folders, and a map where the area shows the size.
 /// A click on a folder shows its content. A sub view of the overview, a project page or **Home**, with **Back** in the toolbar.
-/// On a project page and **Home**, a menu at the top right selects the main checkout or a worktree.
+/// **Show Subfolders** at the top right shows the content of all folders in the map.
+/// On a project page and **Home**, a menu next to it selects the main checkout or a worktree.
 struct FolderSizesView: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let path: String
+    @AppStorage("showsSubfolderSizes") private var showsSubfolders = false
     @State private var root: FolderSize?
     @State private var isMeasuring = true
     /// The names of the folders from `path` to the folder that shows.
@@ -22,6 +24,10 @@ struct FolderSizesView: View {
                     FolderLine(path: ([path] + shown).joined(separator: "/"))
                 }
                 Spacer(minLength: 16)
+                Toggle("Show Subfolders", isOn: $showsSubfolders)
+                    .toggleStyle(.switch)
+                    .fixedSize()
+                    .help("Show the content of all folders in the map, not only the files and folders of the list")
                 if projectFolders.count > 1 {
                     Picker("Folder", selection: Binding(get: { path }, set: { model.folderSizesPath = $0 })) {
                         ForEach(projectFolders) { Text($0.name).tag($0.path) }
@@ -36,7 +42,7 @@ struct FolderSizesView: View {
                     list(folder).frame(width: 280)
                     GeometryReader { geometry in
                         let size = CGSize(width: geometry.size.width, height: max(0, geometry.size.height - FolderMapView.footerHeight))
-                        FolderMapView(tiles: FolderMap.tiles(of: folder, in: size), size: size) { open(folder.children[$0]) }
+                        FolderMapView(tiles: FolderMap.tiles(of: folder, in: size, subfolders: showsSubfolders), showsSubfolders: showsSubfolders, size: size) { open(folder.children[$0]) }
                     }
                 }
             } else if isMeasuring {
@@ -121,6 +127,7 @@ struct FolderSizesView: View {
 private struct FolderMapView: View {
     static let footerHeight: CGFloat = 28
     let tiles: [FolderMap.Tile]
+    let showsSubfolders: Bool
     let size: CGSize
     /// Opens the child of the folder with this index.
     let open: (Int) -> Void
@@ -128,7 +135,7 @@ private struct FolderMapView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            FolderMapCanvas(tiles: tiles)
+            FolderMapCanvas(tiles: tiles, showsSubfolders: showsSubfolders)
                 .frame(width: size.width, height: size.height)
                 .overlay(alignment: .topLeading) {
                     if let hovered {
@@ -163,6 +170,7 @@ private struct FolderMapView: View {
 private struct FolderMapCanvas: View {
     @Environment(\.theme) private var theme
     let tiles: [FolderMap.Tile]
+    let showsSubfolders: Bool
 
     var body: some View {
         Canvas { context, _ in
@@ -170,7 +178,8 @@ private struct FolderMapCanvas: View {
                 let color = theme.mapColor(tile.group)
                 // The gap between the tiles.
                 let rect = tile.rect.insetBy(dx: 0.5, dy: 0.5)
-                if tile.isFolder && tile.hasLabel {
+                // A folder with its content in it is lighter than the content.
+                if tile.isFolder && tile.hasLabel && showsSubfolders {
                     context.fill(Path(rect), with: .color(color.opacity(0.2)))
                 } else {
                     context.fill(Path(rect), with: .linearGradient(Gradient(colors: [color.opacity(0.45), color.opacity(0.8)]),

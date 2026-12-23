@@ -20,10 +20,10 @@ public enum FolderMap {
     /// Smaller tiles are not visible, and a large folder has too many of them to draw.
     static let smallestArea = 16.0
 
-    /// The tiles of everything in `folder`. A folder comes before its content.
-    public static func tiles(of folder: FolderSize, in size: CGSize) -> [Tile] {
+    /// The tiles of everything in `folder`, or without `subfolders` only of its direct files and folders. A folder comes before its content.
+    public static func tiles(of folder: FolderSize, in size: CGSize, subfolders: Bool = true) -> [Tile] {
         var tiles: [Tile] = []
-        add(folder.children, in: CGRect(origin: .zero, size: size), parent: "", group: nil, to: &tiles)
+        add(folder.children, in: CGRect(origin: .zero, size: size), parent: "", group: nil, subfolders: subfolders, to: &tiles)
         return tiles
     }
 
@@ -32,21 +32,21 @@ public enum FolderMap {
         tiles.last { $0.rect.contains(point) }
     }
 
-    private static func add(_ items: [FolderSize], in area: CGRect, parent: String, group: Int?, to tiles: inout [Tile]) {
+    private static func add(_ items: [FolderSize], in area: CGRect, parent: String, group: Int?, subfolders: Bool, to tiles: inout [Tile]) {
         for (index, rect) in rects(for: items.map { Double($0.bytes) }, in: area).enumerated() {
             let item = items[index]
             let path = parent + item.name
             let hasLabel = rect.width >= 60 && rect.height >= (item.isFolder ? 40 : labelHeight)
             tiles.append(Tile(rect: rect, path: path, name: item.name, bytes: item.bytes, isFolder: item.isFolder,
                               group: group ?? index, hasLabel: hasLabel))
-            guard item.isFolder else { continue }
+            guard item.isFolder, subfolders else { continue }
             var content = rect
             if hasLabel {
                 content = rect.insetBy(dx: 2, dy: 2)
                 content.origin.y += labelHeight - 2
                 content.size.height -= labelHeight - 2
             }
-            add(item.children, in: content, parent: path + "/", group: group ?? index, to: &tiles)
+            add(item.children, in: content, parent: path + "/", group: group ?? index, subfolders: true, to: &tiles)
         }
     }
 
