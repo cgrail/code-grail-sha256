@@ -24,6 +24,30 @@ final class DiskUsageTests: XCTestCase {
         XCTAssertEqual(runner.calls.last, ["du", "-sk", Sample.root + "/project1", worktree.path, "/v/a.img", "/v/gone.img"])
     }
 
+    func testTheSizeOfAContainerIsItsSystemAndItsData() async {
+        let runner = FakeRunner()
+        let volume = "/App Support/volumes/x-data/volume.img"
+        let system = "/App Support/containers/\(ContainerSpec.containerName(for: worktree))/rootfs.ext4"
+        runner.on(["container", "volume", "list"], output: """
+            [{"configuration":{"name":"\(ContainerSpec.dataVolumeName(for: worktree))","source":"\(volume)"}}]
+            """)
+        runner.on(["du", "-sk", system, volume], output: "10\t\(system)\n3\t\(volume)\n")
+
+        let size = await DiskUsage(runner: runner).containerBytes(of: worktree)
+        XCTAssertEqual(size, 13 * 1024)
+
+        // No container: only the data volume is there, or nothing.
+        let stopped = FakeRunner()
+        stopped.on(["container", "volume", "list"], output: """
+            [{"configuration":{"name":"\(ContainerSpec.dataVolumeName(for: worktree))","source":"\(volume)"}}]
+            """)
+        stopped.on(["du"], status: 1, output: "3\t\(volume)\n")
+        let stoppedSize = await DiskUsage(runner: stopped).containerBytes(of: worktree)
+        XCTAssertNil(stoppedSize)
+        let missingSize = await DiskUsage(runner: FakeRunner()).containerBytes(of: worktree)
+        XCTAssertNil(missingSize)
+    }
+
     func testWithoutTheContainerToolCountsOnlyTheFolders() async {
         let runner = FakeRunner()
         runner.on(["container"], status: 1)

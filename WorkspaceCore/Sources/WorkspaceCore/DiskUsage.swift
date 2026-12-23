@@ -68,6 +68,16 @@ public struct DiskUsage: Sendable {
             unusedVolumes: unused.mapValues { sizes[$0] ?? 0 })
     }
 
+    /// The bytes of the container of `target`: its Linux system with all changes, and its data volume. `nil` when it does not exist.
+    public func containerBytes(of target: EditorTarget) async -> Int64? {
+        guard let volume = await volumeSources()[ContainerSpec.dataVolumeName(for: target)] else { return nil }
+        // The tool gives no path for a container. Its folders are `volumes/<name>/volume.img` and `containers/<name>/rootfs.ext4`.
+        let root = URL(fileURLWithPath: volume).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let system = root.appendingPathComponent("containers/\(ContainerSpec.containerName(for: target))/rootfs.ext4").path
+        let sizes = await bytes(of: [system, volume])
+        return sizes[system].map { $0 + (sizes[volume] ?? 0) }
+    }
+
     /// Deletes the data volumes with these names. The container of a volume must not run.
     /// The next start of a target makes a new, empty volume.
     public func deleteVolumes(named names: [String]) async throws {

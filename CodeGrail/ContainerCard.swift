@@ -3,12 +3,13 @@ import SwiftUI
 import WorkspaceCore
 
 /// The container or VM of a worktree in the overview: its status, **Start** or **Stop**, **Delete…**, graphs of its CPU and memory use, the memory setting,
-/// the data it received and sent today, and for a VM its disk. The **Sandbox** card above it selects the container, the VM or the Mac.
+/// the data it received and sent today, and its disk. The **Sandbox** card above it selects the container, the VM or the Mac.
 struct ContainerCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     @State private var disk: VMDisk?
+    @State private var containerBytes: Int64?
     @State private var confirmsDelete = false
 
     var body: some View {
@@ -47,8 +48,16 @@ struct ContainerCard: View {
         }
         .card()
         .task(id: session.map { "\($0.containerName) \($0.state)" }) {
-            guard let name = session?.containerName, TartVM.isVM(name) else { return disk = nil }
-            disk = await model.vms.disk(name: name)
+            guard let name = session?.containerName, runtime != .mac else { return (disk, containerBytes) = (nil, nil) }
+            // The disk grows while the programs run.
+            while !Task.isCancelled {
+                if TartVM.isVM(name) {
+                    (disk, containerBytes) = (await model.vms.disk(name: name), nil)
+                } else {
+                    (disk, containerBytes) = (nil, await DiskUsage(runner: model.runner).containerBytes(of: target))
+                }
+                try? await Task.sleep(for: .seconds(30))
+            }
         }
     }
 
@@ -124,6 +133,13 @@ struct ContainerCard: View {
                     Label(today.sent.formatted(.byteCount(style: .file)), systemImage: "arrow.up")
                 }
                 .help("Data that the \(sandbox) received and sent today")
+                if let containerBytes {
+                    HStack(spacing: 16) {
+                        Text("Disk").foregroundStyle(.secondary)
+                        Text(containerBytes.formatted(.byteCount(style: .file))).fontWeight(.medium)
+                    }
+                    .help("Size of the container: its Linux system with the installed programs, and the data of VS Code. Your folder is not in it.")
+                }
                 if let disk {
                     HStack(spacing: 16) {
                         Text("Disk").foregroundStyle(.secondary)

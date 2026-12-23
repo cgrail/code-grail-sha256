@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Container** in **Overview** shows the size of the container under **Today**, like **VM** does. The app reads the size again every 30 seconds.
 - **Container** and **VM** in **Overview** have **Start** or **Stop**, and **Delete…**, in place of **Restart**. **Delete…** deletes the container with its VS Code data, or the VM with its disk. Your folder stays. **Stop** also works during a start: the container does not start after the image is ready.
 - A project of someone else shows its owner and git host in the sidebar, like "Codeberg on codeberg.org", and the start of its README file on its page. The link to the repository also shows for other git hosts than GitHub, and in **Overview** of each folder.
 - **Git** has **Write with Claude, Commit and Push** (⇧⌘↩) in **Uncommitted changes**. One click writes the message, commits all changes and pushes the branch.
