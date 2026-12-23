@@ -141,13 +141,17 @@ The owner list shows your GitHub account and its organizations. Your account sho
 ### Clone from an address
 
 1. Select **Home**.
-2. Paste the `https://` address of the repository into **Clone a Repository**, like `https://github.com/ggml-org/llama.cpp` or `https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git`.
+2. Paste the address of the repository into **Clone a Repository**. These forms work:
+   - A web address, like `https://github.com/ggml-org/llama.cpp` or `https://gitlab.com/group/name`, also without `https://`. `http://` and `git://` work too.
+   - An SSH address, like `git@gitlab.com:group/name.git` or `ssh://git@example.org/name.git`.
+   - `owner/name` for a repository on GitHub, like `ggml-org/llama.cpp`.
 3. Click **Clone…**, set the options, then click **Clone**.
 
-The address of a page in the repository works too, if the repository is on GitHub or its name in the address ends with `.git`. The clone gets the default branch.
+The address of a page in the repository works too on GitHub, GitLab, Bitbucket, Codeberg and SourceHut, and on other hosts if the name in the address ends with `.git`. The clone gets the default branch.
 `https://git.kernel.org` gives the Linux kernel of Linus Torvalds. The start page of another git host is not a repository. Open the repository there and copy its address.
-If the workspace folder has a project with the name of the repository, the app selects this project.
-The app clones from GitHub with the GitHub CLI. From another host, it clones with git on the Mac and the sign-in that git has for the host. The app fetches only public repositories from another host, because a fetch uses only the sign-in of the GitHub CLI.
+If the workspace folder has a clone of the repository, the app selects it. If another project has the same name, for example a fork, the new clone gets the folder `<owner>-<name>`. A name like `.github` loses the point at its start, because the app does not show hidden folders.
+The app clones from GitHub with the GitHub CLI. From another host, it clones with git on the Mac and the sign-in that git has for the host. For a private repository on another host, use the SSH address. With an `https://` address, the clone works, but a later fetch does not, because it uses only the sign-in of the GitHub CLI.
+Before the first clone from an SSH host, run `ssh git@<host>` one time in a terminal and accept its key. The key must not need a passphrase, or it must be in the SSH agent.
 
 ### Open a repository from github.com
 

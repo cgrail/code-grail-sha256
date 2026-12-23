@@ -4,7 +4,7 @@
 
 - **Projects on GitHub** on **Home** has **Show More**, which shows 10 more projects, and **Search…**, which opens **Clone from GitHub**.
 - **Overview** of a folder and the page of a project show their last commits, changed files, branches, pull requests and sizes at once, also after a restart. They read the new ones when you open them. Before, the cards were empty until then.
-- **Home** has **Clone a Repository**. Paste the `https://` address of a repository on GitHub or another git host, and click **Clone…**. `https://git.kernel.org` gives the Linux kernel.
+- **Home** has **Clone a Repository**. Paste the web address or the SSH address of a repository on any git host, or `owner/name` for GitHub, and click **Clone…**. If another project has the same name, the clone gets the folder `<owner>-<name>`. `https://git.kernel.org` gives the Linux kernel.
 - Containers push to `github.com` with the sign-in of the GitHub CLI. **Settings** has no **Git Push from Containers** anymore. The app deletes a git token that you saved there from the Keychain. Pushes to other git hosts do not work from a container.
 - **Terminal** of a folder whose container or VM does not run shows only **Start**, or the shells on the Mac that are open. Before, the message with **Start** covered a part of them.
 - **Commands** shows the commands of an Xcode project only once. Before, the workspace in the `.xcodeproj` folder had its own commands.

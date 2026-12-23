@@ -25,8 +25,8 @@ struct CloneAddressCard: View {
     private func open() {
         guard !address.isEmpty else { return }
         guard let link = RepositoryLink(address: address) else {
-            return model.errorMessage = "This is not the address of a repository. Type an address like https://github.com/ggml-org/llama.cpp, without a password."
+            return model.errorMessage = "This is not the address of a repository. Open the repository in the browser and copy its address. An address with a password does not work."
         }
-        model.open(link)
+        model.open(link, ownFolder: true)
     }
 }
