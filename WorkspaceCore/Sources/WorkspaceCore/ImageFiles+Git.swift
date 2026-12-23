@@ -2,7 +2,7 @@ import Foundation
 
 extension ImageFiles {
     /// Git asks this helper for a password. It gives the token from the app only over HTTPS
-    /// and only to the git host from the app settings.
+    /// and only to the git host of the app, github.com.
     static let credentialHelper = #"""
     #!/bin/bash
     [ "${1:-}" = "get" ] || exit 0

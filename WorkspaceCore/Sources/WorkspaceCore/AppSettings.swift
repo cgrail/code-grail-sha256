@@ -41,8 +41,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var extraAllowedHosts: [String]
     /// The app stops an editor that was not selected for this many minutes. 0 means never.
     public var idleStopMinutes: Int
-    /// Host that containers push to with the git token from the Keychain, for example `github.com`.
-    public var gitHost: String
     /// What the app shows first for a project. `nil` until the user picks it the first time.
     public var defaultView: WorkView?
     /// `true` moves each branch forward to its upstream branch after each fetch, when it has no own commits.
@@ -145,13 +143,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
         memoryGB: 4,
         extraAllowedHosts: [],
         idleStopMinutes: 30,
-        gitHost: "github.com",
         defaultView: nil
     )
 
     public init(workspaceRootPath: String?, firewallEnabled: Bool, readOnlyRoot: Bool,
                 cpus: Int, memoryGB: Int, extraAllowedHosts: [String], idleStopMinutes: Int,
-                gitHost: String, defaultView: WorkView? = nil) {
+                defaultView: WorkView? = nil) {
         self.workspaceRootPath = workspaceRootPath
         self.firewallEnabled = firewallEnabled
         self.readOnlyRoot = readOnlyRoot
@@ -159,7 +156,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.memoryGB = memoryGB
         self.extraAllowedHosts = extraAllowedHosts
         self.idleStopMinutes = idleStopMinutes
-        self.gitHost = gitHost
         self.defaultView = defaultView
     }
 
@@ -169,7 +165,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case cpus
         case memoryGB
         case idleStopMinutes
-        case gitHost
         case defaultView
         case autoUpdateBranches
         case warmStartCount
@@ -218,7 +213,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
         memoryGB = try container.decodeIfPresent(Int.self, forKey: .memoryGB) ?? fallback.memoryGB
         extraAllowedHosts = fallback.extraAllowedHosts
         idleStopMinutes = try container.decodeIfPresent(Int.self, forKey: .idleStopMinutes) ?? fallback.idleStopMinutes
-        gitHost = try container.decodeIfPresent(String.self, forKey: .gitHost) ?? fallback.gitHost
         // An unknown value from a newer version asks again.
         defaultView = try? container.decodeIfPresent(WorkView.self, forKey: .defaultView)
         autoUpdateBranches = try container.decodeIfPresent(Bool.self, forKey: .autoUpdateBranches)

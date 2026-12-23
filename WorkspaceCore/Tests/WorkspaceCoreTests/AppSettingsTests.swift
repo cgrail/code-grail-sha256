@@ -49,7 +49,6 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(settings.memoryGB, AppSettings.defaults.memoryGB)
         XCTAssertTrue(settings.firewallEnabled)
         XCTAssertEqual(settings.idleStopMinutes, 30)
-        XCTAssertEqual(settings.gitHost, "github.com")
         XCTAssertNil(settings.defaultView)
         XCTAssertFalse(settings.terminalTabsOnLeft)
         XCTAssertEqual(settings.appearance, .system)
@@ -106,7 +105,7 @@ final class AppSettingsTests: XCTestCase {
         let data = try JSONEncoder().encode(all)
         let keys = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any]).keys
         XCTAssertEqual(Set(keys), ["readOnlyRoot", "cpus", "memoryGB",
-                                   "idleStopMinutes", "gitHost", "defaultView", "autoUpdateBranches",
+                                   "idleStopMinutes", "defaultView", "autoUpdateBranches",
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "pathsWithoutAutoUpdate", "projectsWithoutContainer",
                                    "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "linuxSystems", "toolVersions", "environments", "environmentIDs",

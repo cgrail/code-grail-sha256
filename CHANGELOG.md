@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- Containers push to `github.com` with the sign-in of the GitHub CLI. **Settings** has no **Git Push from Containers** anymore. The app deletes a git token that you saved there from the Keychain. Pushes to other git hosts do not work from a container.
 - **Terminal** of a folder whose container or VM does not run shows only **Start**, or the shells on the Mac that are open. Before, the message with **Start** covered a part of them.
 - **Commands** shows the commands of an Xcode project only once. Before, the workspace in the `.xcodeproj` folder had its own commands.
 - The page of a project shows a link to its GitHub repository under the folder. A click opens it in the browser.

@@ -56,6 +56,8 @@ public enum GitHubProjectsError: Error, Equatable, LocalizedError {
 /// Lists and clones GitHub repositories with the GitHub CLI `gh` on the Mac.
 /// It uses the sign-in of `gh`, so the app needs no GitHub token for this.
 public struct GitHubProjects: Sendable {
+    /// The git host of the sign-in and of the pushes from the containers.
+    static let host = "github.com"
     public static let tool = "gh"
     public static let listLimit = 1000
 
@@ -154,17 +156,17 @@ public struct GitHubProjects: Sendable {
         return path
     }
 
-    /// The token of the GitHub CLI sign-in for `host`. `nil` when the GitHub CLI is missing or not signed in.
-    public func signInToken(host: String) async -> String? {
-        guard let result = try? await runner.run(Self.tool, ["auth", "token", "--hostname", host]),
+    /// The token of the GitHub CLI sign-in. `nil` when the GitHub CLI is missing or not signed in.
+    public func signInToken() async -> String? {
+        guard let result = try? await runner.run(Self.tool, ["auth", "token", "--hostname", Self.host]),
               result.succeeded else { return nil }
         let token = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
         return token.isEmpty ? nil : token
     }
 
-    /// The name of the profile of the GitHub CLI sign-in for `host`. `nil` when the profile has no name or `gh` fails.
-    public func profileName(host: String) async -> String? {
-        guard let result = try? await runner.run(Self.tool, ["api", "user", "--hostname", host, "--jq", #".name // """#]),
+    /// The name of the profile of the GitHub CLI sign-in. `nil` when the profile has no name or `gh` fails.
+    public func profileName() async -> String? {
+        guard let result = try? await runner.run(Self.tool, ["api", "user", "--hostname", Self.host, "--jq", #".name // """#]),
               result.succeeded else { return nil }
         let name = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
         return name.isEmpty ? nil : name

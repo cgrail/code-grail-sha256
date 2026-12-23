@@ -60,12 +60,12 @@ public struct TartVM: Sendable {
     }
 
     /// The hosts that the proxy allows for a VM of the project, or `nil` for all hosts when the environment
-    /// or the settings turn the firewall off. Like a container, plus the VS Code CLI and the git host.
+    /// or the settings turn the firewall off. Like a container, plus the VS Code CLI and GitHub.
     public static func allowedHosts(settings: AppSettings) -> [String]? {
         guard settings.firewallEnabled else { return nil }
         let base = ImageFiles.allowedHosts.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty && !$0.hasPrefix("#") }
-        return base + ["code.visualstudio.com", settings.gitHost] + settings.extraAllowedHosts
+        return base + ["code.visualstudio.com", GitHubProjects.host] + settings.extraAllowedHosts
     }
 
     /// Sets the proxy for the system and for the shells of the VM, or removes it when `proxy` is `nil`.

@@ -498,14 +498,14 @@ Install the Claude Code extension one time from the Extensions view of any edito
 | --- | --- |
 | Files | The worktree, and the `.git` folder of its project. A main checkout mounts only its own folder. |
 | Claude Code setup | Read-only: `~/.claude/skills` and `~/.claude/plugins`. A copy of `~/.claude/settings.json`, with its `env` values. |
-| Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from **Network Access** of the project, and the git host when the container has a git token. |
+| Network | With the firewall on, only the hosts in `allowed-hosts.txt`, the hosts from **Network Access** of the project, and `github.com` when you are signed in with the GitHub CLI. |
 | User | The editor and Claude Code run as the user `dev`, with no Linux capabilities. |
 | Root file system | Read-only when this setting is on. |
 | Resources | CPUs from the settings, memory of the project. |
 | Forwarded ports | Only on `127.0.0.1` of the Mac. The firewall of the container lets in connections from the Mac only, not from other containers. Ports from 1024 up. |
 | Editor port | Only on `127.0.0.1`. The app connects through port 47800, with a random token for each app start. |
 | Workspace trust | Off. The container is the sandbox, so the editor has no restricted mode. |
-| Git push | Over HTTPS to the git host from the settings, with the git token from the settings or else the token of the GitHub CLI sign-in. The container has no SSH keys. |
+| Git push | Over HTTPS to `github.com`, with the token of the GitHub CLI sign-in. The container has no SSH keys. |
 
 Shared between all containers: the VS Code server download, the extensions and the Claude Code settings, sign-in and history.
 They are in `~/Library/Application Support/CodeGrail/shared` on the Mac, so that several containers can use them at the same time.
@@ -516,22 +516,16 @@ For these commands, the app turns off git hooks, because a container can change 
 
 ## Push from the containers
 
-Agents and the editor push from the container over HTTPS.
-If you signed in with the GitHub CLI (`gh auth login`), push works with no more setup: the container gets the token of that sign-in for the git host.
-To limit what the container can do, save your own git token in the settings. The app then uses it in place of the sign-in. The app keeps the token in the Keychain.
-
-1. Create a token on your git host. On GitHub, create a fine-grained personal access token.
-2. Give the token access only to the repositories that you work on, with the permission **Contents: Read and write**.
-3. Open **Code Grail > Settings**.
-4. Enter the git host, for example `github.com`, and the token. Click **Save Token in Keychain**.
-5. Restart the open editors.
+Agents and the editor push from the container to `github.com` over HTTPS.
+To set this up, run `gh auth login` one time and restart the open editors. The container gets the token of this sign-in.
+Pushes to other git hosts do not work from a container.
 
 The container changes SSH remote addresses such as `git@github.com:me/project.git` to HTTPS.
-The firewall allows the git host when a token is saved.
+The firewall allows `github.com` when you are signed in.
 
 **Warning:** The agent can read the token. The token of the GitHub CLI sign-in can usually write to all your repositories.
 It can push to all branches of all repositories that the token can write to.
-Protect important branches on the git host, for example `main`.
+Protect important branches on GitHub, for example `main`.
 
 ## Settings
 
@@ -549,7 +543,6 @@ Click **Settings** at the bottom of the sidebar, or select **Code Grail > Settin
 - **Update branches after each fetch**: moves the branches forward to their upstream branches. Off by default.
 - **Start when the app starts**: the app starts the editors of the last used worktrees in the background, so they are ready when you select them. The default is 3. The app remembers the last 4.
 - **Stop editors not in use after**: the app stops an editor that you did not select for this time. The default is 30 minutes. If you select the editor again, it starts again with its open files.
-- **Git Push from Containers**: the git host and the git token. See [Push from the containers](#push-from-the-containers).
 - **Rebuild Image**: builds the images that your projects use again, for example for a new Claude Code version.
 
 The container settings apply when an editor starts again.
@@ -577,7 +570,7 @@ swift test --enable-code-coverage
 ```
 
 Up to version 0.3, the app was named Worktree Workspace.
-The first start of Code Grail moves its data: `~/Library/Application Support/WorktreeWorkspace` to `CodeGrail`, the web view storage with the VS Code settings, and the git token in the Keychain.
+The first start of Code Grail moves its data: `~/Library/Application Support/WorktreeWorkspace` to `CodeGrail`, and the web view storage with the VS Code settings.
 The app keeps the container names that start with `ww-`, so that it also stops the containers of the old app.
 
 The app icon is drawn by `scripts/draw-icon.swift`. To change it, edit the script and run `scripts/make-icon.sh`. It writes all sizes to `CodeGrail/Assets.xcassets`.

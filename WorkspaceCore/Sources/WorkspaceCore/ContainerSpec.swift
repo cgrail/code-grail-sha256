@@ -123,11 +123,10 @@ public struct ContainerSpec: Equatable, Sendable {
         }
     }
 
-    /// The git host for pushes, or `nil` when there is no token or no host.
+    /// The git host for pushes, or `nil` when there is no token.
     public var pushHost: String? {
-        let host = settings.gitHost.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let gitToken, !gitToken.isEmpty, !host.isEmpty else { return nil }
-        return host
+        guard let gitToken, !gitToken.isEmpty else { return nil }
+        return GitHubProjects.host
     }
 
     /// The hosts from the settings, and the push host, which the firewall must allow.

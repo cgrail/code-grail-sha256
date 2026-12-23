@@ -91,7 +91,6 @@ final class ContainerSpecTests: XCTestCase {
 
     func testTokenGivesPushAccessToTheGitHost() {
         var settings = AppSettings.defaults
-        settings.gitHost = " github.com "
         let push = ContainerSpec(target: worktree, settings: settings, hostPort: 1, token: "t",
                                  gitIdentity: nil, gitToken: "secret")
         let env = values(after: "--env", in: push.runArguments)
@@ -109,16 +108,12 @@ final class ContainerSpecTests: XCTestCase {
         XCTAssertEqual(listed.extraAllowedHosts, ["github.com"])
     }
 
-    func testNoTokenOrNoHostGivesNoPushAccess() {
-        var settings = AppSettings.defaults
-        XCTAssertNil(ContainerSpec(target: worktree, settings: settings, hostPort: 1, token: "t",
-                                   gitIdentity: nil, gitToken: "").pushHost)
-        settings.gitHost = " "
-        let noHost = ContainerSpec(target: worktree, settings: settings, hostPort: 1, token: "t",
-                                   gitIdentity: nil, gitToken: "secret")
-        XCTAssertNil(noHost.pushHost)
-        XCTAssertFalse(noHost.runArguments.contains { $0.contains("secret") })
-        XCTAssertEqual(noHost.extraAllowedHosts, AppSettings.defaults.extraAllowedHosts)
+    func testNoTokenGivesNoPushAccess() {
+        let noToken = ContainerSpec(target: worktree, settings: .defaults, hostPort: 1, token: "t",
+                                    gitIdentity: nil, gitToken: "")
+        XCTAssertNil(noToken.pushHost)
+        XCTAssertFalse(noToken.runArguments.contains { $0.contains("WW_GIT_") })
+        XCTAssertEqual(noToken.extraAllowedHosts, AppSettings.defaults.extraAllowedHosts)
     }
 
     func testContainerNameIsStableAndSafe() {

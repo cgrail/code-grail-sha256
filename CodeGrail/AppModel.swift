@@ -45,7 +45,6 @@ final class AppModel {
     var claudeChats = ClaudeChats()
     /// The clones from GitHub that run or failed. See `AppModel+Clone.swift`.
     var clones: [ProjectClone] = []
-    var hasGitToken = GitTokenStore.load() != nil
     /// The repository that **Clone from GitHub** shows alone, from a link or from **Home**. `nil` shows the list.
     var pendingClone: GitHubRepository?
     /// The result of the last check of the tools on the Mac.
@@ -97,6 +96,7 @@ final class AppModel {
     var fetchCount = 0
 
     init() {
+        OldGitToken.delete()
         settings = settingsStore.load()
         containers = ContainerManager(runner: runner)
         terminals.runtime = { [weak self] in self?.runtime($0) ?? .container }

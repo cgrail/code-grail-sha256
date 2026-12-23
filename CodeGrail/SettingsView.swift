@@ -5,7 +5,6 @@ import WorkspaceCore
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
-    @State private var newGitToken = ""
 
     var body: some View {
         @Bindable var model = model
@@ -104,26 +103,6 @@ struct SettingsView: View {
                 Text("Editors")
             } footer: {
                 Text("The assistant applies when an editor starts again. The app stops an editor and its container terminals if you did not select them for this time. If you select it again, it starts again.")
-            }
-
-            Section {
-                TextField("Git host", text: $model.settings.gitHost, prompt: Text("github.com"))
-                if model.hasGitToken {
-                    LabeledContent("Token") {
-                        Button("Remove Token") { model.removeGitToken() }
-                    }
-                } else {
-                    SecureField("Token", text: $newGitToken)
-                    Button("Save Token in Keychain") {
-                        model.saveGitToken(newGitToken)
-                        newGitToken = ""
-                    }
-                    .disabled(newGitToken.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            } header: {
-                Text("Git Push from Containers")
-            } footer: {
-                Text("Agents and the editor push over HTTPS with this token. If no token is saved, they use the token of the GitHub CLI sign-in, which can write to all your repositories. The agent can read the token. Save a token that can only write to the repositories that you work on. Changes apply when an editor starts again.")
             }
 
             Section {

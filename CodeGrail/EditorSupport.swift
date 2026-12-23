@@ -61,45 +61,12 @@ enum EditorSupport {
     }
 }
 
-/// Keeps the git token for pushes from the containers in the Keychain of the Mac user.
-enum GitTokenStore {
-    static let service = "de.grails.CodeGrail.git-token"
-    /// The service name up to version 0.3, when the app was named Worktree Workspace.
-    static let oldService = "de.grails.WorktreeWorkspace.git-token"
-
-    private static func query(_ service: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service]
-    }
-
-    private static var baseQuery: [String: Any] { query(service) }
-
-    /// The saved token. A token of the old app name moves to the new name.
-    static func load() -> String? {
-        if let token = load(service: service) { return token }
-        guard let old = load(service: oldService), save(old) else { return nil }
-        SecItemDelete(query(oldService) as CFDictionary)
-        return old
-    }
-
-    private static func load(service: String) -> String? {
-        var query = query(service)
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-              let data = item as? Data, !data.isEmpty else { return nil }
-        return String(decoding: data, as: UTF8.self)
-    }
-
-    /// Replaces the saved token. Returns `false` when the Keychain refuses it.
-    static func save(_ token: String) -> Bool {
-        delete()
-        var attributes = baseQuery
-        attributes[kSecValueData as String] = Data(token.utf8)
-        return SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess
-    }
-
+/// The git token that the settings of version 0.3 and older kept in the Keychain. The GitHub CLI sign-in replaces it.
+enum OldGitToken {
     static func delete() {
-        SecItemDelete(baseQuery as CFDictionary)
+        for service in ["de.grails.CodeGrail.git-token", "de.grails.WorktreeWorkspace.git-token"] {
+            SecItemDelete([kSecClass as String: kSecClassGenericPassword,
+                           kSecAttrService as String: service] as CFDictionary)
+        }
     }
 }
