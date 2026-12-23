@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Projects on GitHub** on **Home** has **Show More**, which shows 10 more projects, and **Search…**, which opens **Clone from GitHub**.
 - **Overview** of a folder and the page of a project show their last commits, changed files, branches, pull requests and sizes at once, also after a restart. They read the new ones when you open them. Before, the cards were empty until then.
 - **Home** has **Clone a Repository**. Paste the `https://` address of a repository on GitHub or another git host, like `https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git`, and click **Clone…**.
 - Containers push to `github.com` with the sign-in of the GitHub CLI. **Settings** has no **Git Push from Containers** anymore. The app deletes a git token that you saved there from the Keychain. Pushes to other git hosts do not work from a container.

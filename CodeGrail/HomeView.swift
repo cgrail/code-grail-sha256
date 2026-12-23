@@ -12,19 +12,21 @@ struct HomeView: View {
     @State private var isLoading = false
     /// Counts the clicks on Refresh, so that the page reads its lists again.
     @State private var reloads = 0
+    /// How many projects **Projects on GitHub** shows. **Show More** adds 10.
+    @State private var shownGitHubProjects = 3
 
     var body: some View {
         let projects = model.snapshot?.projects ?? model.home.projects
         let gitHubProjects = model.workspaceRootPath.map {
-            GitHubProjects.newest(model.home.repositories ?? [], notIn: model.clonedPaths, rootPath: $0)
+            GitHubProjects.newest(model.home.repositories ?? [], notIn: model.clonedPaths, rootPath: $0, limit: .max)
         } ?? []
         TimelineView(.periodic(from: .now, by: 30)) { context in
             CardPage {
                 header
                 // The card shows before GitHub answers, so the page does not jump when the list comes.
                 if model.workspaceRootPath != nil {
-                    CloneAddressCard()
                     gitHubCard(gitHubProjects, now: context.date)
+                    CloneAddressCard()
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 20)], spacing: 20) {
                     ForEach(projects) { projectCard($0, now: context.date) }
@@ -92,9 +94,19 @@ struct HomeView: View {
     }
 
     /// The newest GitHub projects that the account made or worked on, and that are not cloned.
-    private func gitHubCard(_ shown: [GitHubRepository], now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            CardHeader("Projects on GitHub", systemImage: "icloud.and.arrow.down") { EmptyView() }
+    private func gitHubCard(_ all: [GitHubRepository], now: Date) -> some View {
+        let shown = all.prefix(shownGitHubProjects)
+        return VStack(alignment: .leading, spacing: 12) {
+            CardHeader("Projects on GitHub", systemImage: "icloud.and.arrow.down") {
+                HStack(spacing: 16) {
+                    if all.count > shown.count {
+                        Button("Show More") { shownGitHubProjects += 10 }
+                    }
+                    Button("Search…") { model.showsCloneProject = true }
+                        .help("Search all your repositories and the ones of your organizations in Clone from GitHub")
+                }
+                .buttonStyle(.link)
+            }
             if shown.isEmpty {
                 Text(model.home.repositories != nil ? "No projects to clone. The app reads them with the GitHub CLI." : "Loading…")
                     .foregroundStyle(.secondary)

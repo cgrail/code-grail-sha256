@@ -10,7 +10,7 @@ struct CloneAddressCard: View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeader("Clone a Repository", systemImage: "arrow.down.circle") { EmptyView() }
             HStack(spacing: 12) {
-                TextField("Address", text: $address, prompt: Text("https://github.com/ggml-org/llama.cpp"))
+                TextField("Address", text: $address, prompt: Text("Address of the repository"))
                     .textFieldStyle(.roundedBorder)
                     .labelsHidden()
                     .onSubmit(open)
