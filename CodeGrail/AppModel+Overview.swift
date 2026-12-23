@@ -10,6 +10,11 @@ extension AppModel {
         if content != overviews[path] { overviews[path] = content }
     }
 
+    /// The owner and the host of a project that is not the user's own, for example "Codeberg on codeberg.org".
+    func context(of project: Project) -> String? {
+        project.remote?.context(gitHubOwners: home.gitHubOwners ?? [])
+    }
+
     /// The commits of the history card, for `readsHistory`.
     func overviewCommits(_ path: String) -> Binding<[Commit]> {
         Binding { self.overviews[path].commits } set: { commits in

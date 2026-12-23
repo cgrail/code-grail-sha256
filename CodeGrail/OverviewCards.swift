@@ -109,6 +109,21 @@ struct FolderLine: View {
     }
 }
 
+/// A link to the page of the repository in the browser, on any git host.
+struct RemoteLine: View {
+    let remote: ProjectRemote
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "globe").foregroundStyle(.secondary)
+            Link(remote.url.absoluteString.replacing("https://", with: ""), destination: remote.url)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .help("Open the repository in the browser")
+        }
+    }
+}
+
 /// A small symbol in a tinted square, at the start of a row in a card.
 struct IconBadge: View {
     let systemImage: String

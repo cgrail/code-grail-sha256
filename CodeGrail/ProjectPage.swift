@@ -9,6 +9,8 @@ struct ProjectPage: View {
     @Environment(AppModel.self) private var model
     let project: Project
     @State private var historyMessage: String?
+    /// What the project is about, for a project of someone else.
+    @State private var summary: String?
     @State private var shownPullRequests = 3
     @State private var checkingOut: PullRequest.ID?
     @State private var pullRequestMessage: String?
@@ -29,13 +31,10 @@ struct ProjectPage: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(project.name).font(.largeTitle.weight(.bold)).lineLimit(1)
                         FolderLine(path: project.path)
-                        if let gitHubURL = content.gitHubURL {
-                            HStack(spacing: 6) {
-                                Image(systemName: "globe").foregroundStyle(.secondary)
-                                Link(gitHubURL.absoluteString.replacing("https://", with: ""), destination: gitHubURL)
-                                    .lineLimit(1)
-                                    .help("Open the project on GitHub in the browser")
-                            }
+                        if let remote = project.remote { RemoteLine(remote: remote) }
+                        if let summary, model.context(of: project) != nil {
+                            Text(summary).lineLimit(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                                .help("From the README file of the project")
                         }
                     }
                 }
@@ -64,10 +63,7 @@ struct ProjectPage: View {
             DiskSpaceCard(projects: [project])
         }
         .readsHistory(of: project.path, runner: model.runner, into: model.overviewCommits(project.path), message: $historyMessage)
-        .task(id: project.path) {
-            let url = await GitHubPage(runner: model.runner).url(in: project.path, branch: nil)
-            model.updateOverview(project.path) { $0.gitHubURL = url }
-        }
+        .task(id: project.path) { summary = ProjectReadme.summary(in: project.path) }
         .task(id: "\(project.path) \(shownPullRequests) \(branches)") { await loadPullRequests() }
     }
 

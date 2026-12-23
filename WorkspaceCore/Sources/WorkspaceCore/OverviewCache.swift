@@ -12,7 +12,6 @@ public struct OverviewContent: Codable, Equatable, Sendable {
     public var branches: [LocalBranch] = []
     /// The open pull requests, also the ones that a worktree has.
     public var pullRequests: [PullRequest] = []
-    public var gitHubURL: URL?
 
     public init() {}
 }

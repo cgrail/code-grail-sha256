@@ -37,9 +37,11 @@ final class HomeContentTests: XCTestCase {
 
     func testAnAnswerOfGitHubReplacesTheOldLists() async {
         let runner = FakeRunner()
+        runner.on(["gh", "api", "user"], output: "me\tMe\n")
         runner.on(["gh"], output: "[]")
         let content = await HomeFeed(runner: runner).content(of: [project], old: old)
         XCTAssertEqual(content.repositories, [])
+        XCTAssertEqual(content.gitHubOwners?.first, "me")
         XCTAssertEqual(content.changes, [])
         XCTAssertEqual(content.commits, [path: []])
         XCTAssertEqual(content.disk, old.disk)

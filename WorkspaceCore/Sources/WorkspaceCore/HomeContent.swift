@@ -10,6 +10,8 @@ public struct HomeContent: Codable, Equatable, Sendable {
     /// `nil` until the first answer of GitHub, so the card shows "Loading…".
     public var repositories: [GitHubRepository]?
     public var disk: WorkspaceDiskUsage?
+    /// The logins of the GitHub account and its organizations. `nil` until the first answer of GitHub.
+    public var gitHubOwners: [String]?
 
     public init() {}
 
@@ -32,6 +34,7 @@ extension HomeFeed {
     /// When GitHub does not answer, for example offline, its lists stay as in `old` too.
     public func content(of projects: [Project], old: HomeContent) async -> HomeContent {
         async let gitHubAnswer = try? GitHubProjects(runner: runner).recentRepositories()
+        async let owners = try? GitHubProjects(runner: runner).owners()
         var content = old
         content.projects = projects
         content.commits = [:]
@@ -57,6 +60,7 @@ extension HomeFeed {
         }
         content.repositories = repositories ?? old.repositories ?? []
         content.changes = Self.newest(changes)
+        content.gitHubOwners = await owners?.map(\.login) ?? old.gitHubOwners
         return content
     }
 }

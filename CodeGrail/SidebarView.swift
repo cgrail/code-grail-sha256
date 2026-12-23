@@ -185,7 +185,12 @@ struct SidebarView: View {
     private func projectRow(_ project: Project) -> some View {
         HStack {
             Image(systemName: "book.closed").foregroundStyle(.secondary)
-            Text(project.name).font(.headline).lineLimit(1)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(project.name).font(.headline).lineLimit(1)
+                if let context = model.context(of: project) {
+                    Text(context).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(context)
+                }
+            }
             Spacer()
             Menu {
                 projectMenu(project)

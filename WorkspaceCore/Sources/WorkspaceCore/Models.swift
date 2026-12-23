@@ -57,12 +57,15 @@ public struct Project: Codable, Hashable, Identifiable, Sendable {
     public let mainCheckout: EditorTarget
     /// Linked worktrees, sorted by name. The main checkout is not in this list.
     public let worktrees: [EditorTarget]
+    /// `nil` when the project has no `origin` with a web page.
+    public let remote: ProjectRemote?
 
-    public init(name: String, path: String, mainCheckout: EditorTarget, worktrees: [EditorTarget]) {
+    public init(name: String, path: String, mainCheckout: EditorTarget, worktrees: [EditorTarget], remote: ProjectRemote? = nil) {
         self.name = name
         self.path = path
         self.mainCheckout = mainCheckout
         self.worktrees = worktrees
+        self.remote = remote
     }
 }
 

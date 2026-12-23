@@ -96,6 +96,9 @@ struct OverviewView: View {
                             .chip(theme.accent)
                     }
                     FolderLine(path: target.path)
+                    if let remote = model.snapshot?.projects.first(where: { $0.path == target.projectPath })?.remote {
+                        RemoteLine(remote: remote)
+                    }
                 }
                 Spacer(minLength: 16)
                 if target.branch != nil { updateToggle.frame(maxWidth: 360, alignment: .trailing) }

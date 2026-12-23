@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- A project of someone else shows its owner and git host in the sidebar, like "Codeberg on codeberg.org", and the start of its README file on its page. The link to the repository also shows for other git hosts than GitHub, and in **Overview** of each folder.
 - **Git** has **Write with Claude, Commit and Push** (⇧⌘↩) in **Uncommitted changes**. One click writes the message, commits all changes and pushes the branch.
 - **Commands** knows projects with a `Makefile`, and shows `make` and its targets. **Tools** installs `make` with a C and C++ compiler in the containers of a project with a `Makefile`. The image version is 35, so the app builds the image again.
 - The **Sandbox** card has the group **Container Settings** or **VM Settings**. It shows the values, like the Linux system, the tools and the network. **Edit** shows the controls. The labels and the values align.
@@ -11,7 +12,6 @@
 - Containers push to `github.com` with the sign-in of the GitHub CLI. **Settings** has no **Git Push from Containers** anymore. The app deletes a git token that you saved there from the Keychain. Pushes to other git hosts do not work from a container.
 - **Terminal** of a folder whose container or VM does not run shows only **Start**, or the shells on the Mac that are open. Before, the message with **Start** covered a part of them.
 - **Commands** shows the commands of an Xcode project only once. Before, the workspace in the `.xcodeproj` folder had its own commands.
-- The page of a project shows a link to its GitHub repository under the folder. A click opens it in the browser.
 - **Commands** in **Overview** shows buttons that do not fit in one row in more rows. Before, the card cut them off at the right.
 - **Disk Space** on **Home** shows the container images that no folder uses, like the ones of older versions of the app. **Delete…** deletes them.
 - **Commands** in **Overview** and the bar of the terminal show the commands of the project, like `npm install`, `npm start` and the other scripts of `package.json`. They also know Python, Maven, Gradle and Xcode projects, and the direct subfolders. With more than 10 commands, **More** shows all in a menu. The containers can make a Python `venv`. The image version is 33, so the app builds the image again.

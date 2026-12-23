@@ -55,12 +55,15 @@ public struct WorkspaceScanner: Sendable {
             // A worktree has a .git file, a main checkout has a .git folder.
             guard folders.isFolder(projectPath + "/.git") else { continue }
             let result = try await runner.runChecked("git", HostGit.arguments(in: projectPath, ["worktree", "list", "--porcelain"]))
-            projects.append(Self.project(name: name, path: projectPath, entries: WorktreeListParser.parse(result.output)))
+            // Without an `origin`, git ends with 1.
+            let origin = try? await runner.run("git", HostGit.arguments(in: projectPath, ["config", "--get", "remote.origin.url"]))
+            projects.append(Self.project(name: name, path: projectPath, entries: WorktreeListParser.parse(result.output),
+                                         remote: origin.flatMap { ProjectRemote(address: $0.output) }))
         }
         return WorkspaceSnapshot(rootPath: root, projects: projects)
     }
 
-    static func project(name: String, path: String, entries: [WorktreeEntry]) -> Project {
+    static func project(name: String, path: String, entries: [WorktreeEntry], remote: ProjectRemote? = nil) -> Project {
         let mainBranch = entries.first(where: { normalized($0.path) == path })?.branch
         let main = EditorTarget(path: path, name: name, branch: mainBranch, kind: .mainCheckout, projectPath: path)
         let worktrees = entries
@@ -72,7 +75,7 @@ public struct WorkspaceScanner: Sendable {
                                     kind: .worktree, projectPath: path)
             }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        return Project(name: name, path: path, mainCheckout: main, worktrees: worktrees)
+        return Project(name: name, path: path, mainCheckout: main, worktrees: worktrees, remote: remote)
     }
 
     /// Removes a trailing slash so that paths compare equal.
