@@ -54,9 +54,9 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
     }
 
     /// The default view of a folder: **Overview** while its container, VM or local editor does not run or still starts,
-    /// else the view of the settings.
-    public static func defaultView(setting: WorkView?, runs: Bool) -> WorkView? {
-        runs ? setting : .overview
+    /// else the view of the settings. `staysOnOverview` is `true` when the start ended while the user looked at **Overview**.
+    public static func defaultView(setting: WorkView?, runs: Bool, staysOnOverview: Bool = false) -> WorkView? {
+        runs && !staysOnOverview ? setting : .overview
     }
 
     /// The view of a selection. A project page has only **Overview** and **Git**, of its main checkout.

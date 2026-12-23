@@ -214,6 +214,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(WorkView.defaultView(setting: .terminal, runs: false), .overview)
         XCTAssertEqual(WorkView.defaultView(setting: .terminal, runs: true), .terminal)
         XCTAssertNil(WorkView.defaultView(setting: nil, runs: true))
+        XCTAssertEqual(WorkView.defaultView(setting: .editor, runs: true, staysOnOverview: true), .overview)
     }
 
     func testTabsOfAWorktreeAndOfAProject() {

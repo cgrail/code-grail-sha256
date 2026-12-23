@@ -73,6 +73,7 @@ extension AppModel {
     func setState(_ state: EditorState, for target: EditorTarget) {
         // The user stopped the editor while it started. The session is gone, or it is the one of a newer start.
         guard !Task.isCancelled, sessions[target.path] != nil else { return }
+        if case .running = state { noteReady(target) }
         sessions[target.path]?.state = state
     }
 

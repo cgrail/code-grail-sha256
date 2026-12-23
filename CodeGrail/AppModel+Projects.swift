@@ -17,9 +17,10 @@ extension AppModel {
 
     /// The view of the folder in `path` when the user picked none. A folder that does not run shows **Overview**,
     /// also while it starts or after a failed start: **Overview** shows the progress and the error.
+    /// It stays on **Overview** when the start ends, until the user selects another folder.
     func defaultView(for path: String) -> WorkView? {
         let runs = if case .running = sessions[path]?.state { true } else { false }
-        return WorkView.defaultView(setting: settings.defaultView, runs: runs)
+        return WorkView.defaultView(setting: settings.defaultView, runs: runs, staysOnOverview: heldOverviewPath == path)
     }
 
     /// `true` when the selected folder runs in a VM, so it has the **VM** tab.

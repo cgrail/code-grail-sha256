@@ -19,6 +19,7 @@ final class AppModel {
     var changedFileCounts: [String: Int] = [:]
     var selectedPath: String? {
         didSet {
+            if selectedPath != oldValue { (heldOverviewPath, readyNotice) = (nil, nil) }
             closeSubViews()
             idle.markUsed(oldValue, at: .now)
             idle.markUsed(selectedPath, at: .now)
@@ -28,6 +29,9 @@ final class AppModel {
             }
         }
     }
+    /// The selected folder that stays on **Overview** although its editor got ready. See `noteReady`.
+    var heldOverviewPath: String?
+    var readyNotice: ReadyNotice?
     var errorMessage: String?
     /// The project whose **Network Access** shows as a sub view, or `nil`.
     var networkAccessPath: String?
