@@ -109,7 +109,7 @@ final class AppSettingsTests: XCTestCase {
                                    "warmStartCount", "recentTargetPaths", "forwardedPorts", "mainSyncDefault",
                                    "editorAssistant", "theme", "defaultTerminal", "pathsWithoutContainer", "autoUpdatePaths", "pathsWithoutAutoUpdate", "projectsWithoutContainer",
                                    "projectsInVM", "pathsInVM", "pathsInContainer", "projectsWithOpenVMNetwork", "vmImages", "linuxSystems", "toolVersions", "environments", "environmentIDs",
-                                   "hiddenViews", "terminalTabsOnLeft", "appearance", "terminalMatchesApp", "projectMemoryGB",
+                                   "hiddenViews", "viewOrder", "terminalTabsOnLeft", "appearance", "terminalMatchesApp", "projectMemoryGB",
                                    "projectsWithoutAutoStart", "projectsWithVMAutoStart", "portMappings", "pushesAfterCommit", "groups", "claudeMode", "projectOrder"])
     }
 
@@ -247,6 +247,23 @@ final class AppSettingsTests: XCTestCase {
         let data = try JSONEncoder().encode(settings)
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: data).hiddenViews, [.github])
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: Data(#"{"hiddenViews":["future"]}"#.utf8)).hiddenViews, [])
+    }
+
+    func testTheUserMovesTheViews() throws {
+        var settings = AppSettings.defaults
+        XCTAssertEqual(settings.orderedViews, [.editor, .terminal, .history, .github])
+        settings.moveView(.github, before: .editor)
+        settings.moveView(.editor, before: nil)
+        settings.moveView(.history, before: .history)
+        XCTAssertEqual(settings.orderedViews, [.github, .terminal, .history, .editor])
+        XCTAssertEqual(WorkView.tabs(isProject: false, vm: true, hidden: [.terminal], order: settings.orderedViews),
+                       [.overview, .github, .history, .editor, .vm])
+        XCTAssertEqual(WorkView.tabs(isProject: false, group: true, order: settings.orderedViews), [.overview, .terminal, .editor])
+
+        let saved = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(saved.orderedViews, settings.orderedViews)
+        settings.viewOrder = [.github]
+        XCTAssertEqual(settings.orderedViews, [.github, .editor, .terminal, .history])
     }
 
     func testStandardStoreIsInApplicationSupport() {

@@ -14,16 +14,17 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
     /// The views that a project can open in. The others are for a look at the container.
     public static let openable: [WorkView] = [.editor, .terminal]
 
-    /// The views that the user can hide in the settings. They lose their tab and their shortcut.
+    /// The views that the user can hide and move in the settings, in the standard order. A hidden view loses its tab and its shortcut.
     /// Like **Network**, a link in a card still opens them.
-    public static let hideable: [WorkView] = [.editor, .history, .github]
+    public static let hideable: [WorkView] = [.editor, .terminal, .history, .github]
 
-    /// The views at the top of the window, in order, without the views in `hidden`.
+    /// The views at the top of the window, without the views in `hidden`. **Overview** is first, then the views of `order`.
     /// A project page has only **Overview** and **Git**, of its main checkout. A folder in a VM also has **VM** after **VS Code**.
     /// A group has no git data, so it has no **Git** and no **GitHub**.
-    public static func tabs(isProject: Bool, vm: Bool = false, group: Bool = false, hidden: [WorkView] = []) -> [WorkView] {
+    public static func tabs(isProject: Bool, vm: Bool = false, group: Bool = false, hidden: [WorkView] = [],
+                            order: [WorkView] = hideable) -> [WorkView] {
         let all: [WorkView] = isProject ? [.overview, .history]
-            : [.overview, .editor] + (vm ? [.vm] : []) + [.terminal] + (group ? [] : [.history, .github])
+            : [.overview] + order.filter { !group || ![.history, .github].contains($0) }.flatMap { $0 == .editor && vm ? [.editor, .vm] : [$0] }
         return all.filter { !hidden.contains($0) }
     }
 
@@ -66,5 +67,21 @@ public enum WorkView: String, Codable, CaseIterable, Sendable {
         if let picked { return picked }
         let view = defaultView ?? .editor
         return hidden.contains(view) ? openable.first { !hidden.contains($0) } ?? .overview : view
+    }
+}
+
+extension AppSettings {
+    /// The views of `WorkView.hideable` in the order of the user. A view that the saved order does not have comes last.
+    public var orderedViews: [WorkView] {
+        let saved = viewOrder.filter(WorkView.hideable.contains)
+        return saved + WorkView.hideable.filter { !saved.contains($0) }
+    }
+
+    /// Moves `view` in front of `next`, or to the end without `next`.
+    public mutating func moveView(_ view: WorkView, before next: WorkView?) {
+        guard view != next else { return }
+        var views = orderedViews.filter { $0 != view }
+        views.insert(view, at: next.flatMap(views.firstIndex) ?? views.endIndex)
+        viewOrder = views
     }
 }

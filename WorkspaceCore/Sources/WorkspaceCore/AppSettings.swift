@@ -97,6 +97,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var terminalTabsOnLeft = false
     /// The views that the user turned off in the settings, like **GitHub**. See `WorkView.hideable`.
     public var hiddenViews: [WorkView] = []
+    /// The order of the views at the top of the window, or empty for the standard order. Read `orderedViews`.
+    var viewOrder: [WorkView] = []
     /// How **Claude** in the sidebar shows Claude Code.
     public var claudeMode = ClaudeMode.chat
     /// The paths of the last used targets, the newest first.
@@ -188,6 +190,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case environments
         case environmentIDs
         case hiddenViews
+        case viewOrder
         case terminalTabsOnLeft
         case appearance
         case terminalMatchesApp
@@ -240,6 +243,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         environmentIDs = try container.decodeIfPresent([String: UUID].self, forKey: .environmentIDs) ?? [:]
         // An unknown view from a newer version shows all views again.
         hiddenViews = (try? container.decodeIfPresent([WorkView].self, forKey: .hiddenViews)) ?? []
+        viewOrder = (try? container.decodeIfPresent([WorkView].self, forKey: .viewOrder)) ?? []
         terminalTabsOnLeft = try container.decodeIfPresent(Bool.self, forKey: .terminalTabsOnLeft) ?? false
         appearance = (try? container.decodeIfPresent(AppAppearance.self, forKey: .appearance)) ?? fallback.appearance
         terminalMatchesApp = try container.decodeIfPresent(Bool.self, forKey: .terminalMatchesApp) ?? false

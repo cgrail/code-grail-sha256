@@ -29,21 +29,11 @@ struct SettingsView: View {
             }
 
             Section {
-                ForEach(WorkView.hideable, id: \.self) { view in
-                    Toggle(view.title, isOn: Binding(
-                        get: { !model.settings.hiddenViews.contains(view) },
-                        set: { shown in
-                            model.settings.hiddenViews.removeAll { $0 == view }
-                            guard !shown else { return }
-                            model.settings.hiddenViews.append(view)
-                            // The folders that show the view go back to their default view.
-                            model.terminals.pickedViews = model.terminals.pickedViews.filter { $0.value != view }
-                        }))
-                }
+                ViewsSetting()
             } header: {
                 Text("Views")
             } footer: {
-                Text("A view that is off has no place at the top of the window and no shortcut. A link in a card still opens it. Overview and Terminal stay.")
+                Text("Drag a view to change its place at the top of the window. A view that is off has no place there and no shortcut. A link in a card still opens it. Overview is always first.")
             }
 
             Section {
@@ -69,9 +59,10 @@ struct SettingsView: View {
 
             Section {
                 Picker("Open projects in", selection: Binding(
-                    get: { model.settings.defaultView ?? .editor },
+                    get: { WorkView.shown(picked: nil, default: model.settings.defaultView, isProject: false, hidden: model.settings.hiddenViews) },
                     set: { model.settings.defaultView = $0 })) {
-                    ForEach(WorkView.openable.filter { !model.settings.hiddenViews.contains($0) }, id: \.self) { Text($0.title).tag($0) }
+                    let views = WorkView.openable.filter { !model.settings.hiddenViews.contains($0) }
+                    ForEach(views.isEmpty ? [.overview] : views, id: \.self) { Text($0.title).tag($0) }
                 }
                 Toggle("Terminal tabs on the left", isOn: $model.settings.terminalTabsOnLeft)
                     .help("Show the tabs of the terminal in a column on the left, not in a bar at the top.")

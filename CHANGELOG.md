@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Views** in **Settings** also has **Terminal**. Drag the views to change their order at the top of the window. The shortcuts ⌘2 to ⌘6 follow the order.
 - Containers of a project with a `pnpm-lock.yaml` have pnpm, also when `package.json` does not name it. For a folder on the Mac without pnpm, Yarn or Bun, **Commands** uses `npx`, like `npx pnpm install`.
 - **Container** in **Overview** shows the size of the container under **Today**, like **VM** does. The app reads the size again every 30 seconds.
 - **Container** and **VM** in **Overview** have **Start** or **Stop**, and **Delete…**, in place of **Restart**. **Delete…** deletes the container with its VS Code data, or the VM with its disk. Your folder stays. **Stop** also works during a start: the container does not start after the image is ready.
