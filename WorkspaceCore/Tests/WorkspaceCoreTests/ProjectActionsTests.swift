@@ -87,6 +87,32 @@ final class ProjectActionsTests: XCTestCase {
         XCTAssertEqual(try onlyGroup().main, ["./gradlew build", "./gradlew run", "./gradlew test"])
     }
 
+    func testTheTargetsOfAMakefile() throws {
+        try write(["Makefile": """
+            CC := gcc
+            URL = http://example.org
+            OUT ::= out
+            .PHONY: all clean docs/html \\
+              test
+            all: app
+            app: main.o util.o
+            \t$(CC) -o app main.o
+            \techo note: done
+            main.o: main.c
+            %.o: %.c
+            $(OUT)/x: y
+            _internal: z
+            -rf: z
+            docs/html:
+            test clean: all
+            test: export A = 1
+            """, "lib/Makefile": "obj-y += a.o\n"])
+        let make = try onlyGroup()
+        XCTAssertEqual(make.tool, "Make")
+        XCTAssertEqual(make.main, ["make", "make test"])
+        XCTAssertEqual(make.others, ["make all", "make app", "make docs/html", "make clean"])
+    }
+
     func testXcodeOnlyOnMacOS() throws {
         try write(["My App.xcodeproj/project.pbxproj": ""])
         XCTAssertEqual(groups(), [])

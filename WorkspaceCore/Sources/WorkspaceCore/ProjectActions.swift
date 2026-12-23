@@ -22,7 +22,7 @@ public struct ProjectActionGroup: Equatable, Identifiable, Sendable {
     public var title: String { folder.isEmpty ? tool : folder + ": " + tool }
 }
 
-/// Finds the commands of a folder in its project files: `package.json`, Python, Maven, Gradle and Xcode.
+/// Finds the commands of a folder in its project files: `package.json`, Python, Maven, Gradle, `Makefile` and Xcode.
 public enum ProjectActions {
     /// With more commands, the buttons show only the main commands, and a menu shows all.
     public static let maxButtons = 10
@@ -59,7 +59,7 @@ public enum ProjectActions {
         let path = folder.isEmpty ? root : root + "/" + folder
         let names = Set((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [])
         let read = { (name: String) in names.contains(name) ? ProjectFile.read(path + "/" + name) : nil }
-        let found = [node(names, read), python(names, read), maven(names, read), gradle(names, read), macOS ? xcode(names, path) : nil]
+        let found = [node(names, read), python(names, read), maven(names, read), gradle(names, read), make(names, read), macOS ? xcode(names, path) : nil]
         return found.compactMap { $0 }.map { ProjectActionGroup(tool: $0.tool, folder: folder, main: $0.main, others: $0.others) }
     }
 
@@ -113,6 +113,16 @@ public enum ProjectActions {
         let run = build.contains("org.springframework.boot") ? ["bootRun"] : build.contains("application") ? ["run"] : []
         return ("Gradle", (["build"] + run + ["test"]).map { tool + $0 },
                 ["clean", "assemble", "check", "dependencies", "tasks"].map { tool + $0 })
+    }
+
+    /// The targets of the makefile that `make` reads. One without targets is a part of another makefile, like in the Linux kernel.
+    private static func make(_ names: Set<String>, _ read: (String) -> String?) -> Commands? {
+        guard let file = ["GNUmakefile", "makefile", "Makefile"].first(where: names.contains), let text = read(file) else { return nil }
+        let targets = MakeTargets.names(in: text)
+        guard !targets.isEmpty else { return nil }
+        let main = ["run", "start", "dev", "test"].filter(targets.contains)
+        let run = { (target: String) in "make " + TerminalCommand.quoted(target) }
+        return ("Make", ["make"] + main.map(run), targets.filter { !main.contains($0) }.map(run))
     }
 
     /// The commands for each shared scheme. A project without one has a scheme with its own name.

@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Commands** knows projects with a `Makefile`, and shows `make` and its targets. The containers have `make` and a C and C++ compiler. An image needs about 0.3 GB more. The image version is 34, so the app builds the image again.
 - **Projects on GitHub** on **Home** has **Show More**, which shows 10 more projects, and **Search…**, which opens **Clone from GitHub**.
 - **Overview** of a folder and the page of a project show their last commits, changed files, branches, pull requests and sizes at once, also after a restart. They read the new ones when you open them. Before, the cards were empty until then.
 - **Home** has **Clone a Repository**. Paste the web address or the SSH address of a repository on any git host, or `owner/name` for GitHub, and click **Clone…**. If another project has the same name, the clone gets the folder `<owner>-<name>`. `https://git.kernel.org` gives the Linux kernel.
