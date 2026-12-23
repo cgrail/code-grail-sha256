@@ -191,10 +191,28 @@ extension AppSettings {
 
     /// The image of the containers of the project. `detected` are the versions in the files of the folder.
     public func containerImage(projectPath: String, detected: [ToolVersion]) -> ContainerImage {
-        let tools = DevTool.allCases.compactMap { tool -> ToolVersion? in
+        ContainerImage(system: linuxSystem(projectPath: projectPath), tools: tools(projectPath: projectPath, detected: detected))
+    }
+
+    /// The tools that the containers of the project have, for example "Node.js 22, Python, Java 21, Maven 3".
+    public func toolSummary(projectPath: String, detected: [ToolVersion]) -> String {
+        let installed = tools(projectPath: projectPath, detected: detected)
+        return DevTool.allCases.compactMap { tool in
+            if let version = installed.first(where: { $0.tool == tool })?.version {
+                return tool == .make ? tool.title : tool.title + " " + version
+            }
+            switch tool {
+            case .node: return tool.title + " \(DevTool.imageNode)"
+            case .python: return tool.title
+            case .pnpm, .java, .maven, .gradle, .make: return nil
+            }
+        }.joined(separator: ", ")
+    }
+
+    private func tools(projectPath: String, detected: [ToolVersion]) -> [ToolVersion] {
+        DevTool.allCases.compactMap { tool in
             guard let choice = toolChoice(tool, projectPath: projectPath) else { return detected.first { $0.tool == tool } }
             return ToolVersion(tool, choice)
         }
-        return ContainerImage(system: linuxSystem(projectPath: projectPath), tools: tools)
     }
 }

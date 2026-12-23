@@ -1,13 +1,12 @@
 import SwiftUI
 import WorkspaceCore
 
-/// **Tools** in **Show More** of the **Sandbox** card, a title with a row for each tool: the versions of Node.js, pnpm, Python, Java, Maven, Gradle and Make in the containers of the project.
+/// **Tools** in **Edit** of the **Sandbox** card, a title with a row for each tool: the versions of Node.js, pnpm, Python, Java, Maven, Gradle and Make in the containers of the project.
 struct ToolsRow: View {
     @Environment(AppModel.self) private var model
     let projectPath: String
-    /// The folder with the version files.
-    let folderPath: String
-    @State private var detected: [ToolVersion] = []
+    /// The versions in the files of the folder.
+    let detected: [ToolVersion]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -17,7 +16,6 @@ struct ToolsRow: View {
             }
         }
         .help("The app installs these versions in the image of the containers. A change starts a container that runs again.")
-        .task(id: folderPath) { detected = ToolDetection.versions(in: folderPath) }
     }
 
     private func picker(_ tool: DevTool) -> some View {

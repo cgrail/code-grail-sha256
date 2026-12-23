@@ -75,6 +75,16 @@ final class DevToolTests: XCTestCase {
         XCTAssertEqual(settings.toolVersions, [:])
     }
 
+    func testTheSummaryNamesOnlyTheToolsThatAContainerHas() throws {
+        var settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        XCTAssertEqual(settings.toolSummary(projectPath: "/p", detected: []), "Node.js 22, Python")
+        let detected = try [XCTUnwrap(ToolVersion(.java, "21")), XCTUnwrap(ToolVersion(.make, DevTool.systemVersion))]
+        settings.setToolChoice("24", for: .node, projectPath: "/p")
+        XCTAssertEqual(settings.toolSummary(projectPath: "/p", detected: detected), "Node.js 24, Python, Java 21, Make")
+        settings.setToolChoice(AppSettings.builtInTool, for: .java, projectPath: "/p")
+        XCTAssertEqual(settings.toolSummary(projectPath: "/p", detected: detected), "Node.js 24, Python, Make")
+    }
+
     func testEachToolHasAName() {
         XCTAssertEqual(DevTool.allCases.map(\.title), ["Node.js", "pnpm", "Python", "Java", "Maven", "Gradle", "Make"])
         XCTAssertEqual(DevTool.allCases.map(\.builtIn), ["Built in (22)", "None", "Built in", "None", "None", "None", "None"])

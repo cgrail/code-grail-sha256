@@ -5,12 +5,13 @@ import WorkspaceCore
 struct NetworkAccessRow: View {
     @Environment(AppModel.self) private var model
     let projectPath: String
+    /// Shows the button that changes the rules.
+    let isEditing: Bool
 
     var body: some View {
         SettingRow("Network", systemImage: "network") {
             Text(summary).lineLimit(1)
-            Spacer()
-            Button("Network Access…") { model.networkAccessPath = projectPath }
+            if isEditing { Button("Network Access…") { model.networkAccessPath = projectPath } }
         }
     }
 

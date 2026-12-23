@@ -4,7 +4,7 @@
 
 - **Git** has **Write with Claude, Commit and Push** (⇧⌘↩) in **Uncommitted changes**. One click writes the message, commits all changes and pushes the branch.
 - **Commands** knows projects with a `Makefile`, and shows `make` and its targets. **Tools** installs `make` with a C and C++ compiler in the containers of a project with a `Makefile`. The image version is 35, so the app builds the image again.
-- **Linux** and **Tools** of a container are in **Show More** of the **Sandbox** card. The labels and the values of the card align.
+- The **Sandbox** card has the group **Container Settings** or **VM Settings**. It shows the values, like the Linux system, the tools and the network. **Edit** shows the controls. The labels and the values align.
 - **Projects on GitHub** on **Home** has **Show More**, which shows 10 more projects, and **Search…**, which opens **Clone from GitHub**.
 - **Overview** of a folder and the page of a project show their last commits, changed files, branches, pull requests and sizes at once, also after a restart. They read the new ones when you open them. Before, the cards were empty until then.
 - **Home** has **Clone a Repository**. Paste the web address or the SSH address of a repository on any git host, or `owner/name` for GitHub, and click **Clone…**. If another project has the same name, the clone gets the folder `<owner>-<name>`. `https://git.kernel.org` gives the Linux kernel.

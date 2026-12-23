@@ -28,7 +28,7 @@ struct SandboxOptions: View {
             }
             .buttonStyle(.borderless)
             .frame(maxWidth: .infinity)
-            .help("Show or hide the disk, memory and start time of each option, and what it protects. For a container, also its Linux system and tools.")
+            .help("Show or hide the disk, memory and start time of each option, and what it protects.")
         }
     }
 
