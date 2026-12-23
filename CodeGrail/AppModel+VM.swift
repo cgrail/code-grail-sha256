@@ -17,6 +17,11 @@ extension AppModel {
             }
             let ip = try await vms.boot(target, image: settings.vmImage(projectPath: target.projectPath), cpus: resources.cpus, memoryGB: resources.memoryGB, hostOnly: firewall,
                                         logPath: sessions[target.path]?.logPath ?? "/dev/null", report: report)
+            if Task.isCancelled {
+                // The stop came before the VM ran.
+                if sessions[target.path] == nil { await vms.stop(name: name) }
+                return
+            }
             vmProxies.removeValue(forKey: name)?.stop()
             var proxyAddress: (host: String, port: UInt16)?
             if firewall {

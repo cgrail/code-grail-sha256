@@ -37,6 +37,17 @@ final class TartVMTests: XCTestCase {
         XCTAssertEqual(runner.calls.map { $0[1] }, ["list", "ip"])
     }
 
+    func testAStopDuringTheDownloadDoesNotStartTheVM() async {
+        let runner = FakeRunner()
+        runner.on(["tart", "list"], output: "[]")
+        let start = Task { [target] in
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await TartVM(runner: runner).boot(target, cpus: 1, memoryGB: 1, hostOnly: false, logPath: "/log")
+        }
+        _ = await start.result
+        XCTAssertEqual(runner.calls.map { $0[1] }, ["list", "clone"])
+    }
+
     func testAStartWithoutTartSaysHowToInstallIt() async {
         let runner = FakeRunner()
         runner.on(["tart", "list"], status: 127)

@@ -95,6 +95,10 @@ final class AppModel {
         didSet { try? overviews.save() }
     }
     @ObservationIgnored private var idle = IdleTracker()
+    /// The start of each editor, by path. A stop cancels it.
+    @ObservationIgnored var starts: [String: Task<Void, Never>] = [:]
+    /// The last stop or delete of each editor, by path. The next start waits for it, because it uses the same container name.
+    @ObservationIgnored var stops: [String: Task<Void, Never>] = [:]
     @ObservationIgnored var isFetching = false
     /// Counts the fetches of all projects that ended, so that **Home** reads its lists again.
     var fetchCount = 0
@@ -194,7 +198,9 @@ final class AppModel {
         }
         sessions[target.path] = EditorSession(containerName: name, state: .starting(.services),
                                                     logPath: LogFile.create(name: name))
-        Task {
+        starts[target.path] = Task {
+            await stops[target.path]?.value
+            guard !Task.isCancelled else { return }
             // The links of a group point to its folders of now.
             if target.kind == .group {
                 do { try FolderGroup.writeLinks(of: target) } catch { return setState(.failed(error.localizedDescription), for: target) }
@@ -224,6 +230,8 @@ final class AppModel {
             terminals.closeContainerTerminals(path: path)
         }
         sessions.removeAll()
+        starts.values.forEach { $0.cancel() }
+        starts.removeAll()
         idle = IdleTracker()
         await localEditor.stop()
         await containers.stopAll()
@@ -250,21 +258,24 @@ final class AppModel {
 
     private func stopEditor(path: String) async {
         idle.forget(path)
-        guard let session = sessions[path] else { return }
+        guard let session = sessions[path] else {
+            await stops[path]?.value
+            return
+        }
         sessions[path] = nil
+        starts.removeValue(forKey: path)?.cancel()
         portForwarders.set([], address: "", owner: path)
         webViews.remove(path: path)
         terminals.closeContainerTerminals(path: path)
-        if session.containerName == LocalEditor.routeName {
-            await stopLocalEditorIfUnused()
-        } else if TartVM.isVM(session.containerName) {
-            proxy.setRoute(session.containerName, port: nil)
-            vmProxies.removeValue(forKey: session.containerName)?.stop()
-            await vms.stop(name: session.containerName)
-        } else {
-            proxy.setRoute(session.containerName, port: nil)
-            await containers.stop(containerName: session.containerName)
+        let name = session.containerName
+        let stop = Task {
+            if name == LocalEditor.routeName { return await stopLocalEditorIfUnused() }
+            proxy.setRoute(name, port: nil)
+            vmProxies.removeValue(forKey: name)?.stop()
+            if TartVM.isVM(name) { await vms.stop(name: name) } else { await containers.stop(containerName: name) }
         }
+        stops[path] = stop
+        await stop.value
     }
 
     func rebuildImage() {

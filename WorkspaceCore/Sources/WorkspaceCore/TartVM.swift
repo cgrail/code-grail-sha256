@@ -150,6 +150,8 @@ public struct TartVM: Sendable {
         if vm == nil {
             report(.step(.image))
             try await runLogged(["clone", image.reference, name], report: report)
+            // The download takes minutes, and the user can stop the start in this time.
+            try Task.checkCancellation()
         }
         if vm?.running != true {
             report(.step(.container))

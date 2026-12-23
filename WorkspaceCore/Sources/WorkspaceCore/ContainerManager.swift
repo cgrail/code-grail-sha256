@@ -137,6 +137,13 @@ public actor ContainerManager {
         _ = try? await runner.run(Self.tool, ["delete", "--force", containerName])
     }
 
+    /// Deletes the data volume of the container of `target`. The container must not run. A missing volume is no error.
+    public func deleteData(of target: EditorTarget) async throws {
+        let name = ContainerSpec.dataVolumeName(for: target)
+        guard try await volumeExists(name) else { return }
+        try await runner.runChecked(Self.tool, ["volume", "delete", name])
+    }
+
     /// Stops and removes all editor containers of this app, also those from an earlier app session.
     public func stopAll() async {
         guard let result = try? await runner.run(Self.tool, ["list", "--all", "--format", "json"]),
@@ -269,8 +276,11 @@ public actor ContainerManager {
     }
 
     private func createVolumeIfMissing(_ name: String) async throws {
-        let list = try await runner.runChecked(Self.tool, ["volume", "list", "--format", "json"])
-        guard !list.output.contains("\"\(name)\"") else { return }
+        guard try await !volumeExists(name) else { return }
         try await runner.runChecked(Self.tool, ["volume", "create", name])
+    }
+
+    private func volumeExists(_ name: String) async throws -> Bool {
+        try await runner.runChecked(Self.tool, ["volume", "list", "--format", "json"]).output.contains("\"\(name)\"")
     }
 }

@@ -18,8 +18,15 @@ extension AppModel {
             let spec = ContainerSpec(target: target, settings: settings.containerSettings(projectPath: target.projectPath), image: image, hostPort: port, token: editorToken,
                                      gitIdentity: identity, gitToken: await gitToken(),
                                      hostClaude: try EditorSupport.hostClaude(), proxyPort: Int(EditorProxy.standardPort))
+            // The user can stop the editor while the image builds.
+            try Task.checkCancellation()
             proxy.setRoute(spec.containerName, port: port)
             try await containers.start(spec, report: report)
+            if Task.isCancelled {
+                // The stop came before the container existed. A newer start removes the container itself.
+                if sessions[target.path] == nil { await containers.stop(containerName: spec.containerName) }
+                return
+            }
 
             switch await containers.waitForEditor(spec, isReachable: { await EditorSupport.isReachable($0) },
                                                       report: report) {
@@ -64,8 +71,8 @@ extension AppModel {
     }
 
     func setState(_ state: EditorState, for target: EditorTarget) {
-        // The session is gone when the user stopped the editor while it started.
-        guard sessions[target.path] != nil else { return }
+        // The user stopped the editor while it started. The session is gone, or it is the one of a newer start.
+        guard !Task.isCancelled, sessions[target.path] != nil else { return }
         sessions[target.path]?.state = state
     }
 
@@ -106,6 +113,7 @@ extension AppModel {
     func waitForEditor(_ url: URL, of target: EditorTarget, name: String, isRunning: () async -> Bool) async {
         let deadline = Date().addingTimeInterval(300)
         while !(await EditorSupport.isReachable(url)) {
+            guard !Task.isCancelled else { return }
             guard await isRunning() else {
                 return setState(.failed("\(name) stopped. The log shows its output."), for: target)
             }
@@ -122,6 +130,29 @@ extension AppModel {
         guard !sessions.values.contains(where: { $0.containerName == LocalEditor.routeName }) else { return }
         proxy.setRoute(LocalEditor.routeName, port: nil)
         await localEditor.stop()
+    }
+
+    /// Stops the container or the VM of `target` and deletes its data. The folder stays.
+    func deleteSandbox(of target: EditorTarget) async {
+        let start = starts[target.path]
+        await stopEditor(for: target)
+        // The user started it again while it stopped.
+        guard sessions[target.path] == nil else { return }
+        let deletion = Task {
+            // A cancelled start can still make the container or the VM.
+            await start?.value
+            do {
+                switch settings.runtime(target) {
+                case .mac: break
+                case .container: try await containers.deleteData(of: target)
+                case .vm: await vms.delete(names: [TartVM.name(for: target)])
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+        stops[target.path] = deletion
+        await deletion.value
     }
 
     /// Runs `target` on the Mac, in a container or in a VM. Its editor starts again the new way, when it ran or is selected.

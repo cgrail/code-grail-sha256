@@ -2,13 +2,14 @@ import Charts
 import SwiftUI
 import WorkspaceCore
 
-/// The container or VM of a worktree in the overview: its status, **Restart**, graphs of its CPU and memory use, the memory setting,
+/// The container or VM of a worktree in the overview: its status, **Start** or **Stop**, **Delete…**, graphs of its CPU and memory use, the memory setting,
 /// the data it received and sent today, and for a VM its disk. The **Sandbox** card above it selects the container, the VM or the Mac.
 struct ContainerCard: View {
     @Environment(\.theme) private var theme
     @Environment(AppModel.self) private var model
     let target: EditorTarget
     @State private var disk: VMDisk?
+    @State private var confirmsDelete = false
 
     var body: some View {
         let session = model.sessions[target.path]
@@ -23,8 +24,7 @@ struct ContainerCard: View {
                         .lineLimit(1).textSelection(.enabled)
                 }
                 Spacer()
-                Button(session == nil ? "Start" : "Restart", systemImage: "arrow.clockwise") { model.restartEditor(for: target) }
-                    .controlSize(.large)
+                buttons(session, runtime: runtime)
             }
             if let session { problem(session) }
             // The graphs show as soon as the container has a session; the first stats come some seconds later.
@@ -49,6 +49,37 @@ struct ContainerCard: View {
         .task(id: session.map { "\($0.containerName) \($0.state)" }) {
             guard let name = session?.containerName, TartVM.isVM(name) else { return disk = nil }
             disk = await model.vms.disk(name: name)
+        }
+    }
+
+    /// **Stop** while it starts or runs, else **Start**. The Mac has nothing to delete.
+    @ViewBuilder private func buttons(_ session: EditorSession?, runtime: FolderRuntime) -> some View {
+        let name = switch runtime {
+        case .mac: "VS Code"
+        case .container: "the container"
+        case .vm: "the VM"
+        }
+        Group {
+            if let session, !model.isFailed(session.state) {
+                Button("Stop", systemImage: "stop.fill") { Task { await model.stopEditor(for: target) } }
+                    .help("Stop \(name) and the programs in it. VS Code keeps its open files for the next start.")
+            } else {
+                Button("Start", systemImage: "play.fill") { model.restartEditor(for: target) }
+                    .help("Start \(name)")
+            }
+            if runtime != .mac {
+                Button("Delete…", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+                    .help("Stop \(name) and delete its data")
+            }
+        }
+        .controlSize(.large)
+        .confirmationDialog("Delete \(name) of \(target.name)?", isPresented: $confirmsDelete) {
+            Button(runtime == .vm ? "Delete VM" : "Delete Container", role: .destructive) {
+                Task { await model.deleteSandbox(of: target) }
+            }
+        } message: {
+            Text((runtime == .vm ? "The disk of the VM goes, with all tools and files that are only in the VM. " : "")
+                 + "The programs in it stop. VS Code loses the open files, the layout and the terminal history. Your folder stays. The next start makes a new \(runtime == .vm ? "VM" : "container").")
         }
     }
 

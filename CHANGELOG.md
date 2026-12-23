@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- **Container** and **VM** in **Overview** have **Start** or **Stop**, and **Delete…**, in place of **Restart**. **Delete…** deletes the container with its VS Code data, or the VM with its disk. Your folder stays. **Stop** also works during a start: the container does not start after the image is ready.
 - A project of someone else shows its owner and git host in the sidebar, like "Codeberg on codeberg.org", and the start of its README file on its page. The link to the repository also shows for other git hosts than GitHub, and in **Overview** of each folder.
 - **Git** has **Write with Claude, Commit and Push** (⇧⌘↩) in **Uncommitted changes**. One click writes the message, commits all changes and pushes the branch.
 - **Commands** knows projects with a `Makefile`, and shows `make` and its targets. **Tools** installs `make` with a C and C++ compiler in the containers of a project with a `Makefile`. For a project like the Linux kernel, `make defconfig` shows first, until `.config` exists. The image version is 36, so the app builds the image again.

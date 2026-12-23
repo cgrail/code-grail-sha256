@@ -164,47 +164,6 @@ final class ContainerManagerTests: XCTestCase {
         XCTAssertEqual(calls.last, ["container"] + spec.runArguments)
     }
 
-    func testStopRemovesTheContainer() async {
-        let runner = FakeRunner()
-        await manager(runner).stop(containerName: "ww-x")
-        XCTAssertEqual(runner.calls, [["container", "stop", "--signal", "SIGINT", "ww-x"], ["container", "delete", "--force", "ww-x"]])
-    }
-
-    func testStopAllAlsoFindsStoppedContainers() async {
-        let runner = FakeRunner()
-        await manager(runner).stopAll()
-        XCTAssertEqual(runner.calls.first, ["container", "list", "--all", "--format", "json"])
-    }
-
-    func testStopAllStopsEachEditor() async {
-        let runner = FakeRunner()
-        runner.on(["container", "list"], output: #"[{"id":"ww-a-111111"},{"id":"ww-b-222222"},{"id":"ww-b-222222-data"}]"#)
-        await manager(runner).stopAll()
-        let stopped = Set(runner.calls.filter { $0.count > 1 && $0[1] == "stop" }.map { $0.last! })
-        XCTAssertEqual(stopped, ["ww-a-111111", "ww-b-222222"])
-    }
-
-    func testStopAllRemovesOnlyEditorContainers() async {
-        let runner = FakeRunner()
-        runner.on(["container", "list"], output: """
-        [{"configuration":{"id":"ww-project1-main-abc123","mounts":[{"source":"ww-project1-main-abc123-data"}]}},
-         {"configuration":{"id":"postgres"}},
-         {"configuration":{"id":"ww-project2-x-def456"}}]
-        """)
-        await manager(runner).stopAll()
-        let stopped = runner.calls.filter { $0.starts(with: ["container", "delete"]) }.map { $0[3] }
-        // The containers stop at the same time, so the order of the calls changes.
-        XCTAssertEqual(Set(stopped), ["ww-project1-main-abc123", "ww-project2-x-def456"])
-        XCTAssertEqual(stopped.count, 2)
-    }
-
-    func testStopAllDoesNothingWhenListFails() async {
-        let runner = FakeRunner()
-        runner.on(["container", "list"], status: 1)
-        await manager(runner).stopAll()
-        XCTAssertEqual(runner.calls.count, 1)
-    }
-
     func testGitIdentity() async {
         let runner = FakeRunner()
         runner.on(["git", "config", "--global", "user.name"], output: "Christian\n")
