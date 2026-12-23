@@ -9,6 +9,8 @@ final class WorkingChangesTests: XCTestCase {
     func testTheCommitButtonTellsIfItPushes() {
         XCTAssertEqual(WorkingChanges.commitTitle(count: 1, pushes: false), "Commit 1 File")
         XCTAssertEqual(WorkingChanges.commitTitle(count: 3, pushes: true), "Commit and Push 3 Files")
+        XCTAssertEqual(WorkingChanges.claudeCommitTitle(pushes: true), "Write with Claude, Commit and Push")
+        XCTAssertEqual(WorkingChanges.claudeCommitTitle(pushes: false), "Write with Claude and Commit")
     }
 
     func testListsChangedAndNewFiles() async throws {

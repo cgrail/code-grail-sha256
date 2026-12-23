@@ -24,6 +24,11 @@ public struct WorkingChanges: Sendable {
         (pushes ? "Commit and Push " : "Commit ") + (count == 1 ? "1 File" : "\(count) Files")
     }
 
+    /// The title of the button that asks Claude for the message and commits with it.
+    public static func claudeCommitTitle(pushes: Bool) -> String {
+        pushes ? "Write with Claude, Commit and Push" : "Write with Claude and Commit"
+    }
+
     public init(runner: CommandRunner) {
         self.runner = runner
     }

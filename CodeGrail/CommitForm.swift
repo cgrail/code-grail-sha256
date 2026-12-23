@@ -88,7 +88,7 @@ struct CommitForm: View {
                 .focused($typing)
                 .onChange(of: typing) { if typing { select() } }
             HStack {
-                Button("Write with Claude", systemImage: "sparkles") { work(suggest) }
+                Button("Write with Claude", systemImage: "sparkles") { work { message = try await suggestion() } }
                     .help("Claude Code on the Mac writes a message from the diff")
                 Button { expanded.toggle() } label: {
                     Image(systemName: expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
@@ -103,14 +103,29 @@ struct CommitForm: View {
                         .toggleStyle(.checkbox)
                         .help("Push the branch after each commit")
                 }
-                Button(WorkingChanges.commitTitle(count: count, pushes: pushes)) { work(commit) }
+                Button(WorkingChanges.commitTitle(count: count, pushes: pushes)) { work { try await commit(message) } }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(hasNoMessage)
                     .help(pushes ? "Stage all changes and new files, commit them and push the branch"
                                  : "Stage all changes and new files, and commit them")
             }
             .disabled(isWorking)
+            Button {
+                work {
+                    // The commit gets the text itself: the state is gone when the user shows another folder in the meantime.
+                    let text = try await suggestion()
+                    message = text
+                    try await commit(text)
+                }
+            } label: {
+                Label(WorkingChanges.claudeCommitTitle(pushes: pushes), systemImage: "sparkles").frame(maxWidth: .infinity)
+            }
+            .keyboardShortcut(.return, modifiers: [.command, .shift])
+            // A typed message must not get lost.
+            .disabled(isWorking || !hasNoMessage)
+            .help("Claude Code on the Mac writes the message from the diff. Then the app commits all changes and new files"
+                  + (pushes ? " and pushes the branch" : "") + ", without a question. It works when the message field is empty.")
             if let error {
                 Text(error).foregroundStyle(theme.danger).textSelection(.enabled)
             }
@@ -133,12 +148,14 @@ struct CommitForm: View {
         }
     }
 
-    private func suggest() async throws {
-        message = try await WorkingChanges(runner: model.runner).suggestMessage(in: path)
+    private var hasNoMessage: Bool { message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private func suggestion() async throws -> String {
+        try await WorkingChanges(runner: model.runner).suggestMessage(in: path)
     }
 
-    private func commit() async throws {
-        try await WorkingChanges(runner: model.runner).commit(message: message, identity: await model.gitIdentity(), in: path)
+    private func commit(_ text: String) async throws {
+        try await WorkingChanges(runner: model.runner).commit(message: text, identity: await model.gitIdentity(), in: path)
         message = ""
         await onCommit()
         if pushes, let pushTarget { await model.push(pushTarget) }
