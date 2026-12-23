@@ -596,6 +596,8 @@ cd WorkspaceCore
 swift test --enable-code-coverage
 ```
 
+After each push to `main`, GitHub runs the tests and builds the app without a signature (`.github/workflows/build.yml`). It keeps the terminal library in a cache until `scripts/build-ghostty.sh` changes.
+
 Up to version 0.3, the app was named Worktree Workspace.
 The first start of Code Grail moves its data: `~/Library/Application Support/WorktreeWorkspace` to `CodeGrail`, and the web view storage with the VS Code settings.
 The app keeps the container names that start with `ww-`, so that it also stops the containers of the old app.

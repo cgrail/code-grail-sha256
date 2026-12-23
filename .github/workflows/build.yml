@@ -1,0 +1,38 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # The app needs the macOS 27 SDK. The image of macos-latest does not have it.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test WorkspaceCore
+        run: swift test
+        working-directory: WorkspaceCore
+
+      - name: Get GhosttyKit from the cache
+        id: ghostty
+        uses: actions/cache@v6
+        with:
+          path: Vendor/GhosttyKit/GhosttyKit.xcframework
+          key: ghostty-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/build-ghostty.sh') }}
+
+      - name: Build GhosttyKit
+        if: steps.ghostty.outputs.cache-hit != 'true'
+        run: |
+          brew install zig
+          xcodebuild -downloadComponent MetalToolchain
+          scripts/build-ghostty.sh
+
+      # The runner has no certificate, so the build does not sign the app.
+      - name: Build the app
+        run: xcodebuild build -project CodeGrail.xcodeproj -scheme CodeGrail -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO
