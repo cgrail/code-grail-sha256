@@ -4,7 +4,7 @@ import Foundation
 /// and runs `container build` there.
 public enum ImageFiles {
     /// Increase this number when a file below changes. The app then builds a new image.
-    public static let version = 35
+    public static let version = 36
 
     public static let all: [String: String] = [
         "Containerfile": containerfile,

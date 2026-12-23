@@ -265,7 +265,7 @@ Below the options, **Container Settings** or **VM Settings** shows the values, l
 - **Python**: `.python-version`, or `requires-python` in `pyproject.toml`. Without them, it is the Python of the Linux system.
 - **Java**: `.java-version`, `.sdkmanrc`, `pom.xml` or `build.gradle`. The app installs Eclipse Temurin in the newest update of the major version. If `pom.xml` or `build.gradle` names no version, it is Java 21.
 - **Maven** and **Gradle**: for a `pom.xml` without `mvnw` or a `build.gradle` without `gradlew`. It is Maven 3 and Gradle 9, or Gradle 8 with a Java before 17.
-- **Make**: for a `Makefile`. It is `make` with a C and C++ compiler, from the packages of the Linux system. It needs about 0.3 GB.
+- **Make**: for a `Makefile`. It is `make` with a C and C++ compiler, `flex`, `bison`, `bc` and the files to build with OpenSSL and libelf, from the packages of the Linux system. The Linux kernel needs them. It needs about 0.3 GB.
 
 Node.js 22 is in each container, also without a `package.json`, because the app and Claude Code need it.
 
@@ -367,7 +367,7 @@ The git history, the changed files and the button of the main branch show the st
   - `package.json`: `npm install`, `npm start`, `npm run dev`, `npm run test`, then the other scripts. With `packageManager` or a lock file of pnpm, Yarn or Bun, the commands use that tool.
   - Python: the install into `.venv`, or with uv or Poetry, the start of `main.py`, `app.py` or `manage.py`, and the tests.
   - Maven and Gradle: install or build, run and test, with `mvnw` or `gradlew` if the project has it. The containers have no uv, Poetry or Bun of their own. **Tools** reads only the files at the root of the folder, so for a Maven, Gradle or Make project in a subfolder, select its tools there.
-  - `Makefile`: `make`, then `make run`, `make start`, `make dev` and `make test` if the file has these targets, then the other targets. The app does not run `make` to find them, so targets from variables, patterns and included files do not show. Files that the makefile builds show only if `.PHONY` names them.
+  - `Makefile`: `make`, then `make run`, `make start`, `make dev` and `make test` if the file has these targets, then the other targets. If the project has a `Kconfig` file but no `.config` yet, like the Linux kernel, `make defconfig` shows in place of `make`: it makes `.config` with the standard options. The app does not run `make` to find them, so targets from variables, patterns and included files do not show. Files that the makefile builds show only if `.PHONY` names them.
   - Xcode: build and test of the shared schemes, for a folder in a VM or on the Mac.
 
   With more than 10 of these commands, only the main ones are buttons. **More** at the right then shows all: the main commands of each tool on top, and the others in **Other Commands**. The bar at the bottom of the terminal has the same buttons and **More**. The card starts a new row when the buttons do not fit. The bar keeps one row that scrolls.

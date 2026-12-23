@@ -1,7 +1,8 @@
 /// The tools of a project in the image, like a version of Node.js or Java.
 extension ImageFiles {
     /// Installs tools like `node@20` with mise during the build of the image, where the firewall does not apply.
-    /// `make` comes with a C and C++ compiler from the packages of the Linux system.
+    /// `make` comes with a C and C++ compiler from the packages of the Linux system,
+    /// and with the tools that the Linux kernel needs.
     /// The links in `/opt/tools/bin` come first in the `PATH`. mise itself does not stay: it would read files of the project.
     static let installTools = #"""
     #!/bin/bash
@@ -15,7 +16,7 @@ extension ImageFiles {
     for tool in "$@"; do
       if [ "$tool" = make ]; then
         apt-get update
-        apt-get install -y --no-install-recommends build-essential
+        apt-get install -y --no-install-recommends build-essential flex bison bc libssl-dev libelf-dev
         rm -rf /var/lib/apt/lists/*
         continue
       fi

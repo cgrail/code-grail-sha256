@@ -113,6 +113,13 @@ final class ProjectActionsTests: XCTestCase {
         XCTAssertEqual(make.others, ["make all", "make app", "make docs/html", "make clean"])
     }
 
+    func testAProjectWithKconfigNeedsItsConfigurationFirst() throws {
+        try write(["Makefile": "all:\n", "Kconfig": ""])
+        XCTAssertEqual(try onlyGroup().main, ["make defconfig"])
+        try write([".config": ""])
+        XCTAssertEqual(try onlyGroup().main, ["make"])
+    }
+
     func testXcodeOnlyOnMacOS() throws {
         try write(["My App.xcodeproj/project.pbxproj": ""])
         XCTAssertEqual(groups(), [])

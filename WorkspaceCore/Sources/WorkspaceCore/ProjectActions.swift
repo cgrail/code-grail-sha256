@@ -122,7 +122,9 @@ public enum ProjectActions {
         guard !targets.isEmpty else { return nil }
         let main = ["run", "start", "dev", "test"].filter(targets.contains)
         let run = { (target: String) in "make " + TerminalCommand.quoted(target) }
-        return ("Make", ["make"] + main.map(run), targets.filter { !main.contains($0) }.map(run))
+        // A project like the Linux kernel stops without `.config`. `defconfig` makes it with the standard options.
+        let first = names.contains("Kconfig") && !names.contains(".config") ? "make defconfig" : "make"
+        return ("Make", [first] + main.map(run), targets.filter { !main.contains($0) }.map(run))
     }
 
     /// The commands for each shared scheme. A project without one has a scheme with its own name.
